@@ -1,0 +1,51 @@
+// Refer to the README.md in the example's root folder for more information on usage
+
+#pragma once
+
+#include "ofMain.h"
+#include "vector_float3.hpp"
+#include <utility>
+#include <vector>
+
+#include "Level.h"
+#include "MyCustomCamera.h"
+#include "pauseMenu.h"
+
+const int DEFAULT_FRAMERATE = 60;
+
+class ofApp : public ofBaseApp{
+	public:
+		ofApp();
+
+		void setup();
+		void update();
+		void draw();
+
+		void onLevelSelect(int index);
+
+		void keyPressed(int key);
+		void keyReleased(int key);
+		void mouseMoved(int x, int y );
+		void mouseDragged(int x, int y, int button);
+		void mousePressed(int x, int y, int button);
+		void mouseReleased(int x, int y, int button);
+		void mouseEntered(int x, int y);
+		void mouseExited(int x, int y);
+		void windowResized(int w, int h);
+		void dragEvent(ofDragInfo dragInfo);
+		void gotMessage(ofMessage msg);		
+
+		void exit();
+	private:
+		int framerate = DEFAULT_FRAMERATE;
+
+		std::vector<Level*> levels;
+		Level* currentLevel = nullptr;
+
+		Player player;
+
+		PauseMenu pauseMenu = PauseMenu(std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1));
+
+		bool paused = false;
+};
+	
