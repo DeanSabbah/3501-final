@@ -1,0 +1,9 @@
+CompileFlags:
+  Add:
+    - -I/opt/openFrameworks/libs/openFrameworks
+    - -I/opt/openFrameworks/libs/glm/include
+    - -I/opt/openFrameworks/addons/ofxGui/src
+    - -I/opt/openFrameworks/addons/ofxAssimpModelLoader/src
+    - -I/opt/openFrameworks/addons/ofxAssimpModelLoader/libs/assimp/include
+    - -DTARGET_LINUX
+    - -std=c++20
