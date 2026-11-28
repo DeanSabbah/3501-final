@@ -5,9 +5,9 @@
 #include <gl/ofGLProgrammableRenderer.h>
 #include <vector>
 
-#include "Level.h"
-#include "player.h"
-#include "pauseMenu.h"
+#include "Levels/Level.h"
+#include "Player/player.h"
+#include "GUI/pauseMenu.h"
 
 const int DEFAULT_FRAMERATE = 60;
 

@@ -1,4 +1,4 @@
-#include "pauseMenu.h"
+#include "GUI/pauseMenu.h"
 
 PauseMenu::PauseMenu(std::function<void(int)> _selectLevel) : selectLevel(_selectLevel) {
 	setup();

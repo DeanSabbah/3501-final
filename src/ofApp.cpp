@@ -29,28 +29,28 @@ void ofApp::setup() {
 //--------------------------------------------------------------
 void ofApp::update() {
     if (!paused) {
-    	currentLevel->update(1.0f / framerate);
+    	currentLevel->update(ofGetLastFrameTime());
 	}
 }
 
 //--------------------------------------------------------------
 void ofApp::draw() {
-    if (paused) {
-        ofSetColor(ofColor::gray); // Add gray tinge when paused
+    currentLevel->draw();
+
+	if (paused) {
+		// Dim the whole scene without tinting or resetting individual model textures.
+		// This is separate from the pause menu so the menu remains at full brightness.
+		ofDisableDepthTest();
+		ofEnableBlendMode(OF_BLENDMODE_ALPHA);
+		ofSetColor(ofColor::black, 128);
+		ofDrawRectangle(0, 0, ofGetWidth(), ofGetHeight());
+
+		pauseMenu.draw();
+		ofDisableBlendMode();
+		ofEnableDepthTest();
 	}
-	
-	currentLevel->draw();
 
-    if (paused) {
-		// Draw pause menu on top
-        ofDisableDepthTest();
-        glDepthMask(GL_TRUE);
-        pauseMenu.draw();
-        ofEnableDepthTest();
-    }
-
-	// Reset colour
-    ofSetColor(ofColor::white);
+	ofSetColor(ofColor::white);
 }
 
 void ofApp::onLevelSelect(int index) {

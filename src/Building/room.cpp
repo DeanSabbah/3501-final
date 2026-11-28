@@ -1,4 +1,4 @@
-#include "room.h"
+#include "Building/room.h"
 
 Room::Room(float _width, float _length, glm::vec2 _position, ofTexture _wallTexture, ofTexture _floorTexture, ofTexture _ceilingTexture) : width(_width), length(_length), position(_position), wallTexture(_wallTexture), floorTexture(_floorTexture), ceilingTexture(_ceilingTexture) {
     generateQuads();

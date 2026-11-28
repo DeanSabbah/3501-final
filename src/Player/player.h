@@ -1,7 +1,7 @@
 #pragma once
 
-#include "MyCustomCamera.h"
-#include "ArmAndHand.h"
+#include "Player/MyCustomCamera.h"
+#include "Player/ArmAndHand.h"
 
 class Player : public MyCustomCamera {
 public:

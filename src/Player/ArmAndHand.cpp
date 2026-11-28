@@ -1,4 +1,4 @@
-#include "ArmAndHand.h"
+#include "Player/ArmAndHand.h"
 
 ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent) {
     generateMeshes();

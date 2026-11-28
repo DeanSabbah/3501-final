@@ -1,4 +1,4 @@
-#include "player.h"
+#include "Player/player.h"
 
 Player::Player() : armAndHand(*this) {
 	position = glm::vec3(0, 0, 0); // Set to origin

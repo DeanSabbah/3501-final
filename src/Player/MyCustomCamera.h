@@ -3,7 +3,7 @@
 #include "ofCamera.h"
 #include <ofMain.h>
 
-const float MAX_PITCH_DIFF = glm::radians(65.0f);
+const float MAX_PITCH_DIFF = glm::radians(45.0f);
 
 class MyCustomCamera : public ofCamera {
 public:

@@ -4,8 +4,8 @@
 #include <ofxGui.h>
 #include <ofParameter.h>
 
-#include "player.h"
-#include "room.h"
+#include "Player/player.h"
+#include "Building/room.h"
 
 class Level {
 public:

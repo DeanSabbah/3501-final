@@ -3,7 +3,7 @@
 #include <ofMain.h>
 #include <ofxAssimpModelLoader.h>
 
-#include "MyCustomCamera.h"
+#include "Player/MyCustomCamera.h"
 
 class ArmAndHand : public ofNode{
 public:

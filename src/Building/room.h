@@ -1,7 +1,7 @@
 #pragma once
 
 #include <ofMain.h>
-#include "door.h"
+#include "Building/door.h"
 
 const float DEFAULT_ROOM_HEIGHT = 10.0f; // All rooms will have the same height
 const float MIN_ROOM_DIMENSION = 10.0f; // Minimum width and length of a room
