@@ -5,7 +5,6 @@
 
 //========================================================================
 int main( ){
-
 	//Use ofGLFWWindowSettings for more options like multi-monitor fullscreen
 	ofGLWindowSettings settings;
 	settings.setSize(1920, 1080);

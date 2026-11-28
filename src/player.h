@@ -1,7 +1,5 @@
 #pragma once
 
-#include <ofxAssimpModelLoader.h>
-
 #include "MyCustomCamera.h"
 #include "ArmAndHand.h"
 
@@ -11,7 +9,7 @@ public:
 	~Player();
 	
 	void update(float deltaTime);
-	void customDraw();
+	void draw() const;
 
 	void mouseMoved(int x, int y);
 	void resetMouse();
@@ -22,6 +20,5 @@ private:
 	glm::vec2 lastMousePosition{0.0f};
 	bool mouseInitialized = false;
 
-	ofxAssimpModelLoader lantern;
 	ArmAndHand armAndHand;
 };

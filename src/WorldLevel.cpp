@@ -29,7 +29,7 @@ void WorldLevel::draw() {
         ofPopStyle();
     }
 
-    player.customDraw();
+    player.draw();
 
     player.end();
 }

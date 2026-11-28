@@ -1,6 +1,6 @@
 #include "player.h"
 
-Player::Player() : armAndHand() {
+Player::Player() : armAndHand(*this) {
 	position = glm::vec3(0, 0, 0); // Set to origin
 	orientation = glm::quat(1, 0, 0, 0); // nothing
 
@@ -27,12 +27,12 @@ void Player::update(float deltaTime) {
 		position = position + move;
 	}
 
-	setPosition(position - getqForward());
+	setPosition(position);
 	setOrientation(orientation);
 }
 
-void Player::customDraw() {
-	armAndHand.draw(getPosition(), getqSide(), getqUp(), getqForward());
+void Player::draw() const {
+	armAndHand.draw();
 }
 
 void Player::mouseMoved(int x, int y) {

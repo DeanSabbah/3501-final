@@ -11,3 +11,16 @@ endif
 
 # call the project makefile!
 include $(OF_ROOT)/libs/openFrameworksCompiled/project/makefileCommon/compile.project.mk
+
+.PHONY: copyprojectdata
+
+copyprojectdata:
+	mkdir -p bin/data
+	cp -rf data/. bin/data/
+
+# Copy project data for every normal build path
+all: copyprojectdata
+Debug: copyprojectdata
+Release: copyprojectdata
+DebugABI: copyprojectdata
+ReleaseABI: copyprojectdata

@@ -47,16 +47,16 @@ void MyCustomCamera::updateOrientation() {
     setOrientation(orientation);
 }
 
-glm::vec3 MyCustomCamera::getqForward() {
+glm::vec3 MyCustomCamera::getqForward() const {
     return ((orientation * -BASE_FORWARD)); // because we look down -z axis
 }
 
 
-glm::vec3 MyCustomCamera::getqSide() {
+glm::vec3 MyCustomCamera::getqSide() const {
 	return orientation * BASE_SIDE;
 }
 
 
-glm::vec3 MyCustomCamera::getqUp() {
+glm::vec3 MyCustomCamera::getqUp() const {
 	return orientation * BASE_UP;
 }

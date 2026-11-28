@@ -2,13 +2,11 @@
 
 #pragma once
 
-#include "ofMain.h"
-#include "vector_float3.hpp"
-#include <utility>
+#include <gl/ofGLProgrammableRenderer.h>
 #include <vector>
 
 #include "Level.h"
-#include "MyCustomCamera.h"
+#include "player.h"
 #include "pauseMenu.h"
 
 const int DEFAULT_FRAMERATE = 60;

@@ -1,19 +1,23 @@
 #pragma once
 
 #include <ofMain.h>
+#include <ofxAssimpModelLoader.h>
 
-class ArmAndHand {
+#include "MyCustomCamera.h"
+
+class ArmAndHand : public ofNode{
 public:
-    ArmAndHand();
+    explicit ArmAndHand(const MyCustomCamera& _parent);
 
-    void draw(const glm::vec3& cameraPosition,
-              const glm::vec3& cameraSide,
-              const glm::vec3& cameraUp,
-              const glm::vec3& cameraForward);
+    void update(float deltaTime);
+    void draw() const;
 
 private:
+    const MyCustomCamera& parent;
+	mutable ofxAssimpModelLoader lantern;
+
     ofMesh armMesh;
-    //ofMesh handMesh;
+    
     ofColor skinColor = ofColor(214, 176, 147);
 
     glm::mat4 forearmTransform;
