@@ -5,17 +5,18 @@
 class ParticleSystem : public ofNode {
 public:
     ParticleSystem(const int numParticles, const int phase, const string& texturePath, const string& shaderPath);
+    virtual ~ParticleSystem() = default;
+    
+    void setup();
+
     void update(float deltaTime);
     void draw() const;
-
-    void setPosition(const glm::vec3& pos);
-    void setOrientation(const glm::quat& orient);
-private:
+protected:
     const int numParticles;
     const int phase;
 
-    ofImage particleTexture;
-    ofShader particleShader;
+    ofImage tex;
+    ofShader shader;
     ofVbo vbo;
 
     vector<glm::vec3> positions;
@@ -24,4 +25,13 @@ private:
     vector<glm::float32> ids;
     
     virtual void generateParticles() = 0;
+    glm::vec3 sphere_sample();
+};
+
+class FireParticleSystem : public ParticleSystem {
+public:
+    FireParticleSystem();
+    ~FireParticleSystem() = default;
+private:
+    void generateParticles() override;
 };
