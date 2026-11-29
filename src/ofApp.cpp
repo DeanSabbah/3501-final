@@ -6,19 +6,22 @@
 //--------------------------------------------------------------
 ofApp::ofApp() : player(){
 	levels.clear();
-	setup();
 }
 
 void ofApp::setup() {
+    for (Level* level : levels) {
+        delete level;
+    }
+    levels.clear();
+    
     ofSetEscapeQuitsApp(false);
     ofxGuiSetFont(OF_TTF_SANS, 14, true, true);
 
 	levels.push_back(new MainMenu(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
     levels.push_back(new WorldLevel(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
     levels.push_back(new GameOver(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
-    levels.push_back(new Loader(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
 
-    onLevelSelect(levels.size() - 1); // Start with the loader level
+    onLevelSelect(0); // Start with the main menu
 	
 	ofBackground(0); // black background
 	ofEnableDepthTest(); // enable visibility testing
@@ -38,8 +41,6 @@ void ofApp::draw() {
     currentLevel->draw();
 
 	if (paused) {
-		// Dim the whole scene without tinting or resetting individual model textures.
-		// This is separate from the pause menu so the menu remains at full brightness.
 		ofDisableDepthTest();
 		ofEnableBlendMode(OF_BLENDMODE_ALPHA);
 		ofSetColor(ofColor::black, 128);
@@ -88,12 +89,12 @@ void ofApp::onLevelSelect(int index) {
 void ofApp::keyPressed  (int key) {
     if (key == OF_KEY_ESC && !dynamic_cast<MenuLevel*>(currentLevel)) {
         paused = !paused;
-    }
-    if(paused) {
-        ofShowCursor();
-    } else {
-        ofHideCursor();
-        player.resetMouse();
+        if(paused) {
+            ofShowCursor();
+        } else {
+            ofHideCursor();
+            player.resetMouse();
+        }
     }
 }
 

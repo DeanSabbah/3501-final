@@ -2,7 +2,6 @@
 
 #pragma once
 
-#include <gl/ofGLProgrammableRenderer.h>
 #include <vector>
 
 #include "Levels/Level.h"

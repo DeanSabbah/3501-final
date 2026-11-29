@@ -6,10 +6,13 @@
 
 #include "Player/player.h"
 #include "Building/room.h"
+#include "Particles/particleSystem.h"
 
 class Level {
 public:
 	Level(Player& _player, std::function<void(int)> _selectLevel) : player(_player), selectLevel(_selectLevel) {}
+
+	virtual ~Level() = default;
 
 	virtual void setup() = 0;
 	virtual void update(float deltaTime) = 0;
@@ -64,17 +67,6 @@ private:
 	void quitPressed();
 };
 
-class Loader : public MenuLevel {
-public:
-	Loader(Player& _player, std::function<void(int)> _selectLevel);
-	virtual void setup();
-	virtual void update(float deltaTime);
-	virtual void draw();
-
-	virtual void exit();
-private:
-};
-
 class GameOver : public MenuLevel {
 public:
 	GameOver(Player& _player, std::function<void(int)> _selectLevel);
@@ -100,4 +92,6 @@ public:
 	virtual void exit();
 private:
 	vector<ofSpherePrimitive*> spheres;
+
+	FireParticleSystem fire;
 };
