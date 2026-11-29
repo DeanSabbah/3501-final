@@ -42,11 +42,11 @@ void MainMenu::exit() {
 }
 
 void MainMenu::playPressed() {
-	std::cout << "play pressed" << std::endl;
+	ofLogNotice("MainMenu") << "Play pressed" << std::endl;
 	selectLevel(1);
 }
 
 void MainMenu::quitPressed() {
-	std::cout << "Quit pressed" << std::endl;
+	ofLogNotice("MainMenu") << "Quit pressed" << std::endl;
 	selectLevel(-1);
 }

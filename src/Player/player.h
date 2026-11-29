@@ -6,7 +6,7 @@
 class Player : public MyCustomCamera {
 public:
 	Player();
-	~Player();
+	~Player() = default;
 	
 	void update(float deltaTime);
 	void draw() const;

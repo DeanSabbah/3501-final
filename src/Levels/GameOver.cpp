@@ -8,7 +8,7 @@ void GameOver::setup() {
 	ofShowCursor();
 
 	menu.setup("Game Over");
-	menu.setPosition(glm::vec3(ofGetWidth() / 2 - menu.getWidth() / 2, ofGetHeight() / 2 - menu.getHeight() / 2, 0));
+	menu.setPosition(glm::vec3(ofGetWidth() / 2.0f - menu.getWidth() / 2.0f, ofGetHeight() / 2.0f - menu.getHeight() / 2.0f, 0));
 	menu.setBackgroundColor(ofColor(0, 0, 0, 0.5));
 	menu.disableHeader();
 

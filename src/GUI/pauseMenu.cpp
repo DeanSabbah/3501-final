@@ -6,7 +6,7 @@ PauseMenu::PauseMenu(std::function<void(int)> _selectLevel) : selectLevel(_selec
 
 void PauseMenu::setup() {
 	ofxGuiGroup::setup("Pause Menu");
-	setPosition(glm::vec3(ofGetWidth()/2 - getWidth()/2, ofGetHeight()/2 - getHeight()/2, 0));
+	setPosition(glm::vec3(ofGetWidth()/2.0f - getWidth()/2.0f, ofGetHeight()/2.0f - getHeight()/2.0f, 0));
 	setBackgroundColor(ofColor(0, 0, 0, 0.5));
 	disableHeader();
 

@@ -10,9 +10,9 @@ ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent) {
     );
 
     if(lantern.load("models/Lantern/scene.gltf")) {
-		cout<< "Lantern model loaded successfully." << endl;
+		ofLogNotice("ArmAndHand") << "Lantern model loaded successfully." << endl;
 	} else {
-		cout<< "Failed to load lantern model." << endl;
+		ofLogError("ArmAndHand") << "Failed to load lantern model." << endl;
 	}
 	lantern.setScale(0.0006f, 0.0006f, 0.0006f); // It's huge 😭
 	lantern.setRotation(0, 180, 0, 0, 1); // flip

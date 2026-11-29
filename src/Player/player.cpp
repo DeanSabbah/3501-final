@@ -1,15 +1,15 @@
 #include "Player/player.h"
 
 Player::Player() : armAndHand(*this) {
-	position = glm::vec3(0, 0, 0); // Set to origin
+	setNearClip(0.1f);
+	setFarClip(1000.0f);
+	position = glm::vec3(0, 1, 0); // Set to origin, with default height
 	orientation = glm::quat(1, 0, 0, 0); // nothing
 
 	BASE_SIDE = glm::vec3(1, 0, 0);
 	BASE_UP = glm::vec3(0, 1, 0);
 	BASE_FORWARD = glm::vec3(0, 0, 1); // don't need to store all three, note
 }
-
-Player::~Player(){}
 
 void Player::update(float deltaTime) {
 	glm::vec3 move(0.0f);
