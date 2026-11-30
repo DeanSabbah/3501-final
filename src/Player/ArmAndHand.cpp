@@ -193,12 +193,7 @@ void ArmAndHand::draw() const {
     lightShader->setUniformMatrix4f("worldMatrix", forearmMatrix);
     lightShader->setUniform3f("objectColor", skinColor);
 
-    ofPushMatrix();
-    ofMultMatrix(forearmMatrix);
-
     armMesh.draw();
-
-    ofPopMatrix();
 
     ofPopStyle();
 

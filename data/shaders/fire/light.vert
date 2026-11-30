@@ -18,6 +18,7 @@ out vec3 Normal;
 void main() {
     varyingtexcoord = vec2(texcoord.x, texcoord.y);
     FragPos = vec3((worldMatrix * position).xyz); // position in world space
-    Normal = normalize((worldMatrix * vec4(normal.xyz,0)).xyz); // normals in world space; note w=0
-    gl_Position = modelViewProjectionMatrix * worldMatrix * position;
+    // Normal = normalize((worldMatrix * vec4(normal.xyz,0)).xyz); // normals in world space; note w=0
+    Normal = normalize((worldMatrix * vec4(normalize(position.xyz), 0.0)).xyz);
+    gl_Position = projectionMatrix * viewMatrix * worldMatrix * position;
 }

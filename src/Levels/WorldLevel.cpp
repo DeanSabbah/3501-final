@@ -14,7 +14,7 @@ void WorldLevel::setup() {
         spheres.push_back(sphere);
     }
 
-    if(!lightShader.load("shaders/fire/light.vert", "shaders/fire/light.frag")) {
+    if(!lightShader.load("shaders/fire/light")) {
         ofLogError("WorldLevel") << "Failed to load level light shader";
     } else {
         ofLogVerbose("WorldLevel") << "Level light shader loaded successfully";
@@ -35,12 +35,17 @@ void WorldLevel::draw() {
     lightShader.begin();
 
     lightShader.setUniform1f("t", ofGetElapsedTimef());
-    lightShader.setUniform3f("lightPos", player.getFire().getPosition());
-    lightShader.setUniform3f("viewPos", player.getPosition());
+    lightShader.setUniform1f("lightRadius", 25.0f);
+    
     lightShader.setUniform3f("lightColor", ofColor::lightYellow);
+    lightShader.setUniform3f("objectColor", ofColor::black);
+
     lightShader.setUniformMatrix4f("viewMatrix", player.getModelViewMatrix());
-    lightShader.setUniformMatrix4f("projectionMatrix", player.getProjectionMatrix());
 	lightShader.setUniformMatrix4f("modelViewProjectionMatrix", player.getModelViewProjectionMatrix());
+    lightShader.setUniformMatrix4f("projectionMatrix", player.getProjectionMatrix());
+
+    lightShader.setUniform3f("lightPos", player.getFire().getGlobalPosition());
+    lightShader.setUniform3f("viewPos", player.getGlobalPosition());
 
     for(int i = 0; i < spheres.size(); i++) {
         ofPushStyle();
@@ -49,6 +54,7 @@ void WorldLevel::draw() {
         lightShader.setUniformMatrix4f("worldMatrix", spheres[i]->getGlobalTransformMatrix());
         lightShader.setUniform3f("objectColor", ofColor::fromHsb((i * 10) % 255, 255, 255));
         spheres[i]->draw();
+        lightShader.setUniform3f("objectColor", ofColor::black);
 
         ofPopStyle();
     }

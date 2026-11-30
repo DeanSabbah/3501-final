@@ -5,6 +5,7 @@ in vec3 Normal;
 in vec2 varyingtexcoord;
 
 uniform float t;
+uniform float lightRadius;
 uniform sampler2D tex0;
 uniform vec3 lightPos;
 uniform vec3 viewPos;
@@ -17,7 +18,7 @@ void main()
 {
 
     // Ambient
-    float ambientStrength = 0.1;
+    float ambientStrength = 0.01;
     float ambient = ambientStrength;
 
     // Diffuse
@@ -35,10 +36,16 @@ void main()
 	//specular = 0; // option for testins
 
     vec4 tex_result = texture(tex0, varyingtexcoord);
-    if (tex_result.r < 0.1 && tex_result.g < 0.1 && tex_result.b < 0.1) {
+    if (tex_result.r < 0.001 && tex_result.g < 0.001 && tex_result.b < 0.001) {
         tex_result.rgb = objectColor; // Use object colour if there's not texture
     }
-    vec3 result = (ambient + diffuse + specular) * tex_result.rgb * lightColor;
+
+    float dist = length(lightPos - FragPos);
+    float atten = clamp(1.0 - dist / lightRadius, 0.0, 1.0);
+    atten *= atten;
+    atten += sin(t*13) * cos(t*5) * 0.025; // Flicker
+
+    vec3 result = (ambient + (diffuse + specular) * atten) * tex_result.rgb * lightColor;
     fragColor = vec4(result.rgb, 1.0);
     /*
     // test to show visualization of surface normals 

@@ -27,7 +27,6 @@ private:
     glm::mat4 forearmTransform;
     glm::mat4 handTransform;
     glm::mat4 lanternTransform;
-    glm::mat4 fireTransform;
 
     void generateMeshes();
 
