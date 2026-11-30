@@ -6,6 +6,7 @@
 
 #include "Player/player.h"
 #include "Building/room.h"
+#include "utils/gameClock.h"
 
 class Level {
 public:

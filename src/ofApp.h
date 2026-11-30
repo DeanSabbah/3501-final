@@ -7,6 +7,7 @@
 #include "Levels/Level.h"
 #include "Player/player.h"
 #include "GUI/pauseMenu.h"
+#include "utils/gameClock.h"
 
 const int DEFAULT_FRAMERATE = 60;
 

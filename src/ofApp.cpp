@@ -37,8 +37,12 @@ void ofApp::setup() {
 //--------------------------------------------------------------
 void ofApp::update() {
     if (!paused) {
-    	currentLevel->update(ofGetLastFrameTime());
+        GameClock::tick(ofGetLastFrameTime());
+    	currentLevel->update(GameClock::delta);
 	}
+    else {
+        GameClock::freeze();
+    }
 }
 
 //--------------------------------------------------------------

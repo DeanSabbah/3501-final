@@ -43,7 +43,7 @@ void main()
     float dist = length(lightPos - FragPos);
     float atten = clamp(1.0 - dist / lightRadius, 0.0, 1.0);
     atten *= atten;
-    atten += sin(t*13) * cos(t*5) * 0.025; // Flicker
+    atten += sin(t*273) * cos(t*70) * 0.025; // Flicker
 
     vec3 result = (ambient + (diffuse + specular) * atten) * tex_result.rgb * lightColor;
     fragColor = vec4(result.rgb, 1.0);

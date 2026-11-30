@@ -41,7 +41,7 @@ void ParticleSystem::update(float deltaTime) {
     );
 
     shader.setUniform1f("pSize", 0.2f * getScale().x);
-    shader.setUniform1f("t", ofGetElapsedTimef());
+    shader.setUniform1f("t", GameClock::time);
     shader.setUniform1f("phaseLen", phase);
     shader.setUniformTexture("texture0", tex.getTexture(), 1);
 
