@@ -35,7 +35,7 @@ void WorldLevel::draw() {
     lightShader.begin();
 
     lightShader.setUniform1f("t", GameClock::time);
-    lightShader.setUniform1f("lightRadius", 25.0f);
+    lightShader.setUniform1f("lightRadius", 35.0f);
     
     lightShader.setUniform3f("lightColor", ofColor::lightYellow);
     lightShader.setUniform3f("objectColor", ofColor::black);
