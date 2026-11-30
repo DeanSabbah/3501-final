@@ -13,6 +13,10 @@ public:
 
 	void mouseMoved(int x, int y);
 	void resetMouse();
+
+	void setShader(ofShader&);
+
+	inline const FireParticleSystem& getFire() const { return armAndHand.getFire(); }
 private:
 	const float rotationSpeed = 1.0f, speed = 10.0f;
 
@@ -21,4 +25,6 @@ private:
 	bool mouseInitialized = false;
 
 	ArmAndHand armAndHand;
+
+	ofShader* lightShader = nullptr;
 };

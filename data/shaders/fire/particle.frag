@@ -8,12 +8,13 @@ in GS_OUT {
 out vec4 outputColor;
 
 uniform float t;
+uniform float phaseLen;
 uniform sampler2D texture0;
 
 void main()
 {   
 
-    float fade = 1.0-0.25*mod(t+4*myfrag.phase,4.0);
+    float fade = 1.0-(1.0/phaseLen)*mod(t+phaseLen*myfrag.phase,phaseLen);
 
     vec2 uv = myfrag.uv;
 /*
@@ -25,6 +26,7 @@ void main()
     else
        outputColor = vec4(0,0,0,0); // nothing
 */
+    // outputColor = vec4(1.0, 0.0, 1.0, fade)
     outputColor = texture(texture0,uv/4); // why divide uv by 4?
     outputColor.a = fade;
 }

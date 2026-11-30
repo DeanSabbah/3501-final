@@ -4,16 +4,18 @@
 
 class ParticleSystem : public ofNode {
 public:
-    ParticleSystem(const int numParticles, const int phase, const string& texturePath, const string& shaderPath);
+    ParticleSystem(const int numParticles, const float phase, const string& texturePath, const string& shaderPath, const ofCamera& camera);
     virtual ~ParticleSystem() = default;
     
     void setup();
 
     void update(float deltaTime);
-    void draw() const;
+    virtual void draw() const;
 protected:
+    const ofCamera& cam;
+
     const int numParticles;
-    const int phase;
+    const float phase;
 
     ofImage tex;
     ofShader shader;
@@ -30,8 +32,14 @@ protected:
 
 class FireParticleSystem : public ParticleSystem {
 public:
-    FireParticleSystem();
+    FireParticleSystem(const ofCamera& cam);
     ~FireParticleSystem() = default;
+
+    void setup();
+
+    void update(float deltaTime);
+    void draw() const override;
+
 private:
     void generateParticles() override;
 };

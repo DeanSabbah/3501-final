@@ -4,14 +4,17 @@
 #include <ofxAssimpModelLoader.h>
 
 #include "Player/MyCustomCamera.h"
+#include "Particles/particleSystem.h"
 
-class ArmAndHand : public ofNode{
+class ArmAndHand : public ofNode {
 public:
     explicit ArmAndHand(const MyCustomCamera& _parent);
 
     void update(float deltaTime);
     void draw() const;
 
+    inline const FireParticleSystem& getFire() const { return fire; }
+    inline void setShader(ofShader* shader) { lightShader = shader; }
 private:
     const MyCustomCamera& parent;
 	mutable ofxAssimpModelLoader lantern;
@@ -20,8 +23,15 @@ private:
     
     ofColor skinColor = ofColor(214, 176, 147);
 
+    glm::mat4 forearmMatrix;
     glm::mat4 forearmTransform;
     glm::mat4 handTransform;
+    glm::mat4 lanternTransform;
+    glm::mat4 fireTransform;
 
     void generateMeshes();
+
+    FireParticleSystem fire;
+
+    ofShader* lightShader = nullptr;
 };

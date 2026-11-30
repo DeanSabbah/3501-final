@@ -7,7 +7,7 @@ MainMenu::MainMenu(Player& _player, std::function<void(int)> _selectLevel) : Men
 void MainMenu::setup() {
 	ofShowCursor();
 	menu.setup("Main Menu");
-	menu.setPosition(glm::vec3(ofGetWidth()/2 - menu.getWidth()/2, ofGetHeight()/2 - menu.getHeight()/2, 0));
+	menu.setPosition(glm::vec3(ofGetWidth()/2.0f - menu.getWidth()/2.0f, ofGetHeight()/2.0f - menu.getHeight()/2.0f, 0));
 	menu.setBackgroundColor(ofColor::black);
 	menu.disableHeader();
 
@@ -28,7 +28,7 @@ void MainMenu::update(float deltaTime) {
 
 void MainMenu::draw() {
 	ofDisableDepthTest();
-	ofDrawBitmapString("Whacky Mannor", play.getPosition() - glm::vec3(-40.0f, 100.0f, 0.0f));
+	ofDrawBitmapString("Whacky Manor", play.getPosition() - glm::vec3(-40.0f, 100.0f, 0.0f));
 	ofDrawBitmapString("How to Play:", play.getPosition() - glm::vec3(-50.0f, 75.0f, 0.0f));
 	ofDrawBitmapString("Visit each room to unlock the main hall and discover what awaits.", play.getPosition() - glm::vec3(140.0f, 55.0f, 0.0f));
 
@@ -42,11 +42,11 @@ void MainMenu::exit() {
 }
 
 void MainMenu::playPressed() {
-	ofLogNotice("MainMenu") << "Play pressed" << std::endl;
+	ofLogNotice("MainMenu") << "Play pressed";
 	selectLevel(1);
 }
 
 void MainMenu::quitPressed() {
-	ofLogNotice("MainMenu") << "Quit pressed" << std::endl;
+	ofLogNotice("MainMenu") << "Quit pressed";
 	selectLevel(-1);
 }

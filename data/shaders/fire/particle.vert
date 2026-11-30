@@ -11,20 +11,22 @@ out VS_OUT {
 } vs_out;
 
 uniform float t;
+uniform float phaseLen;
 uniform mat4 MVP;
 
 void main() {
+    float g = 2.0;
+    float speed = 0.05;
 
-    // Animate position using normal and time
+    float ext = mod(t + phaseLen * phase, phaseLen);
 
-    float g = 2; // slow motion
+    float k = 3.0;
+    float lateral = sin(ext * 1.5707963);
 
-	float speed = 0.05;
+    vec3 animatedPos = position;
+    animatedPos.xz += speed * normal.xz * lateral;
 
-    float ext = mod(t + 4.0 * phase, 4.0);
-    vec3 animatedPos = position + speed * 4.0 * normal * ext;
-    animatedPos.y += speed * g * ext * ext;
-    //animatedPos.y += speed * g * ext; // start with upwards velocity
+    animatedPos.y += speed * abs(normal.y) * g * ext * ext;
 
     vs_out.phase = phase;
     vs_out.id = id;

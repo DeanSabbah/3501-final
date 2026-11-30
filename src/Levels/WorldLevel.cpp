@@ -1,12 +1,10 @@
 #include "Levels/Level.h"
 
-WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), fire() {
+WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel) {
     //setup();
-    ofLogNotice("WorldLevel") << "WorldLevel created.";
 }
 
 void WorldLevel::setup() {
-    ofLogNotice("WorldLevel") << "Setting up WorldLevel.";
     ofHideCursor();
 
     for(int i = 0; i < 100; i++) {
@@ -15,28 +13,53 @@ void WorldLevel::setup() {
         sphere->setPosition(ofRandom(-50, 50), ofRandom(0, 50), ofRandom(-50, 50));
         spheres.push_back(sphere);
     }
-    fire.setup();
-    fire.setPosition(player.getPosition() + glm::vec3(3, 0, 0));
-    fire.setScale(10);
+
+    if(!lightShader.load("shaders/fire/light.vert", "shaders/fire/light.frag")) {
+        ofLogError("WorldLevel") << "Failed to load level light shader";
+    } else {
+        ofLogVerbose("WorldLevel") << "Level light shader loaded successfully";
+    }
+
+    player.setShader(lightShader);
+
+    ofLogNotice("WorldLevel") << "WorldLevel setup complete.";
 }
 
 void WorldLevel::update(float deltaTime) {
     player.update(deltaTime);
-    fire.update(deltaTime);
 }
 
 void WorldLevel::draw() {
     player.begin();
 
+    lightShader.begin();
+
+    lightShader.setUniform1f("t", ofGetElapsedTimef());
+    lightShader.setUniform3f("lightPos", player.getFire().getPosition());
+    lightShader.setUniform3f("viewPos", player.getPosition());
+    lightShader.setUniform3f("lightColor", ofColor::lightYellow);
+    lightShader.setUniformMatrix4f("viewMatrix", player.getModelViewMatrix());
+    lightShader.setUniformMatrix4f("projectionMatrix", player.getProjectionMatrix());
+	lightShader.setUniformMatrix4f("modelViewProjectionMatrix", player.getModelViewProjectionMatrix());
+
     for(int i = 0; i < spheres.size(); i++) {
         ofPushStyle();
-        ofSetColor(ofColor::fromHsb((i * 10) % 255, 255, 255)); // Color based on index
+        ofSetColor(ofColor::fromHsb((i * 10) % 255, 255, 255));
+
+        lightShader.setUniformMatrix4f("worldMatrix", spheres[i]->getGlobalTransformMatrix());
+        lightShader.setUniform3f("objectColor", ofColor::fromHsb((i * 10) % 255, 255, 255));
         spheres[i]->draw();
+
         ofPopStyle();
     }
 
+    // lightShader.setUniform3f("objectColor", ofColor::white);
+    lightShader.setUniformMatrix4f("worldMatrix", player.getGlobalTransformMatrix());
     player.draw();
-    fire.draw();
+
+    lightShader.end();
+
+    player.getFire().draw();
 
     player.end();
 }

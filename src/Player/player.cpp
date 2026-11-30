@@ -2,7 +2,7 @@
 
 Player::Player() : armAndHand(*this) {
 	setNearClip(0.1f);
-	setFarClip(1000.0f);
+	setFarClip(10000.0f);
 	position = glm::vec3(0, 1, 0); // Set to origin, with default height
 	orientation = glm::quat(1, 0, 0, 0); // nothing
 
@@ -29,6 +29,8 @@ void Player::update(float deltaTime) {
 
 	setPosition(position);
 	setOrientation(orientation);
+
+	armAndHand.update(deltaTime);
 }
 
 void Player::draw() const {
@@ -52,4 +54,9 @@ void Player::mouseMoved(int x, int y) {
 
 void Player::resetMouse() {
 	mouseInitialized = false;
+}
+
+void Player::setShader(ofShader& shader) {
+	lightShader = &shader;
+	armAndHand.setShader(&shader);
 }

@@ -1,6 +1,7 @@
 #include "Player/ArmAndHand.h"
 
-ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent) {
+ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent), fire(parent){
+    // Init Arm and Hand
     generateMeshes();
 
     forearmTransform = glm::rotate(
@@ -9,21 +10,24 @@ ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent) {
         glm::vec3(0.0f, 0.0f, 1.0f)
     );
 
+    // Inin Lantern
+    ofDisableArbTex();
     if(lantern.load("models/Lantern/scene.gltf")) {
-		ofLogNotice("ArmAndHand") << "Lantern model loaded successfully." << endl;
+		ofLogNotice("ArmAndHand") << "Lantern model loaded successfully.";
 	} else {
-		ofLogError("ArmAndHand") << "Failed to load lantern model." << endl;
+		ofLogError("ArmAndHand") << "Failed to load lantern model.";
 	}
-	lantern.setScale(0.0006f, 0.0006f, 0.0006f); // It's huge 😭
 	lantern.setRotation(0, 180, 0, 0, 1); // flip
 	lantern.setScaleNormalization(true);
+
+    // Init Fire Particle System
+    fire.setScale(0.25f);
+    fire.setup();
 }
 
 void ArmAndHand::generateMeshes() {
     armMesh.clear();
-    // handMesh.clear();
     armMesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_TRIANGLES);
-    // handMesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_TRIANGLES);
 
     // Vertex indicies
     enum vertices {
@@ -64,7 +68,7 @@ void ArmAndHand::generateMeshes() {
         knuckleLeft, knuckleMiddle, knuckleRight, thumbOuter, thumbInner
     });
 
-    // Calculate one flat normal per enum-indexed vertex for each visible surface.
+    // FIXME: Calculate normals for verticies with more than 2 edges
     glm::vec3 topNormal = glm::normalize(glm::cross(
         armMesh.getVertex(ELBOW_UPPER_RIGHT) - armMesh.getVertex(ELBOW_UPPER_LEFT),
         armMesh.getVertex(WRIST_UPPER_LEFT) - armMesh.getVertex(ELBOW_UPPER_LEFT)
@@ -105,21 +109,19 @@ void ArmAndHand::generateMeshes() {
         armMesh.getVertex(WRIST_UPPER_RIGHT) - armMesh.getVertex(THUMB_INNER)
     ));
 
-    // Normals follow the enum's vertex order. Vertices shared by multiple
-    // surfaces use the normal that represents the surface they belong to.
-    armMesh.addNormal(topNormal);          // ELBOW_UPPER_LEFT
-    armMesh.addNormal(topNormal);          // ELBOW_UPPER_RIGHT
-    armMesh.addNormal(lowerRightNormal);   // ELBOW_LOWER_RIGHT
-    armMesh.addNormal(lowerRightNormal);   // ELBOW_LOWER_LEFT
-    armMesh.addNormal(topNormal);          // WRIST_UPPER_LEFT
-    armMesh.addNormal(upperRightNormal);   // WRIST_UPPER_RIGHT
-    armMesh.addNormal(lowerRightNormal);   // WRIST_LOWER_LEFT
-    armMesh.addNormal(lowerRightNormal);   // WRIST_LOWER_RIGHT
-    armMesh.addNormal(handKnuckleLeftNormal);         // KNUCKLE_LEFT
-    armMesh.addNormal(handKnuckleMiddleNormal);         // KNUCKLE_MIDDLE
-    armMesh.addNormal(handKnuckleRightNormal);         // KNUCKLE_RIGHT
-    armMesh.addNormal(handThumbOuterNormal);         // THUMB_OUTER
-    armMesh.addNormal(handThumbInnerNormal);         // THUMB_INNER
+    armMesh.addNormal(topNormal);               // ELBOW_UPPER_LEFT
+    armMesh.addNormal(topNormal);               // ELBOW_UPPER_RIGHT
+    armMesh.addNormal(lowerRightNormal);        // ELBOW_LOWER_RIGHT
+    armMesh.addNormal(lowerRightNormal);        // ELBOW_LOWER_LEFT
+    armMesh.addNormal(topNormal);               // WRIST_UPPER_LEFT
+    armMesh.addNormal(upperRightNormal);        // WRIST_UPPER_RIGHT
+    armMesh.addNormal(lowerRightNormal);        // WRIST_LOWER_LEFT
+    armMesh.addNormal(lowerRightNormal);        // WRIST_LOWER_RIGHT
+    armMesh.addNormal(handKnuckleLeftNormal);   // KNUCKLE_LEFT
+    armMesh.addNormal(handKnuckleMiddleNormal); // KNUCKLE_MIDDLE
+    armMesh.addNormal(handKnuckleRightNormal);  // KNUCKLE_RIGHT
+    armMesh.addNormal(handThumbOuterNormal);    // THUMB_OUTER
+    armMesh.addNormal(handThumbInnerNormal);    // THUMB_INNER
 
     // Top surface.
     armMesh.addTriangle(WRIST_UPPER_RIGHT, ELBOW_UPPER_RIGHT, ELBOW_UPPER_LEFT);
@@ -152,10 +154,6 @@ void ArmAndHand::generateMeshes() {
 }
 
 void ArmAndHand::update(float deltaTime) {
-    
-}
-
-void ArmAndHand::draw() const {
     glm::vec3 origin = parent.getPosition()
         - parent.getqSide() * 1.45f
         - parent.getqUp() * 0.68f;
@@ -166,24 +164,14 @@ void ArmAndHand::draw() const {
     cameraTransform[2] = glm::vec4(parent.getqForward(), 0.0f);
     cameraTransform[3] = glm::vec4(origin, 1.0f);
 
-    glm::mat4 forearmMatrix = cameraTransform * forearmTransform;
+    forearmMatrix = cameraTransform * forearmTransform;
 
-    ofPushStyle();
+    setPosition(origin);
+    setOrientation(glm::quat_cast(glm::mat3(forearmMatrix)));
 
-    ofPushMatrix();
-    ofMultMatrix(forearmMatrix);
-
-    ofSetColor(skinColor);
-    armMesh.draw();
-    // armMesh.drawWireframe();
-    ofPopMatrix();
-
-    ofPopStyle();
-
-    // Place the lantern at the hand point in the arm's local coordinate system.
-    // This point is intentionally in front of the hand model, rather than at
-    // the arm/elbow origin.
     glm::vec3 lanternPosition = forearmMatrix * glm::vec4(1.02f, 0.48f, 1.12f, 1.0f);
+
+    lantern.setPosition(lanternPosition.x, lanternPosition.y, lanternPosition.z);
 
     glm::vec3 facing = parent.getqForward();
     facing.y = 0.0f;
@@ -191,13 +179,31 @@ void ArmAndHand::draw() const {
         facing = glm::normalize(facing);
     }
 
-    // The neutral forward direction is -Z. Keep only the horizontal yaw
-    // component; the lantern deliberately has no pitch or roll.
-    float lanternYaw = std::atan2(facing.x, facing.z);
-    glm::mat4 lanternTransform = glm::translate(glm::mat4(1.0f), lanternPosition)
-                               * glm::rotate(glm::mat4(1.0f), lanternYaw, glm::vec3(0.0f, 1.0f, 0.0f));
+    lanternTransform = glm::translate(glm::mat4(1.0f), lanternPosition)
+                     * glm::rotate(glm::mat4(1.0f), std::atan2(facing.x, facing.z), glm::vec3(0.0f, 1.0f, 0.0f))
+                     * glm::scale(glm::mat4(1.0f), glm::vec3(1.3f));
 
-    lantern.setPosition(0.0f, -0.80f, 0.0f);
+    fire.setPosition(lanternPosition + glm::vec3(0, -0.4f, 0));
+    fire.update(deltaTime);
+}
+
+void ArmAndHand::draw() const {
+    ofPushStyle();
+
+    lightShader->setUniformMatrix4f("worldMatrix", forearmMatrix);
+    lightShader->setUniform3f("objectColor", skinColor);
+
+    ofPushMatrix();
+    ofMultMatrix(forearmMatrix);
+
+    armMesh.draw();
+
+    ofPopMatrix();
+
+    ofPopStyle();
+
+    lightShader->setUniformMatrix4f("worldMatrix", lanternTransform);
+    lightShader->setUniform3f("objectColor", ofColor::black);
 
     ofPushMatrix();
     ofMultMatrix(lanternTransform);

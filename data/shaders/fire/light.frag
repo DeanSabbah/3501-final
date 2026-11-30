@@ -1,0 +1,50 @@
+#version 330
+
+in vec3 FragPos;
+in vec3 Normal;
+in vec2 varyingtexcoord;
+
+uniform float t;
+uniform sampler2D tex0;
+uniform vec3 lightPos;
+uniform vec3 viewPos;
+uniform vec3 lightColor; // not presently used, mix in if you like
+uniform vec3 objectColor;
+
+out vec4 fragColor;
+
+void main()
+{
+
+    // Ambient
+    float ambientStrength = 0.1;
+    float ambient = ambientStrength;
+
+    // Diffuse
+    vec3 N = normalize(Normal); // interpolation might give something that isn't unit length
+    vec3 L = normalize(lightPos - FragPos);
+    float diffuse = max(dot(N, L), 0.0);
+    // diffuse = 0; // option for testing
+
+    // Specular
+    float specularStrength = 0.5;
+    vec3 V = normalize(viewPos - FragPos);
+    vec3 R = normalize(-L + 2.0*N*dot(L,N));
+    float spec = pow(max(dot(V, R), 0.0), 32);
+    float specular = specularStrength * spec;
+	//specular = 0; // option for testins
+
+    vec4 tex_result = texture(tex0, varyingtexcoord);
+    if (tex_result.r < 0.1 && tex_result.g < 0.1 && tex_result.b < 0.1) {
+        tex_result.rgb = objectColor; // Use object colour if there's not texture
+    }
+    vec3 result = (ambient + diffuse + specular) * tex_result.rgb * lightColor;
+    fragColor = vec4(result.rgb, 1.0);
+    /*
+    // test to show visualization of surface normals 
+    if (FragPos.x > 0) fragColor = vec4(1,0,0,1);
+    fragColor.rgb = vec3(N.x*0.5+0.5, 0.3, N.z*0.5+0.5);
+    */
+  //  fragColor = vec4(0.7,0.3,0.1,1.0); // test with constant color
+}
+

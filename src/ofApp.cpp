@@ -13,6 +13,9 @@ void ofApp::setup() {
         delete level;
     }
     levels.clear();
+
+    player.setNearClip(0.1f);
+    player.setFarClip(1000.0f);
     
     ofSetEscapeQuitsApp(false);
     ofxGuiSetFont(OF_TTF_SANS, 14, true, true);
@@ -23,10 +26,12 @@ void ofApp::setup() {
 
     onLevelSelect(0); // Start with the main menu
 	
-	ofBackground(0); // black background
+	ofBackground(35);
 	ofEnableDepthTest(); // enable visibility testing
 
 	ofSetFrameRate(framerate);
+
+    ofSetLogLevel(OF_LOG_VERBOSE); // TODO: change to OF_LOG_NOTICE for release
 }
 
 //--------------------------------------------------------------

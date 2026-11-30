@@ -40,7 +40,7 @@ void main() {
     for (int i = 0; i < 4; i++) {
         vec4 offset = vec4(offsets[i], 0.0, 0.0);
         gs_out.phase = gs_in[0].phase;
-	gs_out.id = gs_in[0].id;
+	    gs_out.id = gs_in[0].id;
         gs_out.uv = uv_set[i];
         gl_Position = center + offset;
         EmitVertex();

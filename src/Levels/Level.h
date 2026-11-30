@@ -6,7 +6,6 @@
 
 #include "Player/player.h"
 #include "Building/room.h"
-#include "Particles/particleSystem.h"
 
 class Level {
 public:
@@ -92,6 +91,5 @@ public:
 	virtual void exit();
 private:
 	vector<ofSpherePrimitive*> spheres;
-
-	FireParticleSystem fire;
+	vector<Room*> rooms;
 };
