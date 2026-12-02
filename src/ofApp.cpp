@@ -9,6 +9,9 @@ ofApp::ofApp() : player(){
 }
 
 void ofApp::setup() {
+    ofSetLogLevel(OF_LOG_VERBOSE); // TODO: change to OF_LOG_NOTICE for release
+    ofSetRandomSeed(0);
+
     for (Level* level : levels) {
         delete level;
     }
@@ -27,11 +30,10 @@ void ofApp::setup() {
     onLevelSelect(0); // Start with the main menu
 	
 	ofBackground(35);
-	ofEnableDepthTest(); // enable visibility testing
+	ofEnableDepthTest();
 
 	ofSetFrameRate(framerate);
-
-    ofSetLogLevel(OF_LOG_VERBOSE); // TODO: change to OF_LOG_NOTICE for release
+    ofLogNotice("ofApp.setup") << "ofApp setup complete.";
 }
 
 //--------------------------------------------------------------
@@ -40,9 +42,6 @@ void ofApp::update() {
         GameClock::tick(ofGetLastFrameTime());
     	currentLevel->update(GameClock::delta);
 	}
-    else {
-        GameClock::freeze();
-    }
 }
 
 //--------------------------------------------------------------
@@ -71,17 +70,21 @@ void ofApp::onLevelSelect(int index) {
         return;
     }
     if (index == -1) {
+        ofLogVerbose("ofApp.onLevelSelect") << "Quitting game.";
+
         ofExit();
         return;
     }
 
     if (index < 0 || index > (int)levels.size()) {
-        ofLogError() << "onLevelSelect: invalid index " << index;
+        ofLogError("ofApp.onLevelSelect") << "invalid index " << index;
         return;
     }
-
+    ofLogNotice("ofApp.onLevelSelect") << "Switching to level " << index;
 	// Exit level if active
+    GameClock::reset();
     if (currentLevel) {
+        ofLogVerbose("ofApp.onLevelSelect") << "Exiting current level.";
         currentLevel->exit();
     }
 
@@ -91,6 +94,7 @@ void ofApp::onLevelSelect(int index) {
         player.resetMouse();
         currentLevel->setup();
     }
+    ofLogVerbose("ofApp.onLevelSelect") << "Level " << index << " setup complete.";
 }
 
 
@@ -120,6 +124,7 @@ void ofApp::mouseMoved(int x, int y ) {
 
 //--------------------------------------------------------------
 void ofApp::mouseDragged(int x, int y, int button) {
+    mouseMoved(x, y);
 }
 
 //--------------------------------------------------------------
@@ -139,12 +144,19 @@ void ofApp::mouseEntered(int x, int y) {
 
 //--------------------------------------------------------------
 void ofApp::mouseExited(int x, int y) {
-
+    if(currentLevel && !dynamic_cast<MenuLevel*>(currentLevel) && !paused) {
+        paused = true;
+        ofShowCursor();
+    }
 }
 
 //--------------------------------------------------------------
 void ofApp::windowResized(int w, int h) {
+    // Will be useful if I make a settings menu
+    dynamic_cast<MenuLevel*>(levels[0])->repositionMenu();
+    dynamic_cast<MenuLevel*>(levels[levels.size() - 1])->repositionMenu();
 
+    pauseMenu.repositionMenu();
 }
 
 //--------------------------------------------------------------
@@ -158,6 +170,7 @@ void ofApp::dragEvent(ofDragInfo dragInfo) {
 }
 
 void ofApp::exit() {
+    ofLogVerbose("ofApp.exit") << "Exiting ofApp and cleaning up resources.";
     if (currentLevel) {
         currentLevel->exit();
     }

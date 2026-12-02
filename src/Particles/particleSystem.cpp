@@ -1,6 +1,7 @@
 #include "Particles/particleSystem.h"
+#include "ofMath.h"
 
-ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const string& texturePath, const string& shaderPath, const ofCamera& camera) : cam(camera), numParticles(_numParticles), phase(_phase) {
+ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const float _particleSize, const string& texturePath, const string& shaderPath, const ofCamera& camera) : cam(camera), numParticles(_numParticles), phase(_phase), particleSize(_particleSize) {
     ofDisableArbTex();
     if(!tex.load(texturePath)) {
         ofLogError("ParticleSystem") << "Failed to load texture: " << texturePath;
@@ -23,46 +24,62 @@ void ParticleSystem::setup() {
     phases.resize(numParticles);
     ids.resize(numParticles);
 
+    ofLogVerbose("ParticleSystem") << "Generating particle data.";
     generateParticles();
-    ofLogNotice("ParticleSystem") << "Generated particle data.";
+    ofLogVerbose("ParticleSystem") << "Generated particle data.";
 
+    ofLogVerbose("ParticleSystem") << "Setting up VBO with particle data.";
     vbo.setVertexData(positions.data(), numParticles, GL_STATIC_DRAW);
     vbo.setAttributeData(1, &normals[0].x, 3, numParticles, GL_STATIC_DRAW);
     vbo.setAttributeData(2, phases.data(), 1, numParticles, GL_STATIC_DRAW);
     vbo.setAttributeData(3, ids.data(), 1, numParticles, GL_STATIC_DRAW);
-}
+    ofLogVerbose("ParticleSystem") << "VBO setup complete.";
 
-void ParticleSystem::update(float deltaTime) {
-    shader.begin();
-
-    glm::mat4 fireTransform = glm::translate(
-        glm::mat4(1.0f),
-        getPosition()
-    );
-
-    shader.setUniform1f("pSize", 0.2f * getScale().x);
-    shader.setUniform1f("t", GameClock::time);
-    shader.setUniform1f("phaseLen", phase);
-    shader.setUniformTexture("texture0", tex.getTexture(), 1);
-
-    shader.setUniformMatrix4f("MVP", cam.getModelViewProjectionMatrix() * fireTransform);
-
-    shader.end();
+    ofLogNotice("ParticleSystem") << "Particle system setup complete.";
 }
 
 void ParticleSystem::draw() const {
     glDepthMask(GL_FALSE);
-    ofEnableBlendMode(OF_BLENDMODE_ADD);
+    ofEnableBlendMode(blendMode);
 
-    ofPushMatrix();
-    shader.begin();
+    // shader.begin();
 
     vbo.draw(GL_POINTS, 0, positions.size());
 
-    shader.end();
-
-    ofPopMatrix();
+    // shader.end();
 
     ofDisableBlendMode();
     glDepthMask(GL_TRUE);
+}
+
+glm::vec3 ParticleSystem::sphere_sample() {    
+    // random sample from within a sphere
+    glm::vec3 p;
+    float radius = getScale().x;
+    
+    do {
+        p = glm::vec3(
+            ofRandom(-0.65f * radius, 0.65f * radius),
+            ofRandom(-1.0f * radius, 1.0f * radius),
+            ofRandom(-0.65f * radius, 0.65f * radius)
+        );
+    } while (glm::length2(p) > 1.0f);
+    
+    return p;
+};
+
+glm::vec3 ParticleSystem::circle_sample(float height) {
+    // random sample from within a circle in the XZ plane at a given height
+    glm::vec3 p;
+    float radius = getScale().x;
+
+    do {
+        p = glm::vec3(
+            ofRandom(-1 * radius, radius),
+            height,
+            ofRandom(-1 * radius, radius)
+        );
+    } while (glm::length2(glm::vec3(p.x, 0.0f, p.z)) > 1.0f);
+
+    return p;
 }

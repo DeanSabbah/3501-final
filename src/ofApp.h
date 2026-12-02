@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <ofLog.h>
 #include <vector>
 
 #include "Levels/Level.h"
@@ -9,7 +10,7 @@
 #include "GUI/pauseMenu.h"
 #include "utils/gameClock.h"
 
-const int DEFAULT_FRAMERATE = 60;
+const int DEFAULT_FRAMERATE = 0;
 
 class ofApp : public ofBaseApp{
 	public:

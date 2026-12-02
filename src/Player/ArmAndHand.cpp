@@ -1,4 +1,5 @@
 #include "Player/ArmAndHand.h"
+#include "fwd.hpp"
 
 ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent), fire(parent){
     // Init Arm and Hand
@@ -179,29 +180,29 @@ void ArmAndHand::update(float deltaTime) {
         facing = glm::normalize(facing);
     }
 
+    glm::quat orientation = glm::quatLookAt(facing, glm::vec3(0.0f, 1.0f, 0.0f));
+
     lanternTransform = glm::translate(glm::mat4(1.0f), lanternPosition)
                      * glm::rotate(glm::mat4(1.0f), std::atan2(facing.x, facing.z), glm::vec3(0.0f, 1.0f, 0.0f))
                      * glm::scale(glm::mat4(1.0f), glm::vec3(1.3f));
 
     fire.setPosition(lanternPosition + glm::vec3(0, -0.4f, 0));
+    fire.setOrientation(orientation);
     fire.update(deltaTime);
 }
 
 void ArmAndHand::draw() const {
-    ofPushStyle();
 
     lightShader->setUniformMatrix4f("worldMatrix", forearmMatrix);
     lightShader->setUniform3f("objectColor", skinColor);
 
     armMesh.draw();
 
-    ofPopStyle();
-
     lightShader->setUniformMatrix4f("worldMatrix", lanternTransform);
-    lightShader->setUniform3f("objectColor", ofColor::black);
+    lightShader->setUniform3f("objectColor", ofColor::black); // Reset object color to black
 
-    ofPushMatrix();
-    ofMultMatrix(lanternTransform);
+    // ofPushMatrix();
+    // ofMultMatrix(lanternTransform);
     lantern.drawFaces();
-    ofPopMatrix();
+    // ofPopMatrix();
 }

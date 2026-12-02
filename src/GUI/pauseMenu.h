@@ -11,6 +11,8 @@ public:
 	void setup();
 
 	void exit();
+
+	void repositionMenu();
 private:
 	const std::function<void(int)> selectLevel;
 

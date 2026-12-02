@@ -10,7 +10,8 @@ namespace GameClock {
         time += deltaTime;
     }
 
-    inline void freeze() {
+    inline void reset() {
+        time = 0.0f;
         delta = 0.0f;
     }
 }

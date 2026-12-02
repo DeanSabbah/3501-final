@@ -27,20 +27,23 @@ void GameOver::update(float deltaTime) {
 
 void GameOver::draw() {
 	ofDisableDepthTest();
-	if(won == true){
-		ofDrawBitmapString("You Win", toMenu.getPosition().x, toMenu.getPosition().y + 40);
-	}
-	else{
-		ofDrawBitmapString("Game Over", toMenu.getPosition().x, toMenu.getPosition().y + 40);
-	}
+	ofDrawBitmapString("Game Over", toMenu.getPosition().x + 60, toMenu.getPosition().y + 40);
 	menu.draw();
 	ofEnableDepthTest();
 }
 
 void GameOver::exit() {
+	ofLogVerbose("GameOver") << "Exiting GameOver and cleaning up resources.";
+
 	toMenu.removeListener(this, &GameOver::menuPressed);
 }
 
+void GameOver::repositionMenu() {
+	menu.setPosition(glm::vec3(ofGetWidth() / 2.0f - menu.getWidth() / 2.0f, ofGetHeight() / 2.0f - menu.getHeight() / 2.0f, 0));
+}
+
 void GameOver::menuPressed() {
+	ofLogNotice("GameOver") << "Returning to main menu.";
+
 	selectLevel(0);
 }

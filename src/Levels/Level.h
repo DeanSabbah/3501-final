@@ -45,6 +45,8 @@ public:
 	virtual void draw() = 0;
 
 	virtual void exit() = 0;
+
+	virtual void repositionMenu() = 0;
 protected:
 	ofxGuiGroup menu;
 };
@@ -58,6 +60,8 @@ public:
 	virtual void draw();
 
 	virtual void exit();
+
+	virtual void repositionMenu();
 private:
 	ofxButton play;
 	ofxButton quit;
@@ -75,6 +79,8 @@ public:
 	virtual void draw();
 
 	virtual void exit();
+	
+	virtual void repositionMenu();
 private:
 	bool won;
 	ofxButton toMenu;
@@ -93,4 +99,6 @@ public:
 private:
 	vector<ofSpherePrimitive*> spheres;
 	vector<Room*> rooms;
+
+	Silhouette silhouette;
 };

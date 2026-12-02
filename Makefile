@@ -6,7 +6,8 @@ endif
 
 # make sure the the OF_ROOT location is defined
 ifndef OF_ROOT
-	OF_ROOT=/opt/openFrameworks
+	OF_ROOT = /home/deansabbah/of_v0.12.2-RC1_linux_64_gcc10_release
+#	OF_ROOT=/opt/openFrameworks
 endif
 
 # call the project makefile!

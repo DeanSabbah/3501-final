@@ -6,18 +6,23 @@
 
 class ParticleSystem : public ofNode {
 public:
-    ParticleSystem(const int numParticles, const float phase, const string& texturePath, const string& shaderPath, const ofCamera& camera);
+    ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath, const ofCamera& camera);
     virtual ~ParticleSystem() = default;
     
     void setup();
 
-    void update(float deltaTime);
+    virtual void update(float deltaTime) = 0;
     virtual void draw() const;
+
+    inline glm::mat4 getTransform() const { return transform; }
 protected:
     const ofCamera& cam;
 
     const int numParticles;
     const float phase;
+    const float particleSize;
+
+    ofBlendMode blendMode = OF_BLENDMODE_ALPHA;
 
     ofImage tex;
     ofShader shader;
@@ -27,9 +32,13 @@ protected:
     vector<glm::vec3> normals;
     vector<glm::float32> phases;
     vector<glm::float32> ids;
+
+    glm::mat4 transform;
     
     virtual void generateParticles() = 0;
+
     glm::vec3 sphere_sample();
+    glm::vec3 circle_sample(float height);
 };
 
 class FireParticleSystem : public ParticleSystem {
@@ -39,9 +48,31 @@ public:
 
     void setup();
 
-    void update(float deltaTime);
+    void update(float deltaTime) override;
     void draw() const override;
 
 private:
     void generateParticles() override;
+};
+
+class Silhouette : public ParticleSystem {
+public:
+    Silhouette(const ofCamera& cam);
+    ~Silhouette() = default;
+    void setup();
+
+    void update(float deltaTime) override;
+    void draw() const override;
+
+    inline void toggleActive() { active = !active; }
+    inline bool isActive() const { return active; }
+private:
+    ofImage face;
+    ofShader faceShader;
+    ofPlanePrimitive facePlane;
+
+    void generateParticles() override;
+
+    float speed = 1.0f; // Dude is slow af
+    bool active = false; // Whether the silhouette is currently active and should be drawn
 };

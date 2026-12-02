@@ -28,9 +28,9 @@ void MainMenu::update(float deltaTime) {
 
 void MainMenu::draw() {
 	ofDisableDepthTest();
-	ofDrawBitmapString("Whacky Manor", play.getPosition() - glm::vec3(-40.0f, 100.0f, 0.0f));
-	ofDrawBitmapString("How to Play:", play.getPosition() - glm::vec3(-50.0f, 75.0f, 0.0f));
-	ofDrawBitmapString("Visit each room to unlock the main hall and discover what awaits.", play.getPosition() - glm::vec3(140.0f, 55.0f, 0.0f));
+	ofDrawBitmapString("Whacky Manor", glm::vec3(ofGetWidth()/2.0f - 50.0f, play.getPosition().y - 100.0f, 0.0f));
+	ofDrawBitmapString("How to Play:", glm::vec3(ofGetWidth()/2.0f - 50.0f, play.getPosition().y - 75.0f, 0.0f));
+	ofDrawBitmapString("Visit each room to unlock the main hall and discover what awaits.", glm::vec3(ofGetWidth()/2.0f - 240.0f, play.getPosition().y - 50.0f, 0.0f));
 
 	menu.draw();
 	ofEnableDepthTest();
@@ -39,6 +39,10 @@ void MainMenu::draw() {
 void MainMenu::exit() {
 	play.removeListener(this, &MainMenu::playPressed);
 	quit.removeListener(this, &MainMenu::quitPressed);
+}
+
+void MainMenu::repositionMenu() {
+	menu.setPosition(glm::vec3(ofGetWidth()/2.0f - menu.getWidth()/2.0f, ofGetHeight()/2.0f - menu.getHeight()/2.0f, 0));
 }
 
 void MainMenu::playPressed() {

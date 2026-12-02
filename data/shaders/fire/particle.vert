@@ -20,7 +20,6 @@ void main() {
 
     float ext = mod(t + phaseLen * phase, phaseLen);
 
-    float k = 3.0;
     float lateral = sin(ext * 1.5707963);
 
     vec3 animatedPos = position;

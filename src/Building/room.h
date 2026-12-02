@@ -13,6 +13,8 @@ class Room {
 
         virtual void draw();
         virtual void update(float deltaTime) = 0;
+
+        bool isInside(const ofNode& other) const;
     private:
         Door* mainDoor; //Each room will have at least one door
         const float height = DEFAULT_ROOM_HEIGHT, width, length;

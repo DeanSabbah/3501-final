@@ -30,19 +30,31 @@ void PauseMenu::setup() {
 }
 
 void PauseMenu::exit() {
+	ofLogVerbose("PauseMenu") << "Exiting PauseMenu and cleaning up resources.";
+
 	resume.removeListener(this, &PauseMenu::onResume);
 	mainMenu.removeListener(this, &PauseMenu::onMainMenu);
 	quit.removeListener(this, &PauseMenu::onQuit);
 }
 
+void PauseMenu::repositionMenu() {
+	setPosition(glm::vec3(ofGetWidth()/2.0f - getWidth()/2.0f, ofGetHeight()/2.0f - getHeight()/2.0f, 0));
+}
+
 void PauseMenu::onResume() {
+	ofLogNotice("PauseMenu") << "Resuming game.";
+
 	selectLevel(-2);
 }
 
 void PauseMenu::onMainMenu() {
+	ofLogNotice("PauseMenu") << "Returning to main menu.";
+	
 	selectLevel(0);
 }
 
 void PauseMenu::onQuit() {
+	ofLogNotice("PauseMenu") << "Quitting game.";
+
 	selectLevel(-1);
 }

@@ -16,6 +16,7 @@ public:
 
 	void setShader(ofShader&);
 
+	inline const glm::mat4& getLanternTransform() const { return armAndHand.getLanternTransform(); }
 	inline const FireParticleSystem& getFire() const { return armAndHand.getFire(); }
 private:
 	const float rotationSpeed = 1.0f, speed = 10.0f;
