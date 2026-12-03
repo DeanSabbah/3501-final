@@ -46,5 +46,8 @@ class ofApp : public ofBaseApp{
 		PauseMenu pauseMenu = PauseMenu(std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1));
 
 		bool paused = false;
+
+		// keys
+		char forwardKey = 'w', backwardKey = 's', leftKey = 'a', rightKey = 'd', actionKey = 'e';
 };
 	

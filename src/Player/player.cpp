@@ -3,7 +3,7 @@
 Player::Player() : armAndHand(*this) {
 	setNearClip(0.1f);
 	setFarClip(10000.0f);
-	position = glm::vec3(0, 1, 0); // Set to origin, with default height
+	position = glm::vec3(0, 2, 0); // Set to origin, with default height
 	orientation = glm::quat(1, 0, 0, 0); // nothing
 
 	BASE_SIDE = glm::vec3(1, 0, 0);
@@ -12,6 +12,10 @@ Player::Player() : armAndHand(*this) {
 }
 
 void Player::update(float deltaTime) {
+	if(closestDoorDistance > actionRange) {
+		action = nullptr;
+		closestDoorDistance = std::numeric_limits<float>::max();
+	}
 	glm::vec3 move(0.0f);
 
 	// WASD movement
@@ -24,9 +28,8 @@ void Player::update(float deltaTime) {
 
 	if (glm::length(move) > 0.0f) {
 		move = glm::normalize(move) * speed * deltaTime;
-		position = position + move;
+		if(!isColliding(position + move)) position = position + move;
 	}
-
 	setPosition(position);
 	setOrientation(orientation);
 

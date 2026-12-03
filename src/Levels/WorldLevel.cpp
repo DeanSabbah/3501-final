@@ -1,4 +1,7 @@
 #include "Levels/Level.h"
+#include "ofVectorMath.h"
+#include "vector_float3.hpp"
+#include <limits>
 
 WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), silhouette(_player) {
     //setup();
@@ -18,16 +21,20 @@ void WorldLevel::setup() {
         ofLogError("WorldLevel") << "Failed to load level light shader";
     } else {
         ofLogVerbose("WorldLevel") << "Level light shader loaded successfully";
-        ofLogNotice() << "pos "      << lightShader.getAttributeLocation("position");
-        ofLogNotice() << "normal "   << lightShader.getAttributeLocation("normal");
-        ofLogNotice() << "texcoord " << lightShader.getAttributeLocation("texcoord");
+        ofLogVerbose("WorldLevel") << "pos "      << lightShader.getAttributeLocation("position");
+        ofLogVerbose("WorldLevel") << "normal "   << lightShader.getAttributeLocation("normal");
+        ofLogVerbose("WorldLevel") << "texcoord " << lightShader.getAttributeLocation("texcoord");
     }
 
+    ofLogVerbose("WorldLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
     player.setShader(lightShader);
+    player.setIsColliding(std::bind(&WorldLevel::checkRoomCollision, this, std::placeholders::_1));
     
     silhouette.setup();
     silhouette.setPosition(0, 3, -30);
     // silhouette.toggleActive();
+
+    rooms.push_back(new TestRoom(player, true,  glm::vec2(-2.5f, 10.0f)));
 
     ofLogNotice("WorldLevel") << "WorldLevel setup complete.";
 }
@@ -35,6 +42,27 @@ void WorldLevel::setup() {
 void WorldLevel::update(float deltaTime) {
     player.update(deltaTime);
     silhouette.update(deltaTime);
+
+    player.setClosestDoorDistance(std::numeric_limits<float>::max());
+
+    for (Room* r : rooms) {
+        r->update(deltaTime);
+        
+        float dist = glm::distance2(player.getPosition(), r->getMainDoor()->getGlobalPosition());
+        ofLogVerbose("WorldLevel") << "Distance to door at position: " << r->getMainDoor()->getGlobalPosition().x << ", " << r->getMainDoor()->getGlobalPosition().z << " is: " << dist;
+        
+        if(dist < player.getClosestDoorDistance()) {
+            player.setClosestDoorDistance(dist);
+            
+            if(dist <= player.getActionRange()) {
+                ofLogNotice("WorldLevel") << "Player is near a door at position: " << r->getMainDoor()->getGlobalPosition().x << ", " << r->getMainDoor()->getGlobalPosition().z;
+                player.setAction([r]() {
+                    r->getMainDoor()->setOpen(!r->getMainDoor()->isOpen());
+                });
+                player.setDoorState(!r->getMainDoor()->isOpen());
+            }
+        }
+    }
 
     // TODO: Make this work when the silhouette is in the final room class
     // Game ends when player gets caught by the silhouette
@@ -59,7 +87,7 @@ void WorldLevel::draw() {
 	lightShader.setUniformMatrix4f("modelViewProjectionMatrix", player.getModelViewProjectionMatrix());
     lightShader.setUniformMatrix4f("projectionMatrix", player.getProjectionMatrix());
 
-    lightShader.setUniform3f("lightPos", glm::vec3(player.getFire().getGlobalPosition()));
+    lightShader.setUniform3f("lightPos", glm::vec3(player.getFire().getPosition()));
     lightShader.setUniform3f("viewPos", player.getGlobalPosition());
 
     for(int i = 0; i < spheres.size(); i++) {
@@ -72,11 +100,38 @@ void WorldLevel::draw() {
     lightShader.setUniformMatrix4f("worldMatrix", player.getGlobalTransformMatrix());
     player.draw();
 
+    for (Room* r : rooms) {
+        lightShader.setUniformMatrix4f("worldMatrix", r->getGlobalTransformMatrix());
+        r->draw();
+        lightShader.setUniformMatrix4f("worldMatrix", r->getMainDoor()->getGlobalTransformMatrix());
+        r->getMainDoor()->draw();
+    }
+
     lightShader.end();
 
     // Particle Systems
     silhouette.draw();
     player.getFire().draw();
+
+    if (player.getAction()) {
+        ofDisableDepthTest();
+        ofPushStyle();
+        ofSetColor(ofColor::white);
+
+        const glm::vec3 camPos = player.getGlobalPosition();
+        const glm::vec3 forward = glm::normalize(player.getqForward());
+        const glm::vec3 up = glm::normalize(player.getqUp());
+        const glm::vec3 right = glm::normalize(player.getqSide());
+
+        // 2.5 units in front of camera, slightly down from eye level
+        const glm::vec3 promptPos = camPos + forward * 2.5f - up * 0.35f - right * 0.25f;
+
+        ofDrawBitmapString((player.getDoorState() ? "Press E to open door" : "Press E to close door"),
+                        promptPos.x, promptPos.y, promptPos.z);
+
+        ofPopStyle();
+        ofEnableDepthTest();
+    }
 
     player.end();
 }
@@ -88,4 +143,15 @@ void WorldLevel::exit() {
         delete sphere;
     }
     spheres.clear();
+}
+
+bool WorldLevel::checkRoomCollision(const glm::vec3& other) {
+    for (const Room* r : rooms) {
+        if (r->isColliding(other)) {
+            ofLogVerbose("WorldLevel") << "Collision detected with room at position: " << r->getPosition().x << ", " << r->getPosition().z;
+            ofLogVerbose("WorldLevel") << "Player position: " << other.x << ", " << other.z;
+            return true;
+        }
+    }
+    return false;
 }

@@ -6,6 +6,7 @@ in vec2 varyingtexcoord;
 
 uniform float t;
 uniform float lightRadius;
+uniform float armBoost;
 uniform sampler2D tex0;
 uniform vec3 lightPos;
 uniform vec3 viewPos;
@@ -23,8 +24,7 @@ void main()
 
     // Diffuse
     // vec3 N = normalize(Normal); // interpolation might give something that isn't unit length
-    // NOTE: Normals are f*cked and I can't figure out why, so I'm using this hacky solution instead. I've spent too much time on this already and I need to move on to other things.
-    // FIXME: Hopefully fix normals before deadline.
+    // HACK: Normals are f*cked and I can't figure out why, so I'm using this hacky solution instead. I've spent too much time on this already and I need to move on to other things.
     vec3 N = normalize(cross(dFdx(FragPos), dFdy(FragPos))); 
     // vec3 N = Normal;
     vec3 L = normalize(lightPos - FragPos);
@@ -41,6 +41,7 @@ void main()
     float specular = specularStrength * spec;
 	//specular = 0; // option for testins
 
+
     vec4 tex_result = texture(tex0, varyingtexcoord);
     if (tex_result.r < 0.001 && tex_result.g < 0.001 && tex_result.b < 0.001) {
         // NOTE: Ensure default object color is black so that the light shader doesn't apply any color to the object when the texture is black
@@ -52,7 +53,12 @@ void main()
     float atten = clamp(1.0 - dist / lightRadius, 0.0, 1.0);
     atten = atten * atten + flicker;
 
-    vec3 result = (ambient + (diffuse + specular) * atten) * tex_result.rgb * lightColor;
+    if (armBoost > 0.0) {
+        specular = 0; // Disable specular for arm
+    }
+    float boost = armBoost * dot(N, V) + flicker * armBoost; // Boost light for arm based on angle to camera and flicker
+    
+    vec3 result = (ambient + boost + (diffuse + specular) * atten) * tex_result.rgb * lightColor;
     fragColor = vec4(result.rgb, 1.0);
     // fragColor = vec4(vec3(atten), 1.0); // Option for testing light attenuation
     // fragColor = vec4(vec3(length(Normal)), 1.0); // Check normal length

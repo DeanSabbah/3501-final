@@ -195,12 +195,14 @@ void ArmAndHand::draw() const {
 
     lightShader->setUniformMatrix4f("worldMatrix", forearmMatrix);
     lightShader->setUniform3f("objectColor", skinColor);
+    lightShader->setUniform1f("armBoost", 0.1f); // Boost light for arm
 
     armMesh.draw();
 
     lightShader->setUniformMatrix4f("worldMatrix", lanternTransform);
     lightShader->setUniform3f("objectColor", ofColor::black); // Reset object color to black
-
+    lightShader->setUniform1f("armBoost", 0.0f); // Reset arm boost
+    
     // ofPushMatrix();
     // ofMultMatrix(lanternTransform);
     lantern.drawFaces();

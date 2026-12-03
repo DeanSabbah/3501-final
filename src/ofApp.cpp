@@ -100,14 +100,26 @@ void ofApp::onLevelSelect(int index) {
 
 //--------------------------------------------------------------
 void ofApp::keyPressed  (int key) {
-    if (key == OF_KEY_ESC && !dynamic_cast<MenuLevel*>(currentLevel)) {
-        paused = !paused;
-        if(paused) {
-            ofShowCursor();
-        } else {
-            ofHideCursor();
-            player.resetMouse();
-        }
+    switch(key) {
+        case OF_KEY_ESC:
+            if (!dynamic_cast<MenuLevel*>(currentLevel)) {
+                paused = !paused;
+                if(paused) {
+                    ofShowCursor();
+                } else {
+                    ofHideCursor();
+                    player.resetMouse();
+                }
+            }
+            break;
+        case 'e':
+            ofLogVerbose("ofApp.keyPressed") << "Action key pressed.";
+            if(!paused && currentLevel && !dynamic_cast<MenuLevel*>(currentLevel)) {
+                if(player.getAction() ) {
+                    player.getAction()();
+                }
+            }
+            break;
     }
 }
 

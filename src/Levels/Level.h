@@ -7,6 +7,7 @@
 #include "Player/player.h"
 #include "Building/room.h"
 #include "utils/gameClock.h"
+#include "vector_float3.hpp"
 
 class Level {
 public:
@@ -97,8 +98,12 @@ public:
 
 	virtual void exit();
 private:
+	bool checkRoomCollision(const glm::vec3& other);
+
 	vector<ofSpherePrimitive*> spheres;
 	vector<Room*> rooms;
+
+	FinalRoom* finalRoom; // Special
 
 	Silhouette silhouette;
 };

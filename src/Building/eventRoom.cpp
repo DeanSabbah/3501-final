@@ -1,0 +1,52 @@
+#include "Building/room.h"
+#include "utils/gameClock.h"
+
+// Test Room
+TestRoom::TestRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : EventRoom(_player, window, _width, _length, _position) {
+    setup();
+}
+TestRoom::TestRoom(const Player& _player, float _width, float _length, glm::vec2 _position) : TestRoom(_player, false, _width, _length, _position) {}
+TestRoom::TestRoom(const Player& _player, bool window, glm::vec2 _position) : TestRoom(_player, window, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, _position) {}
+TestRoom::TestRoom(const Player& _player, glm::vec2 _position) : TestRoom(_player, false, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, _position) {}
+
+void TestRoom::setup() {
+    ofLogNotice("TestRoom") << "Setting up TestRoom at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
+    eventLen = 5.0f;
+    wallTexture.load("textures/Rooms/tex.png");
+    floorTexture.load("textures/Rooms/tex.png");
+    ceilingTexture.load("textures/Rooms/tex.png");
+
+    mainDoor->unlock();
+
+    ofLogVerbose("TestRoom") << "TestRoom done setting up";
+}
+
+void TestRoom::draw() const {
+    Room::draw();
+}
+
+void TestRoom::update(float deltaTime) {
+    if(!eventTriggered && !inProgress && isInside(player)) {
+        event();
+    } else if(eventTriggered && inProgress) {
+        if(GameClock::time - eventTime >= eventLen) {
+            inProgress = false;
+            ofLogNotice("TestRoom") << "Event finished!";
+        }
+    }
+    Room::update(deltaTime);
+}
+
+void TestRoom::event() {
+    eventTriggered = true;
+    inProgress = true;
+
+    eventTime = GameClock::time;
+
+    mainDoor->setOpen(true);
+
+    ofLogNotice("TestRoom") << "Event triggered!";
+    ofLogVerbose("TestRoom") << "Event started at time: " << eventTime;
+    ofLogVerbose("TestRoom") << "Player position: " << player.getPosition().x << ", " << player.getPosition().y << ", " << player.getPosition().z;
+    ofLogVerbose("TestRoom") << "Room position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
+}
