@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ofSoundPlayer.h>
 #include <functional>
 
 #include "Player/MyCustomCamera.h"
@@ -49,4 +50,9 @@ private:
 
 	float closestDoorDistance = std::numeric_limits<float>::max();
 	bool doorState; // Door state: true = open, false = closed
+
+	// Foot Steps
+	ofSoundPlayer footstepSounds[2];
+	float footStepTimer = 0.0f, stepCooldown = 0.5f; // Timer to track time since last footstep sound
+	bool lastFoot = false;
 };

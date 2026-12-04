@@ -9,6 +9,18 @@ Player::Player() : armAndHand(*this) {
 	BASE_SIDE = glm::vec3(1, 0, 0);
 	BASE_UP = glm::vec3(0, 1, 0);
 	BASE_FORWARD = glm::vec3(0, 0, 1); // don't need to store all three, note
+
+	// Foot Steps
+	if(!footstepSounds[0].load("Sound/Player/RightFoot.mp3")) {
+		ofLogError("Player") << "Failed to load right footstep sound";
+	} else {
+		ofLogVerbose("Player") << "Right footstep sound loaded successfully";
+	}
+	if(!footstepSounds[1].load("Sound/Player/LeftFoot.mp3")) {
+		ofLogError("Player") << "Failed to load left footstep sound";
+	} else {
+		ofLogVerbose("Player") << "Left footstep sound loaded successfully";
+	}
 }
 
 void Player::update(float deltaTime) {
@@ -28,7 +40,28 @@ void Player::update(float deltaTime) {
 
 	if (glm::length(move) > 0.0f) {
 		move = glm::normalize(move) * speed * deltaTime;
-		if(!isColliding(position + move)) position = position + move;
+
+		const glm::vec3 target = position + move;
+		if (!isColliding(target)) {
+			position = target;
+		} else {
+			const glm::vec3 moveX(move.x, 0.0f, 0.0f);
+			if (moveX.x != 0.0f && !isColliding(position + moveX)) {
+				position += moveX;
+			}
+
+			const glm::vec3 moveZ(0.0f, 0.0f, move.z);
+			if (moveZ.z != 0.0f && !isColliding(position + moveZ)) {
+				position += moveZ;
+			}
+		}
+
+		// Footstep sounds
+		if(GameClock::time - footStepTimer >= stepCooldown) { // Play footstep sound every 0.5 seconds
+			footStepTimer = GameClock::time;
+			// lastFoot = !lastFoot; // Alternate between left and right foot
+			footstepSounds[!lastFoot].play();
+		}
 	}
 	setPosition(position);
 	setOrientation(orientation);

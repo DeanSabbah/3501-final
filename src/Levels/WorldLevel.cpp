@@ -8,7 +8,14 @@ WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) :
 }
 
 void WorldLevel::setup() {
+    ofLogNotice("WorldLevel") << "Setting up WorldLevel.";
     ofHideCursor();
+
+    player.setShader(lightShader);
+    player.resetTransform();
+    player.setPosition(0, 2, 0);
+    // player.setOrientation(glm::quat(1, 0, 0, 0));
+    player.setIsColliding(std::bind(&WorldLevel::checkRoomCollision, this, std::placeholders::_1));
 
     for(int i = 0; i < 100; i++) {
         ofSpherePrimitive* sphere = new ofSpherePrimitive();
@@ -27,9 +34,7 @@ void WorldLevel::setup() {
     }
 
     ofLogVerbose("WorldLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
-    player.setShader(lightShader);
-    player.setIsColliding(std::bind(&WorldLevel::checkRoomCollision, this, std::placeholders::_1));
-    
+
     silhouette.setup();
     silhouette.setPosition(0, 3, -30);
     // silhouette.toggleActive();
@@ -49,7 +54,6 @@ void WorldLevel::update(float deltaTime) {
         r->update(deltaTime);
         
         float dist = glm::distance2(player.getPosition(), r->getMainDoor()->getGlobalPosition());
-        ofLogVerbose("WorldLevel") << "Distance to door at position: " << r->getMainDoor()->getGlobalPosition().x << ", " << r->getMainDoor()->getGlobalPosition().z << " is: " << dist;
         
         if(dist < player.getClosestDoorDistance()) {
             player.setClosestDoorDistance(dist);
@@ -142,12 +146,19 @@ void WorldLevel::exit() {
     for (auto sphere : spheres) {
         delete sphere;
     }
+
     spheres.clear();
+
+    for( auto room : rooms) {
+        delete room;
+    }
+
+    rooms.clear();
 }
 
 bool WorldLevel::checkRoomCollision(const glm::vec3& other) {
     for (const Room* r : rooms) {
-        if (r->isColliding(other)) {
+        if (distance2(other, r->getPosition() + glm::vec3(r->getWidth() / 2.0f, 0.0f, r->getLength() / 2.0f)) < r->getWidth() * r->getLength() + r->getMainDoor()->getWidth() && r->isColliding(other)) {
             ofLogVerbose("WorldLevel") << "Collision detected with room at position: " << r->getPosition().x << ", " << r->getPosition().z;
             ofLogVerbose("WorldLevel") << "Player position: " << other.x << ", " << other.z;
             return true;

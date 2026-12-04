@@ -20,6 +20,7 @@ enum WallIndex {
     LEFT_WALL = 3
 };
 
+// Base Room class.
 class Room : public ofNode{
     public:
         Room(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
@@ -28,13 +29,17 @@ class Room : public ofNode{
 
         virtual void setup() = 0;
 
+        inline float getHeight() const { return height; }
+        inline float getWidth() const { return width; }
+        inline float getLength() const { return length; }
         Door* getMainDoor() const { return mainDoor; }
 
         virtual void draw() const override;
         virtual void update(float deltaTime);
 
         bool isInside(const ofNode& other) const;
-        bool isColliding(const glm::vec3& other) const;
+        
+        virtual bool isColliding(const glm::vec3& other, glm::vec3* normal = nullptr) const;
         inline bool isDoorOpen() const { return mainDoor->isOpen(); }
     protected:
         Door* mainDoor; //Each room will have at least one door
@@ -51,6 +56,20 @@ class Room : public ofNode{
         const Player& player;
 };
 
+// Entryway class. Spawn room
+class Entryway : public Room {
+    public:
+        Entryway(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
+
+        virtual void setup() override;
+
+        virtual void draw() const override;
+        virtual void update(float deltaTime) override;
+};
+
+// -------------------------- EVENT ROOMS --------------------------
+
+// Base EventRoom class.
 class EventRoom : public Room {
     public:
         EventRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : Room(_player, window, _width, _length, _position) {}
@@ -65,6 +84,7 @@ class EventRoom : public Room {
         float eventLen, eventTime;
 };
 
+// Test room. Unused in release.
 class TestRoom : public EventRoom {
     public:
         TestRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);

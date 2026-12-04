@@ -1,4 +1,6 @@
 #include "Building/door.h"
+#include "utils/gameClock.h"
+#include <limits>
 
 Door::Door(float _height, float _width) : height(_height), width(_width) {
     generateDoorMesh();
@@ -18,6 +20,27 @@ void Door::setup() {
         ofLogVerbose("Door") << "Door texture loaded successfully";
     }
 
+    if(!doorOpenSound.load("Sound/Door/freesound_community-doorlatch-83073.mp3")) {
+        ofLogError("Door") << "Failed to load door open sound";
+    } else {
+        ofLogVerbose("Door") << "Door open sound loaded successfully";
+    }
+    if(!doorCloseSound.load("Sound/Door/dragon-studio-door-close-effect-382710.mp3")) {
+        ofLogError("Door") << "Failed to load door close sound";
+    } else {
+        ofLogVerbose("Door") << "Door close sound loaded successfully";
+    }
+    if(!doorSwingSound.load("Sound/Door/universfield-creaking-door-03-487855.mp3")) {
+        ofLogError("Door") << "Failed to load door swing sound";
+    } else {
+        ofLogVerbose("Door") << "Door swing sound loaded successfully";
+    }
+    if(!doorLockedSound.load("Sound/Door/freesound_community-trying-to-open-a-locked-door-trimmed.mp3")) {
+        ofLogError("Door") << "Failed to load door locked sound";
+    } else {
+        ofLogVerbose("Door") << "Door locked sound loaded successfully";
+    }
+
     ofLogVerbose("Door") << "Door setup complete";
 }
 
@@ -30,7 +53,17 @@ void Door::draw() const {
 void Door::update(float deltaTime) {
     constexpr float OPEN_ANGLE_DEGREES = 105.0f;
 
-    currentAngle += (-1 + open * 2) * fmin(OPEN_ANGLE_DEGREES * open - currentAngle * (-1 + open * 2), swingSpeed * deltaTime);;
+    // Opens outwards
+    // currentAngle += (-1 + open * 2) * fmin(OPEN_ANGLE_DEGREES * open - currentAngle * (-1 + open * 2), swingSpeed * deltaTime);
+    // Open inwards
+    if(GameClock::time - (swingTimer + swingSpeed) >= 0.1f) {
+        swingTimer = std::numeric_limits<float>::max();
+        if(!open) {
+            doorCloseSound.play();
+        }
+    }
+
+    currentAngle += (1 - open * 2) * fmin(OPEN_ANGLE_DEGREES * (open) - currentAngle * (1 - open * 2), swingSpeed * OPEN_ANGLE_DEGREES * deltaTime);
 
     setOrientation(glm::angleAxis(glm::radians(currentAngle), glm::vec3(0.0f, 1.0f, 0.0f)));
 }
@@ -38,8 +71,21 @@ void Door::update(float deltaTime) {
 // TODO: Implement door opening and closing animations
 // NOTE: Maybe doors should be closable even when locked (like school doors)
 void Door::setOpen(bool _open) {
-    if(!locked) {
+    if(!locked && open != _open) {
+        if(doorSwingSound.isPlaying()) {
+            doorSwingSound.stop();
+        }
         open = _open;
+        if(open) {
+            doorOpenSound.play();
+        }
+        doorSwingSound.play();
+        swingTimer = GameClock::time;
+    } else if(locked) {
+        if(GameClock::time - lastLockAttemptTime >= lockCooldown) {
+            doorLockedSound.play();
+            lastLockAttemptTime = GameClock::time;
+        }
     }
 }
 
@@ -67,4 +113,25 @@ void Door::generateDoorMesh() {
     // Define two triangles for the rectangle
     doorMesh.addTriangle(0, 1, 2); // First triangle
     doorMesh.addTriangle(1, 3, 2); // Second triangle
+}
+
+bool Door::isColliding(const glm::vec3& other) const {
+    glm::vec3 otherPos = glm::vec3(other.x, 0.0f, other.z); // Ignore y-axis for collision detection
+    glm::vec3 rightPos = getGlobalPosition() + getGlobalOrientation() * glm::vec3(width, 0, 0);
+    glm::vec3 doorVec = rightPos - getGlobalPosition();
+
+    ofLogVerbose("Door") << "Door spans: " << getGlobalPosition().x << ", " << getGlobalPosition().z << " to " << (getGlobalPosition() + doorVec).x << ", " << (getGlobalPosition() + doorVec).z;
+
+    float mag = glm::length(doorVec);
+    doorVec = glm::normalize(doorVec);
+
+    float t = glm::dot(otherPos - getGlobalPosition(), doorVec);
+    t = glm::clamp(t, 0.0f, mag);
+
+    glm::vec3 closestPoint = getGlobalPosition() + t * doorVec;
+
+    bool isColliding = glm::length2(otherPos - closestPoint) <= 0.1;
+    
+    ofLogVerbose("Door") << "Is colliding with door?  " << isColliding << " (length squared: " << glm::length2(otherPos - closestPoint) << ")";
+    return isColliding;
 }

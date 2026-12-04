@@ -1,6 +1,6 @@
 #include "Building/room.h"
 
-Room::Room(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : player(_player), width(_width), length(_length), position(_position) {
+Room::Room(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : width(_width), length(_length), position(_position), player(_player) {
     ofLogNotice("Room") << "Creating room at position: " << position.x << ", " << position.y;
     // Door ofset will be handled by door class
     mainDoor = new Door();
@@ -120,8 +120,10 @@ void Room::generateQuads(bool window) {
         }
 
         const int baseIndex = wallMesh.getNumVertices();
-        const float repeatU = wallWorldWidth / wallTextureWidth;
-        const float repeatV = height / wallTextureHeight;
+        const float repeatU = wallWorldWidth / (wallTextureWidth * 10);
+        const float repeatV = height / (wallTextureHeight * 10);
+
+        ofLogVerbose("Room") << "Wall " << i << " texture repeat: U=" << repeatU << ", V=" << repeatV;
 
         wallMesh.addVertex(v1); // i = 0
         wallMesh.addVertex(v2); // i = 1
@@ -200,41 +202,66 @@ bool Room::isInside(const ofNode& other) const {
             getPosition().z < otherPos.z && otherPos.z < getPosition().z + length);
 }
 
-bool Room::isColliding(const glm::vec3& other) const {
+bool Room::isColliding(const glm::vec3& other, glm::vec3* normal) const {
     const glm::vec3 origin = getPosition();
     const float left = origin.x;
     const float right = origin.x + width;
     const float front = origin.z;
     const float back = origin.z + length;
-    
-    const float padding = 1.3f;
 
-    // Side and back walls are always solid.
-    if (other.x <= left + padding && other.x >= left - padding && other.z >= front && other.z <= back) {
-        ofLogVerbose("Room") << "Collision with left wall at position: " << other.x << ", " << other.z;
-        return true;
+    const float padding = 1.3f; // To stop lantern from clipping through walls
+
+    const bool nearLeftWall =
+        (other.x >= left - padding && other.x <= left + padding) &&
+        (other.z >= front - padding && other.z <= back + padding);
+    const bool nearRightWall =
+        (other.x >= right - padding && other.x <= right + padding) &&
+        (other.z >= front - padding && other.z <= back + padding);
+    const bool nearBackWall =
+        (other.z >= back - padding && other.z <= back + padding) &&
+        (other.x >= left - padding && other.x <= right + padding);
+    const bool nearDoor = (length2(glm::vec3(other.x, 0.0f, other.z) - mainDoor->getGlobalPosition()) < mainDoor->getWidth() * mainDoor->getWidth() ? mainDoor->isColliding(other) : false);
+    const bool doorIsOpen = mainDoor->isOpen();
+    const float doorwayLeft = mainDoor->getGlobalPosition().x;
+    const float doorwayRight = doorwayLeft + mainDoor->getWidth();
+    const bool inDoorwaySpan = (other.x >= doorwayLeft && other.x <= doorwayRight);
+
+    // Front wall is solid when the door is closed.
+    // When open, only the doorway span is passable; the swinging door still uses nearDoor.
+    bool nearFrontWall = false;
+    if ((other.z >= front - padding && other.z <= front + padding) &&
+        (other.x >= left - padding && other.x <= right + padding)) {
+        if (!doorIsOpen) {
+            nearFrontWall = true;
+        } else {
+            nearFrontWall = !inDoorwaySpan;
+        }
     }
-    if (other.x >= right - padding && other.x <= right + padding && other.z >= front && other.z <= back) {
-        ofLogVerbose("Room") << "Collision with right wall at position: " << other.x << ", " << other.z;
-        return true;
-    }
-    if (other.z >= back - padding && other.z <= back + padding && other.x >= left && other.x <= right) {
-        ofLogVerbose("Room") << "Collision with back wall at position: " << other.x << ", " << other.z;
-        return true;
-    }
 
-    // Front wall has a door opening when the door is open.
-    if (other.z <= front + padding && other.z >= front - padding && other.x >= left && other.x <= right) {        
-        ofLogVerbose("Room") << "Collision with front wall at position: " << other.x << ", " << other.z;
+    ofLogVerbose("Room") << "Collision check:"
+                        << "\n    nearLeftWall=" << nearLeftWall
+                        << "\n    nearRightWall=" << nearRightWall
+                        << "\n    nearBackWall=" << nearBackWall
+                        << "\n    nearFrontWall=" << nearFrontWall
+                        << "\n    nearDoor=" << nearDoor;
 
-        if (!isDoorOpen()) return true;
-
-        const float doorLeft = mainDoor->getGlobalPosition().x;
-        const float doorRight = doorLeft + mainDoor->getWidth();
-        const bool inDoorOpening = (other.x >= doorLeft && other.x <= doorRight);
-
-        return !inDoorOpening;
+    if (!(nearLeftWall || nearRightWall || nearBackWall || nearFrontWall || nearDoor)) {
+        return false;
     }
 
-    return false;
+    if (normal) {
+        glm::vec3 combined(0.0f);
+        if (nearLeftWall) combined += glm::vec3(1.0f, 0.0f, 0.0f);
+        if (nearRightWall) combined += glm::vec3(-1.0f, 0.0f, 0.0f);
+        if (nearBackWall) combined += glm::vec3(0.0f, 0.0f, -1.0f);
+        if (nearFrontWall) combined += glm::vec3(0.0f, 0.0f, 1.0f);
+
+        if (glm::length2(combined) > 0.0f) {
+            *normal = glm::normalize(combined);
+        } else {
+            *normal = glm::vec3(0.0f);
+        }
+    }
+
+    return true;
  }
