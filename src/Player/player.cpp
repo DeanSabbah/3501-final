@@ -1,6 +1,7 @@
 #include "Player/player.h"
+#include "ofVectorMath.h"
 
-Player::Player() : armAndHand(*this) {
+Player::Player() : armAndHand() {
 	setNearClip(0.1f);
 	setFarClip(10000.0f);
 	position = glm::vec3(0, 2, 0); // Set to origin, with default height
@@ -21,6 +22,9 @@ Player::Player() : armAndHand(*this) {
 	} else {
 		ofLogVerbose("Player") << "Left footstep sound loaded successfully";
 	}
+	
+	armAndHand.setParent(*this);
+	armAndHand.setup();
 }
 
 void Player::update(float deltaTime) {
@@ -36,7 +40,7 @@ void Player::update(float deltaTime) {
 	if (ofGetKeyPressed('a')) move -= getqSide();
 	if (ofGetKeyPressed('d')) move += getqSide();
 
-	move.y = 0.0f;
+	move.y = 0.0f; // Lock y movement
 
 	if (glm::length(move) > 0.0f) {
 		move = glm::normalize(move) * speed * deltaTime;
@@ -57,10 +61,10 @@ void Player::update(float deltaTime) {
 		}
 
 		// Footstep sounds
-		if(GameClock::time - footStepTimer >= stepCooldown) { // Play footstep sound every 0.5 seconds
+		if(GameClock::time - footStepTimer >= stepCooldown && glm::distance2(getPosition(), position) > pow(speed * deltaTime, 2) * 0.1f) { // Play footstep sound every 0.5 seconds
 			footStepTimer = GameClock::time;
 			// lastFoot = !lastFoot; // Alternate between left and right foot
-			footstepSounds[!lastFoot].play();
+			footstepSounds[!lastFoot].play(); // NOTE: I don't like the other sound atm. So only using the left foot one
 		}
 	}
 	setPosition(position);

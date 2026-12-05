@@ -6,7 +6,7 @@
 
 class ParticleSystem : public ofNode {
 public:
-    ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath, const ofCamera& camera);
+    ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath);
     virtual ~ParticleSystem() = default;
     
     void setup();
@@ -16,8 +16,6 @@ public:
 
     inline glm::mat4 getTransform() const { return transform; }
 protected:
-    const ofCamera& cam;
-
     const int numParticles;
     const float phase;
     const float particleSize;
@@ -43,7 +41,7 @@ protected:
 
 class FireParticleSystem : public ParticleSystem {
 public:
-    FireParticleSystem(const ofCamera& cam);
+    FireParticleSystem();
     ~FireParticleSystem() = default;
 
     void setup();
@@ -75,4 +73,6 @@ private:
 
     float speed = 1.0f; // Dude is slow af
     bool active = false; // Whether the silhouette is currently active and should be drawn
+
+    const ofCamera& player; // Reference to the player camera, used to get the player's position
 };

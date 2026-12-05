@@ -29,16 +29,19 @@ void Door::setup() {
         ofLogError("Door") << "Failed to load door close sound";
     } else {
         ofLogVerbose("Door") << "Door close sound loaded successfully";
+        doorCloseSound.setVolume(0.75f);
     }
     if(!doorSwingSound.load("Sound/Door/universfield-creaking-door-03-487855.mp3")) {
         ofLogError("Door") << "Failed to load door swing sound";
     } else {
         ofLogVerbose("Door") << "Door swing sound loaded successfully";
+        doorSwingSound.setVolume(0.6f);
     }
     if(!doorLockedSound.load("Sound/Door/freesound_community-trying-to-open-a-locked-door-trimmed.mp3")) {
         ofLogError("Door") << "Failed to load door locked sound";
     } else {
         ofLogVerbose("Door") << "Door locked sound loaded successfully";
+        doorLockedSound.setVolume(0.3f);
     }
 
     ofLogVerbose("Door") << "Door setup complete";
@@ -46,7 +49,14 @@ void Door::setup() {
 
 void Door::draw() const {
     doorTexture.bind();
+    
+    ofPushMatrix();
+    ofMultMatrix(getGlobalTransformMatrix());
+    
     doorMesh.draw();
+    
+    ofPopMatrix();
+
     doorTexture.unbind();
 }
 
@@ -68,7 +78,6 @@ void Door::update(float deltaTime) {
     setOrientation(glm::angleAxis(glm::radians(currentAngle), glm::vec3(0.0f, 1.0f, 0.0f)));
 }
 
-// TODO: Implement door opening and closing animations
 // NOTE: Maybe doors should be closable even when locked (like school doors)
 void Door::setOpen(bool _open) {
     if(!locked && open != _open) {
@@ -89,6 +98,7 @@ void Door::setOpen(bool _open) {
     }
 }
 
+// TODO: Add volume to door. Paper thin looks ugly, but not a priority
 void Door::generateDoorMesh() {
     doorMesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_TRIANGLES);
 

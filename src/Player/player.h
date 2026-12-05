@@ -30,7 +30,6 @@ public:
 	inline float getActionRange() const { return actionRange; }
 	inline std::function<void ()> getAction() { return action; }
 
-	inline const glm::mat4& getLanternTransform() const { return armAndHand.getLanternTransform(); }
 	inline const FireParticleSystem& getFire() const { return armAndHand.getFire(); }
 private:
 	const float rotationSpeed = 1.0f, speed = 10.0f, actionRange = 15.0f;
@@ -42,6 +41,7 @@ private:
 	ArmAndHand armAndHand;
 
 	// TODO: Move this to rooms
+	// NOTE: Maybe player should retain it's own shader, and rooms should have their own shader.
 	ofShader* lightShader = nullptr;
 
 	// Outside functions

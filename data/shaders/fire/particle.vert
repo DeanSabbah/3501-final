@@ -12,7 +12,8 @@ out VS_OUT {
 
 uniform float t;
 uniform float phaseLen;
-uniform mat4 MVP;
+uniform mat4 modelViewProjectionMatrix;
+uniform mat4 transform;
 
 void main() {
     float g = 2.0;
@@ -29,5 +30,5 @@ void main() {
 
     vs_out.phase = phase;
     vs_out.id = id;
-    gl_Position = MVP * vec4(animatedPos, 1.0);
+    gl_Position = modelViewProjectionMatrix * transform * vec4(animatedPos, 1.0);
 }

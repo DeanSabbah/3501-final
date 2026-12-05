@@ -1,177 +1,117 @@
 #include "Building/room.h"
 
-Room::Room(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : width(_width), length(_length), position(_position), player(_player) {
+Room::Room(const Player& _player, bool _window, float _width, float _length, glm::vec2 _position) : width(_width), length(_length), position(_position), window(_window), player(_player) {
+    setup();
+}
+
+Room::~Room() {
+    for (Door* door : doors) {
+        delete door;
+    }
+    doors.clear();
+}
+
+void Room::setup() {
     ofLogNotice("Room") << "Creating room at position: " << position.x << ", " << position.y;
-    // Door ofset will be handled by door class
+    
     mainDoor = new Door();
     mainDoor->setParent(*this);
     mainDoor->setPosition(width/2 - mainDoor->getWidth()/2, 0.0f, 0.0f); // Centered on front wall
 
-    generateQuads(window);
+    doors.push_back(mainDoor);
+
     setPosition(position.x, 0.0f, position.y);
 }
 
-Room::~Room() {
-    delete mainDoor;
-}
-
+// TODO: Add volume to wall. Paper thin looks ugly, but not a priority
 void Room::generateQuads(bool window) {
-    floorMesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_TRIANGLES);
-    ceilingMesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_TRIANGLES);
-    wallMesh.setMode(ofPrimitiveMode::OF_PRIMITIVE_TRIANGLES);
+    floorMesh.clear();
+    ceilingMesh.clear();
+    wallMesh.clear();
 
-    // Floor mesh
-    float floorRepeatU = width / std::max(1.0f, static_cast<float>(floorTexture.getWidth()));
-    float floorRepeatV = length / std::max(1.0f, static_cast<float>(floorTexture.getHeight()));
+    floorMesh.setMode(OF_PRIMITIVE_TRIANGLES);
+    ceilingMesh.setMode(OF_PRIMITIVE_TRIANGLES);
+    wallMesh.setMode(OF_PRIMITIVE_TRIANGLES);
 
-    floorMesh.addVertex(glm::vec3(0, 0.0f, 0));
-    floorMesh.addVertex(glm::vec3(width, 0.0f, 0));
-    floorMesh.addVertex(glm::vec3(width, 0.0f, length));
-    floorMesh.addVertex(glm::vec3(0, 0.0f, length));
+    const int res = std::max(1, resolution);
+    auto cellsFor = [res](float span) { return std::max(1, static_cast<int>(std::ceil(span * res))); };
 
-    floorMesh.addTexCoord(glm::vec2(0.0f, 0.0f));
-    floorMesh.addTexCoord(glm::vec2(floorRepeatU, 0.0f));
-    floorMesh.addTexCoord(glm::vec2(floorRepeatU, floorRepeatV));
-    floorMesh.addTexCoord(glm::vec2(0.0f, floorRepeatV));
+    // ---- Floor & ceiling -------------------------------------------------
+    const auto xs = GridHelper::buildAxis(width,  cellsFor(width));
+    const auto zs = GridHelper::buildAxis(length, cellsFor(length));
 
-    floorMesh.addTriangle(0, 1, 2);
-    floorMesh.addTriangle(0, 2, 3);
+    const float floorU = width  / tileSize, floorV = length / tileSize;
 
-    // Ceiling mesh
-    float ceilingRepeatU = width / std::max(1.0f, static_cast<float>(ceilingTexture.getWidth()));
-    float ceilingRepeatV = length / std::max(1.0f, static_cast<float>(ceilingTexture.getHeight()));
-
-    ceilingMesh.addVertex(glm::vec3(0, height, 0));
-    ceilingMesh.addVertex(glm::vec3(width, height, 0));
-    ceilingMesh.addVertex(glm::vec3(width, height, length));
-    ceilingMesh.addVertex(glm::vec3(0, height, length));
-
-    ceilingMesh.addTexCoord(glm::vec2(0.0f, 0.0f));
-    ceilingMesh.addTexCoord(glm::vec2(ceilingRepeatU, 0.0f));
-    ceilingMesh.addTexCoord(glm::vec2(ceilingRepeatU, ceilingRepeatV));
-    ceilingMesh.addTexCoord(glm::vec2(0.0f, ceilingRepeatV));
-
-    ceilingMesh.addTriangle(0, 1, 2);
-    ceilingMesh.addTriangle(0, 2, 3);
-
-    // Wall meshes
-    const float wallTextureWidth = std::max(1.0f, static_cast<float>(wallTexture.getWidth()));
-    const float wallTextureHeight = std::max(1.0f, static_cast<float>(wallTexture.getHeight()));
+    GridHelper::addGrid(floorMesh,   glm::vec3(0, 0,      0), {1,0,0}, {0,0,1}, { 0, 1, 0},
+            xs, zs, glm::vec2(floorU, floorV), false);
+    GridHelper::addGrid(ceilingMesh, glm::vec3(0, height, 0), {1,0,0}, {0,0,1}, { 0,-1, 0},
+            xs, zs, glm::vec2(floorU, floorV), false);
+    // ---- Walls -----------------------------------------------------------
+    const glm::vec3 up(0, 1, 0);
 
     for (int i = 0; i < 4; ++i) {
-        glm::vec3 v1, v2, v3, v4;
-        glm::vec3 w1, w2, w3, w4;
-        float wallWorldWidth;
+        glm::vec3 origin, dir;   // origin = bottom-left corner as seen from inside the room
+        float span;
+        Opening opening{};
+        bool hasOpening = false;
 
         switch (i) {
-            case FRONT_WALL: // Front wall
-                ofLogVerbose("Room") << "Front wall spans: " << 0 << ", " << 0 << " to " << width << ", " << 0;
-                v1 = glm::vec3(0,         0.0f,   0); // Bottom left
-                v2 = glm::vec3(width, 0.0f, 0); // Bottom right
-                v3 = glm::vec3(0,         height, 0); // Top left
-                v4 = glm::vec3(+ width, height, 0); // Top right
-
-                w1 = glm::vec3(width/2 + mainDoor->getWidth()/2, 0, 0); // Bottom left
-                w2 = glm::vec3(width/2 - mainDoor->getWidth()/2, 0, 0); // Bottom right
-                w3 = glm::vec3(width/2 + mainDoor->getWidth()/2, mainDoor->getHeight(), 0); // Top left
-                w4 = glm::vec3(width/2 - mainDoor->getWidth()/2, mainDoor->getHeight(), 0); // Top right
-
-                wallWorldWidth = width;
-                break;
-            case RIGHT_WALL: // Right wall
-                ofLogVerbose("Room") << "Right wall spans: " << width << ", " << 0 << " to " << width << ", " << length;
-                v1 = glm::vec3(width, 0.0f,   0);
-                v2 = glm::vec3(width, 0.0f,   length);
-                v3 = glm::vec3(width, height, 0);
-                v4 = glm::vec3(width, height, length);
-                wallWorldWidth = length;
-                break;
-            case BACK_WALL: // Back wall
-                ofLogVerbose("Room") << "Back wall spans: " << 0 << ", " << length << " to " << width << ", " << length;
-                v1 = glm::vec3(width, 0.0f,   length);
-                v2 = glm::vec3(0,     0.0f,   length);
-                v3 = glm::vec3(width, height, length);
-                v4 = glm::vec3(0,     height, length);
-
-                if(window) {
-                    const float windowWidth = 3.0f, windowHeight = 2.0f; // 2x1.5 seem fine to me.
-                    const float windowBottom = 1.5f;
-
-                    // Create a window in the back wall
-                    w1 = glm::vec3(width/2 + windowWidth/2, windowBottom, length); // Bottom left
-                    w2 = glm::vec3(width/2 - windowWidth/2, windowBottom, length); // Bottom right
-                    w3 = glm::vec3(width/2 + windowWidth/2, windowBottom + windowHeight, length); // Top left
-                    w4 = glm::vec3(width/2 - windowWidth/2, windowBottom + windowHeight, length); // Top right
+            case FRONT_WALL:
+                ofLogVerbose("Room") << "Front wall spans: 0, 0 to " << width << ", 0";
+                origin = glm::vec3(0, 0, 0);
+                dir    = glm::vec3(1, 0, 0);
+                span   = width;
+                if (mainDoor) {
+                    opening = { width / 2 - mainDoor->getWidth() / 2,
+                                width / 2 + mainDoor->getWidth() / 2,
+                                0.0f, mainDoor->getHeight() };
+                    hasOpening = true;
                 }
-
-                wallWorldWidth = width;
                 break;
-            case LEFT_WALL: // Left wall
-                ofLogVerbose("Room") << "Left wall spans: " << 0 << ", " << length << " to " << 0 << ", " << 0;
-                v1 = glm::vec3(0, 0.0f,   length);
-                v2 = glm::vec3(0, 0.0f,   0);
-                v3 = glm::vec3(0, height, length);
-                v4 = glm::vec3(0, height, 0);
-                wallWorldWidth = length;
+            case RIGHT_WALL:
+                ofLogVerbose("Room") << "Right wall spans: " << width << ", 0 to " << width << ", " << length;
+                origin = glm::vec3(width, 0, 0);
+                dir    = glm::vec3(0, 0, 1);
+                span   = length;
+                break;
+            case BACK_WALL:
+                ofLogVerbose("Room") << "Back wall spans: 0, " << length << " to " << width << ", " << length;
+                origin = glm::vec3(width, 0, length);
+                dir    = glm::vec3(-1, 0, 0);
+                span   = width;
+                if (window) {
+                    const float windowWidth = 3.0f, windowHeight = 2.0f, windowBottom = 1.0f;
+                    opening = { width / 2 - windowWidth / 2,
+                                width / 2 + windowWidth / 2,
+                                windowBottom, windowBottom + windowHeight };
+                    hasOpening = true;
+                }
+                break;
+            case LEFT_WALL:
+                ofLogVerbose("Room") << "Left wall spans: 0, " << length << " to 0, 0";
+                origin = glm::vec3(0, 0, length);
+                dir    = glm::vec3(0, 0, -1);
+                span   = length;
                 break;
             default:
                 ofLogError() << "Invalid wall index: " << i;
                 continue;
         }
 
-        const int baseIndex = wallMesh.getNumVertices();
-        const float repeatU = wallWorldWidth / (wallTextureWidth * 10);
-        const float repeatV = height / (wallTextureHeight * 10);
 
-        ofLogVerbose("Room") << "Wall " << i << " texture repeat: U=" << repeatU << ", V=" << repeatV;
+        const auto us = hasOpening ? GridHelper::buildAxis(span,   cellsFor(span),   { opening.u0, opening.u1 })
+                                   : GridHelper::buildAxis(span,   cellsFor(span));
+        const auto vs = hasOpening ? GridHelper::buildAxis(height, cellsFor(height), { opening.y0, opening.y1 })
+                                   : GridHelper::buildAxis(height, cellsFor(height));
+        
+        const glm::vec3 wallNormal = glm::normalize(glm::cross(dir, up));
 
-        wallMesh.addVertex(v1); // i = 0
-        wallMesh.addVertex(v2); // i = 1
-        wallMesh.addVertex(v3); // i = 2
-        wallMesh.addVertex(v4); // i = 3
+        const glm::vec2 uvMax(span / tileSize, height / tileSize);
 
-        wallMesh.addTexCoord(glm::vec2(0.0f, repeatV));
-        wallMesh.addTexCoord(glm::vec2(repeatU, repeatV));
-        wallMesh.addTexCoord(glm::vec2(repeatU, 0.0f));
-        wallMesh.addTexCoord(glm::vec2(0.0f, 0.0f));
+        ofLogVerbose("Room") << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
 
-        if((window && i == BACK_WALL)) {
-            wallMesh.addVertex(w1); // i = 4
-            wallMesh.addVertex(w2); // i = 5
-            wallMesh.addVertex(w3); // i = 6
-            wallMesh.addVertex(w4); // i = 7
-
-            // I have a drawing with all of these mapped out 😭
-            wallMesh.addTriangle(0 + baseIndex, 1 + baseIndex, 4 + baseIndex);
-            wallMesh.addTriangle(1 + baseIndex, 3 + baseIndex, 5 + baseIndex);
-            wallMesh.addTriangle(2 + baseIndex, 0 + baseIndex, 6 + baseIndex);
-            wallMesh.addTriangle(3 + baseIndex, 2 + baseIndex, 7 + baseIndex);
-            wallMesh.addTriangle(4 + baseIndex, 0 + baseIndex, 6 + baseIndex);
-            wallMesh.addTriangle(5 + baseIndex, 1 + baseIndex, 4 + baseIndex);
-            wallMesh.addTriangle(6 + baseIndex, 2 + baseIndex, 7 + baseIndex);
-            wallMesh.addTriangle(7 + baseIndex, 3 + baseIndex, 5 + baseIndex);
-        } else if(i == FRONT_WALL) {
-            wallMesh.addVertex(w1); // i = 4
-            wallMesh.addVertex(w2); // i = 5
-            wallMesh.addVertex(w3); // i = 6
-            wallMesh.addVertex(w4); // i = 7
-
-            wallMesh.addTriangle(0 + baseIndex, 2 + baseIndex, 7 + baseIndex);
-            wallMesh.addTriangle(1 + baseIndex, 3 + baseIndex, 6 + baseIndex);
-            wallMesh.addTriangle(2 + baseIndex, 3 + baseIndex, 7 + baseIndex);
-            wallMesh.addTriangle(3 + baseIndex, 1 + baseIndex, 6 + baseIndex);
-            wallMesh.addTriangle(0 + baseIndex, 5 + baseIndex, 7 + baseIndex);
-            wallMesh.addTriangle(3 + baseIndex, 6 + baseIndex, 7 + baseIndex);
-            wallMesh.addTriangle(1 + baseIndex, 6 + baseIndex, 4 + baseIndex);
-        } else {
-            wallMesh.addTriangle(baseIndex, baseIndex + 1, baseIndex + 3);
-            wallMesh.addTriangle(baseIndex, baseIndex + 2, baseIndex + 3);
-        }
+        GridHelper::addGrid(wallMesh, origin, dir, up, wallNormal, us, vs, uvMax, true, hasOpening ? &opening : nullptr);
     }
-
-    floorTexture.getTexture().setTextureWrap(GL_REPEAT, GL_REPEAT);
-    ceilingTexture.getTexture().setTextureWrap(GL_REPEAT, GL_REPEAT);
-    wallTexture.getTexture().setTextureWrap(GL_REPEAT, GL_REPEAT);
 }
 
 void Room::update(float deltaTime) {
@@ -179,6 +119,8 @@ void Room::update(float deltaTime) {
 }
 
 void Room::draw() const {
+    ofPushMatrix();
+    ofMultMatrix(getGlobalTransformMatrix());
     floorTexture.bind();
     floorMesh.draw();
     floorTexture.unbind();
@@ -190,6 +132,7 @@ void Room::draw() const {
     wallTexture.bind();
     wallMesh.draw();
     wallTexture.unbind();
+    ofPopMatrix();
 
     // mainDoor->draw();
 }

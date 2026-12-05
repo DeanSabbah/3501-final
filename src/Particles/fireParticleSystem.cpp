@@ -1,6 +1,7 @@
 #include "Particles/particleSystem.h"
+#include "ofGraphics.h"
 
-FireParticleSystem::FireParticleSystem(const ofCamera& cam) : ParticleSystem(150, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle", cam) {
+FireParticleSystem::FireParticleSystem() : ParticleSystem(150, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle") {
     blendMode = OF_BLENDMODE_ADD;
 }
 
@@ -21,7 +22,7 @@ void FireParticleSystem::generateParticles() {
 }
 
 void FireParticleSystem::update(float deltaTime) {
-    transform = glm::translate(glm::mat4(1.0f), getPosition());
+    // transform = glm::translate(glm::mat4(1.0f), getGlobalPosition());
 }
 
 void FireParticleSystem::draw() const {
@@ -31,10 +32,14 @@ void FireParticleSystem::draw() const {
     shader.setUniform1f("t", GameClock::time);
     shader.setUniform1f("phaseLen", phase);
     shader.setUniformTexture("texture0", tex.getTexture(), 1);
+    shader.setUniformMatrix4f("transform", getGlobalTransformMatrix());
+    
+    // shader.setUniformMatrix4f("modelViewProjectionMatrix", ofGetCurrentViewMatrix() * ofGetCurrentOrientationMatrix() * glm::translate(glm::mat4(1.0f), getGlobalPosition()));
 
-    shader.setUniformMatrix4f("MVP", cam.getModelViewProjectionMatrix() * transform);
-
+    ofPushMatrix();
+    ofMultMatrix(getGlobalTransformMatrix());
     ParticleSystem::draw();
+    ofPopMatrix();
 
     shader.end();
 }

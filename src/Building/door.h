@@ -61,15 +61,3 @@ class DoubleDoor : public Door {
     private:
         void generateDoorMesh() override;
 };
-
-class DummyDoor : public Door {
-    public:
-        DummyDoor(float _height, float _width, glm::vec3 _position, ofTexture _doorTexture);
-        DummyDoor();
-
-        ~DummyDoor() = default;
-
-        void draw() const override;
-    private:
-        // void generateDoorMesh() override;
-};

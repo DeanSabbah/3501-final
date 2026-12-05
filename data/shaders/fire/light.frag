@@ -2,7 +2,7 @@
 
 in vec3 FragPos;
 in vec3 Normal;
-in vec2 varyingtexcoord;
+in vec2 Texcoord;
 
 uniform float t;
 uniform float lightRadius;
@@ -23,9 +23,9 @@ void main()
     float ambient = ambientStrength;
 
     // Diffuse
-    // vec3 N = normalize(Normal); // interpolation might give something that isn't unit length
+    vec3 N = normalize(Normal); // interpolation might give something that isn't unit length
     // HACK: Normals are f*cked and I can't figure out why, so I'm using this hacky solution instead. I've spent too much time on this already and I need to move on to other things.
-    vec3 N = normalize(cross(dFdx(FragPos), dFdy(FragPos))); 
+    // vec3 N = normalize(cross(dFdx(FragPos), dFdy(FragPos))); 
     // vec3 N = Normal;
     vec3 L = normalize(lightPos - FragPos);
     float diffuse = max(dot(N, L), 0.0);
@@ -42,7 +42,7 @@ void main()
 	//specular = 0; // option for testins
 
 
-    vec4 tex_result = texture(tex0, varyingtexcoord);
+    vec4 tex_result = texture(tex0, Texcoord);
     if (tex_result.r < 0.001 && tex_result.g < 0.001 && tex_result.b < 0.001) {
         // NOTE: Ensure default object color is black so that the light shader doesn't apply any color to the object when the texture is black
         tex_result.rgb = objectColor; // Use object colour if there's no texture

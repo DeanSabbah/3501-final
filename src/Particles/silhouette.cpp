@@ -1,6 +1,6 @@
 #include "Particles/particleSystem.h"
 
-Silhouette::Silhouette(const ofCamera& cam) : ParticleSystem(1000, 3, 1, "textures/Particles/silhouette/smoke.png", "shaders/silhouette/particle", cam) {}
+Silhouette::Silhouette(const ofCamera& player) : ParticleSystem(1000, 3, 1, "textures/Particles/silhouette/smoke.png", "shaders/silhouette/particle"), player(player) {}
 
 void Silhouette::setup() {
     ofLogNotice("Silhouette") << "Setting up silhouette particle system.";
@@ -34,7 +34,7 @@ void Silhouette::update(float deltaTime) {
     if(!active) return; // Don't update if not active
 
     // Get target
-    glm::vec3 target = cam.getPosition();
+    glm::vec3 target = player.getPosition();
     target.y = 3.0f; // Keep the silhouette at a fixed height
 
     // Move the silhouette towards the player
@@ -60,15 +60,15 @@ void Silhouette::draw() const {
     shader.setUniform1f("phaseLen", phase);
     shader.setUniformTexture("texture0", tex.getTexture(), 1);
 
-    shader.setUniformMatrix4f("MVP", cam.getModelViewProjectionMatrix() * transform);
-
+    ofPushMatrix();
+    ofMultMatrix(getGlobalTransformMatrix());
     ParticleSystem::draw();
+    ofPopMatrix();
 
     shader.end();
 
     faceShader.begin();
 
-    faceShader.setUniformMatrix4f("MVP", cam.getModelViewProjectionMatrix() *  facePlane.getGlobalTransformMatrix());
     faceShader.setUniformTexture("tex0", face.getTexture(), 0);
     
     facePlane.draw();

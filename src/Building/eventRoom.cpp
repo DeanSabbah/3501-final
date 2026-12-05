@@ -12,11 +12,21 @@ TestRoom::TestRoom(const Player& _player, glm::vec2 _position) : TestRoom(_playe
 void TestRoom::setup() {
     ofLogNotice("TestRoom") << "Setting up TestRoom at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
     eventLen = 5.0f;
-    wallTexture.load("textures/Rooms/tex.png");
-    floorTexture.load("textures/Rooms/tex.png");
-    ceilingTexture.load("textures/Rooms/tex.png");
+
+    ofDisableArbTex();
+    ofLoadImage(wallTexture, "textures/Rooms/tex.png");
+    ofDisableArbTex();
+    ofLoadImage(floorTexture, "textures/Rooms/tex.png");
+    ofDisableArbTex();
+    ofLoadImage(ceilingTexture, "textures/Rooms/tex.png");
+
+    floorTexture.setTextureWrap(GL_REPEAT, GL_REPEAT);
+    ceilingTexture.setTextureWrap(GL_REPEAT, GL_REPEAT);
+    wallTexture.setTextureWrap(GL_REPEAT, GL_REPEAT);
 
     mainDoor->unlock();
+
+    generateQuads(window);
 
     ofLogVerbose("TestRoom") << "TestRoom done setting up";
 }

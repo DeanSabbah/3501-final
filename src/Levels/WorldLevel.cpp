@@ -19,6 +19,12 @@ void WorldLevel::setup() {
 
     for(int i = 0; i < 100; i++) {
         ofSpherePrimitive* sphere = new ofSpherePrimitive();
+
+        // ofLogVerbose("WorldLevel") << "Shere Attributes: \n"
+        //     << "Has normals: " << sphere->getMesh().hasNormals() << "\n"
+        //     << "Has texcoords: " << sphere->getMesh().hasTexCoords() << "\n"
+        //     << "Has colors: " << sphere->getMesh().hasColors() << "\n";
+
         sphere->setRadius(1.0f);
         sphere->setPosition(ofRandom(-50, 50), ofRandom(0, 50), ofRandom(-50, 50));
         spheres.push_back(sphere);
@@ -39,7 +45,8 @@ void WorldLevel::setup() {
     silhouette.setPosition(0, 3, -30);
     // silhouette.toggleActive();
 
-    rooms.push_back(new TestRoom(player, true,  glm::vec2(-2.5f, 10.0f)));
+    rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -5.0f))); // Should be centered on the origin
+    rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
 
     ofLogNotice("WorldLevel") << "WorldLevel setup complete.";
 }
@@ -48,22 +55,25 @@ void WorldLevel::update(float deltaTime) {
     player.update(deltaTime);
     silhouette.update(deltaTime);
 
+    // ofLogVerbose() << "Fire position: " << player.getFire().getGlobalPosition();
+
     player.setClosestDoorDistance(std::numeric_limits<float>::max());
 
     for (Room* r : rooms) {
         r->update(deltaTime);
-        
-        float dist = glm::distance2(player.getPosition(), r->getMainDoor()->getGlobalPosition());
-        
-        if(dist < player.getClosestDoorDistance()) {
-            player.setClosestDoorDistance(dist);
+        for(Door*d : r->getDoors()) {   
+            float dist = glm::distance2(player.getPosition(), d->getGlobalPosition());
             
-            if(dist <= player.getActionRange()) {
-                ofLogNotice("WorldLevel") << "Player is near a door at position: " << r->getMainDoor()->getGlobalPosition().x << ", " << r->getMainDoor()->getGlobalPosition().z;
-                player.setAction([r]() {
-                    r->getMainDoor()->setOpen(!r->getMainDoor()->isOpen());
-                });
-                player.setDoorState(!r->getMainDoor()->isOpen());
+            if(dist < player.getClosestDoorDistance()) {
+                player.setClosestDoorDistance(dist);
+                
+                if(dist <= player.getActionRange()) {
+                    // ofLogVerbose("WorldLevel") << "Player is near a door at position: " << d->getGlobalPosition().x << ", " << d->getGlobalPosition().z;
+                    player.setAction([d]() {
+                        d->setOpen(!d->isOpen());
+                    });
+                    player.setDoorState(!d->isOpen());
+                }
             }
         }
     }
@@ -91,7 +101,7 @@ void WorldLevel::draw() {
 	lightShader.setUniformMatrix4f("modelViewProjectionMatrix", player.getModelViewProjectionMatrix());
     lightShader.setUniformMatrix4f("projectionMatrix", player.getProjectionMatrix());
 
-    lightShader.setUniform3f("lightPos", glm::vec3(player.getFire().getPosition()));
+    lightShader.setUniform3f("lightPos", player.getFire().getGlobalPosition());
     lightShader.setUniform3f("viewPos", player.getGlobalPosition());
 
     for(int i = 0; i < spheres.size(); i++) {
@@ -107,8 +117,13 @@ void WorldLevel::draw() {
     for (Room* r : rooms) {
         lightShader.setUniformMatrix4f("worldMatrix", r->getGlobalTransformMatrix());
         r->draw();
-        lightShader.setUniformMatrix4f("worldMatrix", r->getMainDoor()->getGlobalTransformMatrix());
-        r->getMainDoor()->draw();
+        // TODO: Draw doors in room draw function after light shader for rooms is set up
+        // lightShader.setUniformMatrix4f("worldMatrix", r->getMainDoor()->getGlobalTransformMatrix());
+        // r->getMainDoor()->draw();
+        for(Door* d : r->getDoors()) {
+            lightShader.setUniformMatrix4f("worldMatrix", d->getGlobalTransformMatrix());
+            d->draw();
+        }
     }
 
     lightShader.end();

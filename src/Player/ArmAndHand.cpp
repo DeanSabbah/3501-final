@@ -1,17 +1,15 @@
 #include "Player/ArmAndHand.h"
-#include "fwd.hpp"
 
-ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent), fire(parent){
+ArmAndHand::ArmAndHand() : fire() {}
+
+void ArmAndHand::setup() {
     // Init Arm and Hand
     generateMeshes();
+    
+    setOrientation(glm::angleAxis(glm::radians(24.0f), glm::vec3(0.9f, 0.0f, 1.0f)));
+    setPosition(-0.75f, -0.60f, -0.6f);
 
-    forearmTransform = glm::rotate(
-        glm::mat4(1.0f),
-        glm::radians(12.0f),
-        glm::vec3(0.0f, 0.0f, 1.0f)
-    );
-
-    // Inin Lantern
+    // Init Lantern
     ofDisableArbTex();
     if(lantern.load("models/Lantern/scene.gltf")) {
 		ofLogNotice("ArmAndHand") << "Lantern model loaded successfully.";
@@ -19,10 +17,14 @@ ArmAndHand::ArmAndHand(const MyCustomCamera& _parent) : parent(_parent), fire(pa
 		ofLogError("ArmAndHand") << "Failed to load lantern model.";
 	}
 	lantern.setRotation(0, 180, 0, 0, 1); // flip
-	lantern.setScaleNormalization(true);
+    // lantern.setScale(0.001f, 0.001f, 0.001f);
+    // lantern.setPosition(-0.08f, -0.26f, -0.53f);
+    lantern.setPosition(0.0f, -1.0f, 0.0f);
 
     // Init Fire Particle System
+    fire.setParent(*this);
     fire.setScale(0.25f);
+    fire.setPosition( handPos - glm::vec3(0.0, 0.5, 0.0));
     fire.setup();
 }
 
@@ -47,21 +49,21 @@ void ArmAndHand::generateMeshes() {
         THUMB_INNER
     };
 
-    glm::vec3 elbowUpperLeft(0.96f, 0.3f, 0.02f);
-    glm::vec3 elbowUpperRight(1.08f, 0.2f, 0.02f);
-    glm::vec3 elbowLowerRight(1.08f, 0.1f, 0.02f);
-    glm::vec3 elbowLowerLeft(0.96f, 0.0f, 0.02f);
+    glm::vec3 elbowUpperLeft(0.00f, 0.3f, 0.00f);
+    glm::vec3 elbowUpperRight(0.12f, 0.2f, 0.00f);
+    glm::vec3 elbowLowerRight(0.12f, 0.1f, 0.00f);
+    glm::vec3 elbowLowerLeft(0.00f, 0.0f, 0.00f);
 
-    glm::vec3 wristUpperLeft(0.96f, 0.5f, 1.0f);
-    glm::vec3 wristUpperRight(1.08f, 0.4f, 1.0f);
-    glm::vec3 wristLowerRight(1.08f, 0.3f, 1.0f);
-    glm::vec3 wristLowerLeft(0.96f, 0.2f, 1.0f);
+    glm::vec3 wristUpperLeft(0.00f, 0.3f, -1.0f);
+    glm::vec3 wristUpperRight(0.12f, 0.2f, -1.0f);
+    glm::vec3 wristLowerRight(0.12f, 0.1f, -1.0f);
+    glm::vec3 wristLowerLeft(0.00f, 0.0f, -1.0f);
 
-    glm::vec3 knuckleLeft(0.92f, 0.55f, 1.12f);
-    glm::vec3 knuckleMiddle(1.08f, 0.55f, 1.12f);
-    glm::vec3 knuckleRight(1.14f, 0.55f, 1.12f);
-    glm::vec3 thumbOuter(1.18f, 0.40f, 1.12f);
-    glm::vec3 thumbInner(1.16f, 0.40f, 1.08f);
+    glm::vec3 knuckleLeft(-0.04f, 0.35f, -1.12f);
+    glm::vec3 knuckleMiddle(0.12f, 0.35f, -1.12f);
+    glm::vec3 knuckleRight(0.18f, 0.35f, -1.12f);
+    glm::vec3 thumbOuter(0.28f, 0.20f, -1.12f);
+    glm::vec3 thumbInner(0.30f, 0.16f, -1.08f);
 
     armMesh.addVertices({
         elbowUpperLeft, elbowUpperRight, elbowLowerRight, elbowLowerLeft,
@@ -155,56 +157,43 @@ void ArmAndHand::generateMeshes() {
 }
 
 void ArmAndHand::update(float deltaTime) {
-    glm::vec3 origin = parent.getPosition()
-        - parent.getqSide() * 1.45f
-        - parent.getqUp() * 0.68f;
-
-    glm::mat4 cameraTransform(1.0f);
-    cameraTransform[0] = glm::vec4(parent.getqSide(), 0.0f);
-    cameraTransform[1] = glm::vec4(parent.getqUp(), 0.0f);
-    cameraTransform[2] = glm::vec4(parent.getqForward(), 0.0f);
-    cameraTransform[3] = glm::vec4(origin, 1.0f);
-
-    forearmMatrix = cameraTransform * forearmTransform;
-
-    setPosition(origin);
-    setOrientation(glm::quat_cast(glm::mat3(forearmMatrix)));
-
-    glm::vec3 lanternPosition = forearmMatrix * glm::vec4(1.02f, 0.48f, 1.12f, 1.0f);
-
-    lantern.setPosition(lanternPosition.x, lanternPosition.y, lanternPosition.z);
-
-    glm::vec3 facing = parent.getqForward();
-    facing.y = 0.0f;
-    if (glm::length(facing) > 0.0f) {
-        facing = glm::normalize(facing);
-    }
-
-    glm::quat orientation = glm::quatLookAt(facing, glm::vec3(0.0f, 1.0f, 0.0f));
-
-    lanternTransform = glm::translate(glm::mat4(1.0f), lanternPosition)
-                     * glm::rotate(glm::mat4(1.0f), std::atan2(facing.x, facing.z), glm::vec3(0.0f, 1.0f, 0.0f))
-                     * glm::scale(glm::mat4(1.0f), glm::vec3(1.3f));
-
-    fire.setPosition(lanternPosition + glm::vec3(0, -0.4f, 0));
-    fire.setOrientation(orientation);
     fire.update(deltaTime);
 }
 
 void ArmAndHand::draw() const {
-
-    lightShader->setUniformMatrix4f("worldMatrix", forearmMatrix);
+    lightShader->setUniformMatrix4f("worldMatrix", getGlobalTransformMatrix());
     lightShader->setUniform3f("objectColor", skinColor);
     lightShader->setUniform1f("armBoost", 0.1f); // Boost light for arm
 
+    ofPushMatrix();
+    ofPushStyle();
+    ofMultMatrix(getGlobalTransformMatrix());
+    ofSetColor(skinColor);
+
     armMesh.draw();
 
-    lightShader->setUniformMatrix4f("worldMatrix", lanternTransform);
+    ofPopStyle();
+    ofPopMatrix();
+
+
+
+    glm::vec3 worldPos = getGlobalTransformMatrix() * glm::vec4(handPos, 1.0f);
+
+    glm::vec3 f = getGlobalOrientation() * glm::vec3(0.0f, 0.0f, -1.0f);
+    // f.y = 0;
+    // f = normalize(f);
+
+    glm::mat4 transform = glm::translate(glm::mat4(1.0f), worldPos) * glm::rotate(glm::mat4(1.0f), std::atan2(-f.x, -f.z), glm::vec3(0.0f, 1.0f, 0.0f)) * glm::scale(glm::mat4(1.0f), glm::vec3(1.8f));
+
+    lightShader->setUniformMatrix4f("worldMatrix", transform);
     lightShader->setUniform3f("objectColor", ofColor::black); // Reset object color to black
     lightShader->setUniform1f("armBoost", 0.0f); // Reset arm boost
     
-    // ofPushMatrix();
-    // ofMultMatrix(lanternTransform);
+
+    ofPushMatrix();
+    ofMultMatrix(transform);
+
     lantern.drawFaces();
-    // ofPopMatrix();
+
+    ofPopMatrix();
 }

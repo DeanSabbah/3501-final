@@ -1,7 +1,7 @@
 #include "Particles/particleSystem.h"
 #include "ofMath.h"
 
-ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const float _particleSize, const string& texturePath, const string& shaderPath, const ofCamera& camera) : cam(camera), numParticles(_numParticles), phase(_phase), particleSize(_particleSize) {
+ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const float _particleSize, const string& texturePath, const string& shaderPath) : numParticles(_numParticles), phase(_phase), particleSize(_particleSize) {
     ofDisableArbTex();
     if(!tex.load(texturePath)) {
         ofLogError("ParticleSystem") << "Failed to load texture: " << texturePath;
