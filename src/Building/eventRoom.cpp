@@ -1,5 +1,6 @@
 #include "Building/room.h"
-#include "utils/gameClock.h"
+
+EventRoom::EventRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : Room(_player, window, _width, _length, _position) {}
 
 // Test Room
 TestRoom::TestRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : EventRoom(_player, window, _width, _length, _position) {
@@ -26,7 +27,7 @@ void TestRoom::setup() {
 
     mainDoor->unlock();
 
-    generateQuads(window);
+    generateQuads();
 
     ofLogVerbose("TestRoom") << "TestRoom done setting up";
 }

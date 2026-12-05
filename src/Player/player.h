@@ -17,7 +17,6 @@ public:
 	void mouseMoved(int x, int y);
 	void resetMouse();
 
-	void setShader(ofShader&);
 	inline void setAction(std::function<void ()> _action) { action = _action; }
 	inline void setIsColliding(std::function<bool (const glm::vec3&)> _isColliding) { isColliding = _isColliding; }
 
@@ -32,7 +31,7 @@ public:
 
 	inline const FireParticleSystem& getFire() const { return armAndHand.getFire(); }
 private:
-	const float rotationSpeed = 1.0f, speed = 10.0f, actionRange = 15.0f;
+	const float rotationSpeed = 1.0f, speed = 10.0f, actionRange = 10.0f;
 
 	float mouseSensitivity = 0.003f;
 	glm::vec2 lastMousePosition{0.0f};
@@ -40,9 +39,13 @@ private:
 
 	ArmAndHand armAndHand;
 
+	const float lightRadius = 35.0f;
+	const ofColor lightColor = ofColor::lightGoldenRodYellow;
+
 	// TODO: Move this to rooms
 	// NOTE: Maybe player should retain it's own shader, and rooms should have their own shader.
-	ofShader* lightShader = nullptr;
+	// NOTE: Maybe this should be a reference to the room the player is currently in's shader
+	ofShader lightShader;
 
 	// Outside functions
 	std::function<bool (const glm::vec3&)> isColliding;

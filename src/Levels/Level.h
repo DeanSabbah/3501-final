@@ -22,8 +22,6 @@ public:
 protected:
 	float bounds = 1000.0f;
 
-	ofShader lightShader;
-
 	Player& player;
 
 	const std::function<void(int)> selectLevel;
@@ -97,8 +95,7 @@ public:
 	virtual void exit();
 private:
 	bool checkRoomCollision(const glm::vec3& other);
-
-	vector<ofSpherePrimitive*> spheres;
+	
 	vector<Room*> rooms;
 
 	FinalRoom* finalRoom; // Special

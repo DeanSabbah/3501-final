@@ -123,6 +123,10 @@ void ArmAndHand::generateMeshes() {
         armMesh.addNormal(glm::length(sum) > 0.0f ? glm::normalize(sum) : glm::vec3(0.0f, 1.0f, 0.0f));
     }
 
+    for(int i = 0; i < armMesh.getNumVertices(); i++) {
+        armMesh.addColor(skinColor);
+    }
+
     // For testing
     // armMesh.addColors({
     //     skinColor, ofColor::orange, ofColor::blue, ofColor::red,
@@ -152,8 +156,8 @@ void ArmAndHand::update(float deltaTime) {
 }
 
 void ArmAndHand::draw() const {
-    lightShader->setUniform3f("objectColor", skinColor);
-    lightShader->setUniform1f("armBoost", 0.1f); // Boost light for arm
+    lightShader.setUniform3f("objectColor", skinColor);
+    lightShader.setUniform1i("useTexture", 0); // Arm has no texture/texcoords
 
     ofPushMatrix();
     ofPushStyle();
@@ -163,13 +167,10 @@ void ArmAndHand::draw() const {
     armMesh.draw();
 
     ofPopStyle();
-    ofPopMatrix();
+    ofPopMatrix();    
 
-
-
-    lightShader->setUniform3f("objectColor", ofColor::black); // Reset object color to black
-    lightShader->setUniform1f("armBoost", 0.0f); // Reset arm boost
-    
+    lightShader.setUniform3f("objectColor", ofColor::black);
+    lightShader.setUniform1i("useTexture", 1); // Lantern is textured
 
     ofPushMatrix();
     ofMultMatrix(lanternTransform);

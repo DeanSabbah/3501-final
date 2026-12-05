@@ -1,3 +1,5 @@
+#pragma once
+
 #include <ofMain.h>
 
 // Opening in wall-local coordinates: u = distance along the wall, y = height
@@ -5,8 +7,8 @@ struct Opening { float u0, u1, y0, y1; };
 
 class GridHelper {
     public:
-    // Uniform grid lines plus extra lines at the opening edges, so the cutout is exact
-    static std::vector<float> buildAxis(float span, int cells, std::initializer_list<float> cuts = {}) {
+    // Uniform grid lines plus extra lines at each cut, so cutouts are exact
+    static std::vector<float> buildAxis(float span, int cells, const std::vector<float>& cuts = {}) {
         std::vector<float> a;
         a.reserve(cells + 1 + cuts.size());
         for (int i = 0; i <= cells; ++i) a.push_back(span * i / cells);
@@ -21,13 +23,29 @@ class GridHelper {
         return a;
     }
 
+    // Axis along the wall (u), with grid lines at the left/right edge of every opening
+    static std::vector<float> buildUAxis(float span, int cells, const std::vector<Opening>& holes) {
+        std::vector<float> cuts;
+        cuts.reserve(holes.size() * 2);
+        for (const Opening& h : holes) { cuts.push_back(h.u0); cuts.push_back(h.u1); }
+        return buildAxis(span, cells, cuts);
+    }
+
+    // Axis up the wall (y), with grid lines at the bottom/top edge of every opening
+    static std::vector<float> buildVAxis(float span, int cells, const std::vector<Opening>& holes) {
+        std::vector<float> cuts;
+        cuts.reserve(holes.size() * 2);
+        for (const Opening& h : holes) { cuts.push_back(h.y0); cuts.push_back(h.y1); }
+        return buildAxis(span, cells, cuts);
+    }
+
     // Emits a (us.size() x vs.size()) vertex grid and two triangles per cell,
-    // skipping cells whose centre lies inside `hole`.
+    // skipping cells whose centre lies inside any of `holes`.
     static void addGrid(ofMesh& mesh,
              const glm::vec3& origin, const glm::vec3& uDir, const glm::vec3& vDir,
              const glm::vec3& normal,
              const std::vector<float>& us, const std::vector<float>& vs,
-             const glm::vec2& uvMax, bool flipV, const Opening* hole = nullptr) {
+             const glm::vec2& uvMax, bool flipV, const std::vector<Opening>& holes = {}) {
         const int nu = static_cast<int>(us.size());
         const int nv = static_cast<int>(vs.size());
         const float uSpan = us.back();
@@ -49,13 +67,19 @@ class GridHelper {
             }
         }
 
+        auto inHole = [&holes](float cu, float cv) {
+            for (const Opening& h : holes) {
+                if (cu > h.u0 && cu < h.u1 && cv > h.y0 && cv < h.y1) return true;
+            }
+            return false;
+        };
+
         for (int j = 0; j < nv - 1; ++j) {
             for (int i = 0; i < nu - 1; ++i) {
-                if (hole) {
-                    const float cu = 0.5f * (us[i] + us[i + 1]);
-                    const float cv = 0.5f * (vs[j] + vs[j + 1]);
-                    if (cu > hole->u0 && cu < hole->u1 && cv > hole->y0 && cv < hole->y1) continue;
-                }
+                const float cu = 0.5f * (us[i] + us[i + 1]);
+                const float cv = 0.5f * (vs[j] + vs[j + 1]);
+                if (inHole(cu, cv)) continue;
+
                 const ofIndexType a = base + j * nu + i;
                 const ofIndexType b = a + 1;
                 const ofIndexType c = a + nu;

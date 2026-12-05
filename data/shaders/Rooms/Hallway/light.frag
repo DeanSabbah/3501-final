@@ -6,7 +6,6 @@ in vec2 Texcoord;
 
 uniform float t;
 uniform float lightRadius;
-uniform float armBoost;
 uniform sampler2D tex0;
 uniform vec3 lightPos;
 uniform vec3 viewPos;
@@ -51,13 +50,8 @@ void main()
     float flicker = sin(t*21) * cos(t*35) * 0.025; // Adds fire flicker effect
     float atten = clamp(1.0 - dist / lightRadius, 0.0, 1.0);
     atten = atten * atten + flicker;
-
-    if (armBoost > 0.0) {
-        specular = 0; // Disable specular for arm
-    }
-    float boost = armBoost * dot(N, V) + flicker * armBoost; // Boost light for arm based on angle to camera and flicker
     
-    vec3 result = (ambient + boost + (diffuse + specular) * atten) * tex_result.rgb * lightColor;
+    vec3 result = (ambient + (diffuse + specular) * atten) * tex_result.rgb * lightColor;
     fragColor = vec4(result.rgb, 1.0);
     // fragColor = vec4(vec3(atten), 1.0); // Option for testing light attenuation
     // fragColor = vec4(vec3(length(Normal)), 1.0); // Check normal length

@@ -33,6 +33,15 @@ void MyCustomCamera::yaw(float amt) {
     updateOrientation();
 }
 
+void MyCustomCamera::resetPose(const glm::vec3& pos) {
+    resetTransform();
+    pitchAngle = 0.0f;
+    yawAngle = 0.0f;
+    position = pos;
+    setPosition(position);
+    updateOrientation();
+}
+
 void MyCustomCamera::updateOrientation() {
     glm::quat yawRotation =
         glm::angleAxis(yawAngle, BASE_UP);

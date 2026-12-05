@@ -8,7 +8,10 @@
 class ParticleSystem : public ofNode {
 public:
     ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath);
-    virtual ~ParticleSystem() = default;
+    
+    ParticleSystem(const ParticleSystem&);
+
+    ~ParticleSystem() = default;
     
     void setup();
 

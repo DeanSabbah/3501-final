@@ -4,18 +4,18 @@ Entryway::Entryway(const Player& _player, float _width, float _length, glm::vec2
     setup();
 }
 
-Entryway::Entryway(const Player& _player, glm::vec2 _position) : Entryway(_player, 5.0f, DEFAULT_ROOM_LENGTH, _position) {}
+Entryway::Entryway(const Player& _player, glm::vec2 _position) : Entryway(_player, DEFAULT_ROOM_WIDTH * 0.5, DEFAULT_ROOM_LENGTH, _position) {}
 
 
 void Entryway::setup() {
     ofLogNotice("Entryway") << "Setting up Entryway at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
 
     ofDisableArbTex();
-    ofLoadImage(wallTexture, "textures/Rooms/Entryway/Horror_Wall_06-512x512.png");
+    ofLoadImage(wallTexture, "textures/Rooms/Hallway/Horror_Wall_06-512x512.png");
     ofDisableArbTex();
-    ofLoadImage(floorTexture, "textures/Rooms/Entryway/Horror_Floor_13-512x512.png");
+    ofLoadImage(floorTexture, "textures/Rooms/Hallway/Horror_Floor_13-512x512.png");
     ofDisableArbTex();
-    ofLoadImage(ceilingTexture, "textures/Rooms/Entryway/Horror_Stone_13-512x512.png");
+    ofLoadImage(ceilingTexture, "textures/Rooms/Hallway/Horror_Stone_13-512x512.png");
 
     floorTexture.setTextureWrap(GL_REPEAT, GL_REPEAT);
     ceilingTexture.setTextureWrap(GL_REPEAT, GL_REPEAT);
@@ -31,14 +31,20 @@ void Entryway::setup() {
 
     doors.push_back(entryDoor);
 
-    generateQuads(false);
+    generateQuads();
+
+    if(!lightShader.load("shaders/Rooms/Hallway/light")) {
+        ofLogError("Entryway") << "Failed to load light shader";
+    } else {
+        ofLogNotice("Entryway") << "Light Shader loaded";
+    }
 
     ofLogVerbose("Entryway") << "Entryway done setting up";
 }
 
 // TODO: Add volume to wall. Paper thin looks ugly, but not a priority
 // Special case for entryway: back wall and front wall have doors
-void Entryway::generateQuads(bool window) {
+void Entryway::generateQuads() {
     floorMesh.clear();
     ceilingMesh.clear();
     wallMesh.clear();
@@ -66,8 +72,7 @@ void Entryway::generateQuads(bool window) {
     for (int i = 0; i < 4; ++i) {
         glm::vec3 origin, dir;   // origin = bottom-left corner as seen from inside the room
         float span;
-        Opening opening{};
-        bool hasOpening = false;
+        std::vector<Opening> openings;
 
         switch (i) {
             case FRONT_WALL:
@@ -76,10 +81,9 @@ void Entryway::generateQuads(bool window) {
                 dir    = glm::vec3(1, 0, 0);
                 span   = width;
                 if (mainDoor) {
-                    opening = { width / 2 - mainDoor->getWidth() / 2,
+                    openings.push_back({ width / 2 - mainDoor->getWidth() / 2,
                                 width / 2 + mainDoor->getWidth() / 2,
-                                0.0f, mainDoor->getHeight() };
-                    hasOpening = true;
+                                0.0f, mainDoor->getHeight() });
                 }
                 break;
             case RIGHT_WALL:
@@ -94,10 +98,9 @@ void Entryway::generateQuads(bool window) {
                 dir    = glm::vec3(-1, 0, 0);
                 span   = width;
                 if (entryDoor) {
-                    opening = { width / 2 - mainDoor->getWidth() / 2,
+                    openings.push_back({ width / 2 - mainDoor->getWidth() / 2,
                                 width / 2 + mainDoor->getWidth() / 2,
-                                0.0f, mainDoor->getHeight() };
-                    hasOpening = true;
+                                0.0f, mainDoor->getHeight() });
                 }
                 break;
             case LEFT_WALL:
@@ -111,10 +114,10 @@ void Entryway::generateQuads(bool window) {
                 continue;
         }
 
-        const auto us = hasOpening ? GridHelper::buildAxis(span,   cellsFor(span),   { opening.u0, opening.u1 })
-                                   : GridHelper::buildAxis(span,   cellsFor(span));
-        const auto vs = hasOpening ? GridHelper::buildAxis(height, cellsFor(height), { opening.y0, opening.y1 })
-                                   : GridHelper::buildAxis(height, cellsFor(height));
+        wallOpenings[i] = openings; // Kept for collision checks
+
+        const auto us = GridHelper::buildUAxis(span,   cellsFor(span),   openings);
+        const auto vs = GridHelper::buildVAxis(height, cellsFor(height), openings);
 
         const glm::vec3 wallNormal = glm::normalize(glm::cross(dir, up));
 
@@ -122,16 +125,6 @@ void Entryway::generateQuads(bool window) {
 
         ofLogVerbose("Room") << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
 
-        GridHelper::addGrid(wallMesh, origin, dir, up, wallNormal, us, vs, uvMax, true, hasOpening ? &opening : nullptr);
+        GridHelper::addGrid(wallMesh, origin, dir, up, wallNormal, us, vs, uvMax, true, openings);
     }
-}
-
-void Entryway::draw() const {
-    // entryDoor->draw();
-    Room::draw();
-}
-
-void Entryway::update(float deltaTime) {
-    entryDoor->update(deltaTime);
-    Room::update(deltaTime);
 }

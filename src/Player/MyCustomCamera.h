@@ -18,6 +18,9 @@ public:
     void pitch(float a);
     void roll(float a);
     void yaw(float a);
+
+    // Resets the cached position/orientation/angles (not just the ofNode transform)
+    void resetPose(const glm::vec3& pos);
     
     inline glm::quat getOrientation() const { return orientation; }
 protected:

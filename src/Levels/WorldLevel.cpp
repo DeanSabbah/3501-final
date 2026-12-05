@@ -1,3 +1,5 @@
+#include "Building/door.h"
+#include "Building/room.h"
 #include "Levels/Level.h"
 
 WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), silhouette(_player) {
@@ -8,42 +10,17 @@ void WorldLevel::setup() {
     ofLogNotice("WorldLevel") << "Setting up WorldLevel.";
     ofHideCursor();
 
-    player.setShader(lightShader);
-    player.resetTransform();
-    player.setPosition(0, 2, 0);
-    // player.setOrientation(glm::quat(1, 0, 0, 0));
+    player.resetPose(glm::vec3(0, 2, 0));
     player.setIsColliding(std::bind(&WorldLevel::checkRoomCollision, this, std::placeholders::_1));
-
-    for(int i = 0; i < 100; i++) {
-        ofSpherePrimitive* sphere = new ofSpherePrimitive();
-
-        // ofLogVerbose("WorldLevel") << "Shere Attributes: \n"
-        //     << "Has normals: " << sphere->getMesh().hasNormals() << "\n"
-        //     << "Has texcoords: " << sphere->getMesh().hasTexCoords() << "\n"
-        //     << "Has colors: " << sphere->getMesh().hasColors() << "\n";
-
-        sphere->setRadius(1.0f);
-        sphere->setPosition(ofRandom(-50, 50), ofRandom(0, 50), ofRandom(-50, 50));
-        spheres.push_back(sphere);
-    }
-
-    if(!lightShader.load("shaders/fire/light")) {
-        ofLogError("WorldLevel") << "Failed to load level light shader";
-    } else {
-        ofLogVerbose("WorldLevel") << "Level light shader loaded successfully";
-        ofLogVerbose("WorldLevel") << "pos "      << lightShader.getAttributeLocation("position");
-        ofLogVerbose("WorldLevel") << "normal "   << lightShader.getAttributeLocation("normal");
-        ofLogVerbose("WorldLevel") << "texcoord " << lightShader.getAttributeLocation("texcoord");
-    }
 
     ofLogVerbose("WorldLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
 
-    silhouette.setPosition(0, 0, -30);
-    silhouette.setup();
-    silhouette.toggleActive();
-
-    rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -5.0f))); // Should be centered on the origin
-    rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
+    rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -8.5f))); // Should be centered on the origin
+    
+    Hallway* hall = new Hallway(player, {2.5, -13.501});
+    hall->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
+    rooms.push_back(hall);
+    // rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
 
     ofLogNotice("WorldLevel") << "WorldLevel setup complete.";
 }
@@ -59,7 +36,7 @@ void WorldLevel::update(float deltaTime) {
     for (Room* r : rooms) {
         r->update(deltaTime);
         for(Door*d : r->getDoors()) {   
-            float dist = glm::distance2(player.getPosition(), d->getGlobalPosition());
+            float dist = glm::distance2(player.getPosition(), d->getGlobalPosition() + glm::vec3(0.5, 0, 0) * r->getGlobalOrientation());
             
             if(dist < player.getClosestDoorDistance()) {
                 player.setClosestDoorDistance(dist);
@@ -75,7 +52,6 @@ void WorldLevel::update(float deltaTime) {
         }
     }
 
-    // TODO: Make this work when the silhouette is in the final room class
     // Game ends when player gets caught by the silhouette
     if(silhouette.isActive() && length2(player.getPosition() * glm::vec3(1, 0, 1) - silhouette.getPosition() * glm::vec3(1, 0, 1)) < 0.2f) {
         // Game over
@@ -86,38 +62,11 @@ void WorldLevel::update(float deltaTime) {
 void WorldLevel::draw() {
     player.begin();
 
-    lightShader.begin();
-
-    lightShader.setUniform1f("t", GameClock::time);
-    lightShader.setUniform1f("lightRadius", 35.0f);
-
-    lightShader.setUniform3f("lightColor", ofColor::lightGoldenRodYellow);
-    lightShader.setUniform3f("objectColor", ofColor::black);
-
-    // NOTE: modelMatrix / modelViewProjectionMatrix are uploaded automatically by OF's
-    // programmable renderer whenever the matrix stack changes (ofMultMatrix, ofNode::draw, ...)
-
-    lightShader.setUniform3f("lightPos", player.getFire().getGlobalPosition());
-    lightShader.setUniform3f("viewPos", player.getGlobalPosition());
-
-    for(int i = 0; i < spheres.size(); i++) {
-        lightShader.setUniform3f("objectColor", ofColor::fromHsb((i * 10) % 255, 255, 255));
-        spheres[i]->draw();
-        lightShader.setUniform3f("objectColor", ofColor::black);
-    }
-
     player.draw();
 
     for (Room* r : rooms) {
         r->draw();
-        // TODO: Draw doors in room draw function after light shader for rooms is set up
-        // r->getMainDoor()->draw();
-        for(Door* d : r->getDoors()) {
-            d->draw();
-        }
     }
-
-    lightShader.end();
 
     // Particle Systems
     // Neither system writes depth while blending, so order matters: draw the fire, then write
@@ -152,12 +101,6 @@ void WorldLevel::draw() {
 void WorldLevel::exit() {
     ofLogVerbose("WorldLevel") << "Exiting WorldLevel and cleaning up resources.";
 
-    for (auto sphere : spheres) {
-        delete sphere;
-    }
-
-    spheres.clear();
-
     for( auto room : rooms) {
         delete room;
     }
@@ -167,7 +110,10 @@ void WorldLevel::exit() {
 
 bool WorldLevel::checkRoomCollision(const glm::vec3& other) {
     for (const Room* r : rooms) {
-        if (distance2(other, r->getPosition() + glm::vec3(r->getWidth() / 2.0f, 0.0f, r->getLength() / 2.0f)) < r->getWidth() * r->getLength() + r->getMainDoor()->getWidth() && r->isColliding(other)) {
+        // Cheap rejection: skip rooms whose bounding circle (+ wall padding and a door swing) is out of reach
+        const float reach = 0.5f * std::sqrt(r->getWidth() * r->getWidth() + r->getLength() * r->getLength()) + DEFAULT_DOOR_WIDTH;
+        const glm::vec3 center = r->getCenter();
+        if (distance2(glm::vec2(other.x, other.z), glm::vec2(center.x, center.z)) < reach * reach && r->isColliding(other)) {
             ofLogVerbose("WorldLevel") << "Collision detected with room at position: " << r->getPosition().x << ", " << r->getPosition().z;
             ofLogVerbose("WorldLevel") << "Player position: " << other.x << ", " << other.z;
             return true;

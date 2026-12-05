@@ -45,7 +45,8 @@ void Silhouette::update(float deltaTime) {
 
     // Move the face with the silhouette
     facePlane.setPosition(getPosition() - glm::vec3(0.0f, 1.0f, 0.0f));
-    facePlane.setOrientation(getOrientationQuat());
+    // Face is always looking directly at plater, even when the player is inside it
+    facePlane.setOrientation(quatLookAt(normalize(player.getPosition() - getPosition()), glm::vec3(0, 1, 0)));
 }
 
 void Silhouette::draw() const {

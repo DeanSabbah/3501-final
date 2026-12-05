@@ -1,5 +1,6 @@
 #include "Player/player.h"
 #include "ofVectorMath.h"
+#include "utils/gameClock.h"
 
 Player::Player() : armAndHand() {
 	setNearClip(0.1f);
@@ -22,8 +23,16 @@ Player::Player() : armAndHand() {
 	} else {
 		ofLogVerbose("Player") << "Left footstep sound loaded successfully";
 	}
+
+	// Shader
+	if(!lightShader.load("shaders/Player/light")) {
+        ofLogError("Player") << "Failed to load light shader";
+    } else {
+        ofLogNotice("Player") << "Light Shader loaded";
+    }
 	
 	armAndHand.setParent(*this);
+	armAndHand.setShader(lightShader);
 	armAndHand.setup();
 }
 
@@ -74,7 +83,15 @@ void Player::update(float deltaTime) {
 }
 
 void Player::draw() const {
+	lightShader.begin();
+	lightShader.setUniform1f("t", GameClock::time);
+	lightShader.setUniform3f("lightColor", lightColor); // Uniforms only stick while the shader is bound
+    lightShader.setUniform3f("lightPos", getFire().getGlobalPosition());
+    lightShader.setUniform3f("viewPos", getGlobalPosition());
+
 	armAndHand.draw();
+
+	lightShader.end();
 }
 
 void Player::mouseMoved(int x, int y) {
@@ -94,9 +111,4 @@ void Player::mouseMoved(int x, int y) {
 
 void Player::resetMouse() {
 	mouseInitialized = false;
-}
-
-void Player::setShader(ofShader& shader) {
-	lightShader = &shader;
-	armAndHand.setShader(&shader);
 }

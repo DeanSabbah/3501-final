@@ -5,6 +5,7 @@
 #include "Building/door.h"
 #include "Player/player.h"
 #include "Particles/particleSystem.h"
+#include "utils/gameClock.h"
 #include "utils/gridHelper.h"
 
 const float DEFAULT_ROOM_HEIGHT = 4.0f; // All rooms will have the same height (except for the final room)
@@ -39,26 +40,45 @@ class Room : public ofNode{
         virtual void update(float deltaTime);
 
         bool isInside(const ofNode& other) const;
+
+        glm::vec3 toLocal(const glm::vec3& world) const; // World point -> room-local space
+        glm::vec3 getCenter() const;                     // Centre of the floor in world space
         
         virtual bool isColliding(const glm::vec3& other, glm::vec3* normal = nullptr) const;
-        inline bool isDoorOpen() const { return mainDoor->isOpen(); }
+        inline bool isDoorOpen() const { return mainDoor && mainDoor->isOpen(); }
     protected:
-        Door* mainDoor;
-        std::vector<Door*> doors;
-        const float height = DEFAULT_ROOM_HEIGHT, width, length;
+        // Room properties
         const glm::vec2 position; // position of the bottom left corner of the room, always at y = 0
+        const float height = DEFAULT_ROOM_HEIGHT, width, length;
         const bool window;
-        float tileSize = 2.0f;
+        
+        // Doors
+        Door* mainDoor;
+        std::vector<Door*> doors; // Only really exists for entryway
+        
+        // Mesh and texture stuff
+        const float tileSize = 2.0f;
+        const int resolution = 4;
 
-        const int resolution = 1;
+        virtual void generateQuads();
 
-        virtual void generateQuads(bool window);
+        // Cuts in each wall (indexed by WallIndex), in wall-local coordinates. Filled by generateQuads.
+        std::array<std::vector<Opening>, 4> wallOpenings;
+
+        // Collision helpers for wall cuts (all take room-local points)
+        float wallU(int wall, const glm::vec3& p) const;        // Distance along the wall, matching generateQuads
+        float wallDistance(int wall, const glm::vec3& p) const; // Perpendicular distance from the wall's line
+        bool isOpeningBlocked(int wall, const Opening& opening) const; // A closed door fills the cut
+        bool isInOpening(int wall, const glm::vec3& p) const;   // p can pass through a cut in this wall
 
         ofTexture wallTexture, floorTexture, ceilingTexture;
         ofMesh floorMesh, ceilingMesh, wallMesh;
 
+        // Shader
         ofShader lightShader; // TODO: Make light shader for each room, then remove global one
+	    const ofColor lightColor = ofColor::lightGoldenRodYellow;
 
+        // Player reference
         const Player& player;
 };
 
@@ -72,12 +92,22 @@ class Entryway : public Room {
 
         virtual void setup() override;
 
-        virtual void generateQuads(bool window) override;
-
-        virtual void draw() const override;
-        virtual void update(float deltaTime) override;
+        virtual void generateQuads() override;
     private:
         Door* entryDoor;
+};
+
+// Main hallway. Connects all the rooms
+class Hallway : public Room {
+    public:
+        Hallway(const Player& player, float width, float length, glm::vec2 position);
+        Hallway(const Player& player, glm::vec2 position);
+
+        ~Hallway() = default;
+
+        virtual void setup() override;
+
+        virtual void generateQuads() override;
 };
 
 /* -------------------------- EVENT ROOMS -------------------------- */
@@ -85,7 +115,7 @@ class Entryway : public Room {
 // Base EventRoom class.
 class EventRoom : public Room {
     public:
-        EventRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position) : Room(_player, window, _width, _length, _position) {}
+        EventRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
     protected:
         virtual void event() = 0;
 

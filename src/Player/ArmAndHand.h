@@ -16,7 +16,7 @@ public:
 
     inline const glm::mat4& getLanternTransform() const { return lanternTransform; }
     inline const FireParticleSystem& getFire() const { return fire; }
-    inline void setShader(ofShader* shader) { lightShader = shader; }
+    inline void setShader(ofShader& shader) { lightShader = shader; }
 private:
 	mutable ofxAssimpModelLoader lantern;
 
@@ -37,5 +37,5 @@ private:
 
     FireParticleSystem fire;
 
-    ofShader* lightShader = nullptr;
+    ofShader lightShader;
 };
