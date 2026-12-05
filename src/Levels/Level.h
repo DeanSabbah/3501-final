@@ -2,12 +2,10 @@
 
 #include <functional>
 #include <ofxGui.h>
-#include <ofParameter.h>
 
 #include "Player/player.h"
 #include "Building/room.h"
 #include "utils/gameClock.h"
-#include "vector_float3.hpp"
 
 class Level {
 public:

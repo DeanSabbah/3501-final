@@ -25,21 +25,45 @@ void FireParticleSystem::update(float deltaTime) {
     // transform = glm::translate(glm::mat4(1.0f), getGlobalPosition());
 }
 
-void FireParticleSystem::draw() const {
-    shader.begin();
-
+void FireParticleSystem::setUniforms() const {
     shader.setUniform1f("pSize", particleSize * getScale().x);
     shader.setUniform1f("t", GameClock::time);
     shader.setUniform1f("phaseLen", phase);
     shader.setUniformTexture("texture0", tex.getTexture(), 1);
-    shader.setUniformMatrix4f("transform", getGlobalTransformMatrix());
-    
-    // shader.setUniformMatrix4f("modelViewProjectionMatrix", ofGetCurrentViewMatrix() * ofGetCurrentOrientationMatrix() * glm::translate(glm::mat4(1.0f), getGlobalPosition()));
+}
 
+void FireParticleSystem::draw() const {
+    shader.begin();
+
+    setUniforms();
+    shader.setUniform1i("depthOnly", 0);
+    // modelViewProjectionMatrix is uploaded by OF, and includes the ofMultMatrix below
     ofPushMatrix();
     ofMultMatrix(getGlobalTransformMatrix());
     ParticleSystem::draw();
     ofPopMatrix();
+
+    shader.end();
+}
+
+// Writes depth (no colour) for the bright core of the flame, so transparent particles drawn
+// afterwards (e.g. the silhouette's smoke) are hidden behind the flame but still cover it
+// when they are in front. Call after draw().
+void FireParticleSystem::drawDepth() const {
+    shader.begin();
+
+    setUniforms();
+    shader.setUniform1i("depthOnly", 1);
+
+    glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+    glDepthMask(GL_TRUE);
+
+    ofPushMatrix();
+    ofMultMatrix(getGlobalTransformMatrix());
+    vbo.draw(GL_POINTS, 0, positions.size());
+    ofPopMatrix();
+
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 
     shader.end();
 }

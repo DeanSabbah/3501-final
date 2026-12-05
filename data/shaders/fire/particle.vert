@@ -12,8 +12,7 @@ out VS_OUT {
 
 uniform float t;
 uniform float phaseLen;
-uniform mat4 modelViewProjectionMatrix;
-uniform mat4 transform;
+uniform mat4 modelViewProjectionMatrix; // set by OF, already includes the node transform (ofMultMatrix in draw)
 
 void main() {
     float g = 2.0;
@@ -30,5 +29,5 @@ void main() {
 
     vs_out.phase = phase;
     vs_out.id = id;
-    gl_Position = modelViewProjectionMatrix * transform * vec4(animatedPos, 1.0);
+    gl_Position = modelViewProjectionMatrix * vec4(animatedPos, 1.0);
 }

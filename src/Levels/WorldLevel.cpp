@@ -1,7 +1,4 @@
 #include "Levels/Level.h"
-#include "ofVectorMath.h"
-#include "vector_float3.hpp"
-#include <limits>
 
 WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), silhouette(_player) {
     //setup();
@@ -41,9 +38,9 @@ void WorldLevel::setup() {
 
     ofLogVerbose("WorldLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
 
+    silhouette.setPosition(0, 0, -30);
     silhouette.setup();
-    silhouette.setPosition(0, 3, -30);
-    // silhouette.toggleActive();
+    silhouette.toggleActive();
 
     rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -5.0f))); // Should be centered on the origin
     rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
@@ -97,31 +94,25 @@ void WorldLevel::draw() {
     lightShader.setUniform3f("lightColor", ofColor::lightGoldenRodYellow);
     lightShader.setUniform3f("objectColor", ofColor::black);
 
-    lightShader.setUniformMatrix4f("viewMatrix", player.getModelViewMatrix());
-	lightShader.setUniformMatrix4f("modelViewProjectionMatrix", player.getModelViewProjectionMatrix());
-    lightShader.setUniformMatrix4f("projectionMatrix", player.getProjectionMatrix());
+    // NOTE: modelMatrix / modelViewProjectionMatrix are uploaded automatically by OF's
+    // programmable renderer whenever the matrix stack changes (ofMultMatrix, ofNode::draw, ...)
 
     lightShader.setUniform3f("lightPos", player.getFire().getGlobalPosition());
     lightShader.setUniform3f("viewPos", player.getGlobalPosition());
 
     for(int i = 0; i < spheres.size(); i++) {
-        lightShader.setUniformMatrix4f("worldMatrix", spheres[i]->getGlobalTransformMatrix());
         lightShader.setUniform3f("objectColor", ofColor::fromHsb((i * 10) % 255, 255, 255));
         spheres[i]->draw();
         lightShader.setUniform3f("objectColor", ofColor::black);
     }
 
-    lightShader.setUniformMatrix4f("worldMatrix", player.getGlobalTransformMatrix());
     player.draw();
 
     for (Room* r : rooms) {
-        lightShader.setUniformMatrix4f("worldMatrix", r->getGlobalTransformMatrix());
         r->draw();
         // TODO: Draw doors in room draw function after light shader for rooms is set up
-        // lightShader.setUniformMatrix4f("worldMatrix", r->getMainDoor()->getGlobalTransformMatrix());
         // r->getMainDoor()->draw();
         for(Door* d : r->getDoors()) {
-            lightShader.setUniformMatrix4f("worldMatrix", d->getGlobalTransformMatrix());
             d->draw();
         }
     }
@@ -129,8 +120,11 @@ void WorldLevel::draw() {
     lightShader.end();
 
     // Particle Systems
-    silhouette.draw();
+    // Neither system writes depth while blending, so order matters: draw the fire, then write
+    // depth for its core, then the smoke. Smoke in front of the flame covers it, smoke behind is hidden.
     player.getFire().draw();
+    player.getFire().drawDepth();
+    silhouette.draw();
 
     if (player.getAction()) {
         ofDisableDepthTest();

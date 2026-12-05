@@ -120,6 +120,11 @@ void Door::generateDoorMesh() {
     doorMesh.addTexCoord(glm::vec2(0.0f, 0.0f));
     doorMesh.addTexCoord(glm::vec2(1.0f, 0.0f));
 
+    // Normals (door lies in the XY plane, facing +z)
+    for (int i = 0; i < 4; i++) {
+        doorMesh.addNormal(glm::vec3(0.0f, 0.0f, 1.0f));
+    }
+
     // Define two triangles for the rectangle
     doorMesh.addTriangle(0, 1, 2); // First triangle
     doorMesh.addTriangle(1, 3, 2); // Second triangle

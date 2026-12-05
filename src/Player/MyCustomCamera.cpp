@@ -1,5 +1,4 @@
 #include "Player/MyCustomCamera.h"
-#include <glm/gtc/quaternion.hpp> 
 
 MyCustomCamera::MyCustomCamera() {
 	pitchAngle = 0.0f;

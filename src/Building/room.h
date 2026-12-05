@@ -50,7 +50,7 @@ class Room : public ofNode{
         const bool window;
         float tileSize = 2.0f;
 
-        const int resolution = 10;
+        const int resolution = 1;
 
         virtual void generateQuads(bool window);
 

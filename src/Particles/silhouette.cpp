@@ -6,7 +6,7 @@ void Silhouette::setup() {
     ofLogNotice("Silhouette") << "Setting up silhouette particle system.";
     ParticleSystem::setup();
     ofLogNotice("Silhouette") << "Silhouette particle system setup complete.";
-    if(!face.load("textures/silhouette/face.png")) {
+    if(!ofLoadImage(face, "textures/silhouette/face.png")) {
         ofLogError("Silhouette") << "Failed to load face texture";
     } else {
         ofLogNotice("Silhouette") << "Face texture loaded successfully";
@@ -16,7 +16,9 @@ void Silhouette::setup() {
     } else {
         ofLogNotice("Silhouette") << "Face shader loaded successfully";
     }
-    facePlane.set(1.0f, 1.0f, 10, 10);
+    setScale(1.5f);
+    setPosition(getPosition() + glm::vec3(0, 3 * getScale().x, 0));
+    facePlane.set(1.5f, 1.5f, 10, 10);
 }
 
 void Silhouette::generateParticles() {
@@ -35,16 +37,13 @@ void Silhouette::update(float deltaTime) {
 
     // Get target
     glm::vec3 target = player.getPosition();
-    target.y = 3.0f; // Keep the silhouette at a fixed height
+    target.y = getPosition().y; // Keep the silhouette at a fixed height
 
     // Move the silhouette towards the player
     setPosition(getPosition() + normalize(target - getPosition()) * speed * deltaTime);
-    
-    float yaw = std::atan2((target - getPosition()).x, (target - getPosition()).z);
-    setOrientation(glm::angleAxis(yaw, glm::vec3(0.0f, 1.0f, 0.0f)));
+    setOrientation(glm::quatLookAt(normalize(target - getPosition()), glm::vec3(0, 1, 0)));
 
-    transform = glm::translate(glm::mat4(1.0f), getPosition());
-
+    // Move the face with the silhouette
     facePlane.setPosition(getPosition() - glm::vec3(0.0f, 1.0f, 0.0f));
     facePlane.setOrientation(getOrientationQuat());
 }
@@ -67,11 +66,13 @@ void Silhouette::draw() const {
 
     shader.end();
 
+    // ofEnableBlendMode(OF_BLENDMODE_ALPHA);
     faceShader.begin();
 
-    faceShader.setUniformTexture("tex0", face.getTexture(), 0);
-    
+    face.bind();
     facePlane.draw();
+    face.unbind();
 
     faceShader.end();
+    ofDisableBlendMode();
 }

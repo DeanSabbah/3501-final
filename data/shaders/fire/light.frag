@@ -24,9 +24,8 @@ void main()
 
     // Diffuse
     vec3 N = normalize(Normal); // interpolation might give something that isn't unit length
-    // HACK: Normals are f*cked and I can't figure out why, so I'm using this hacky solution instead. I've spent too much time on this already and I need to move on to other things.
-    // vec3 N = normalize(cross(dFdx(FragPos), dFdy(FragPos))); 
-    // vec3 N = Normal;
+    // Two-sided lighting: walls and doors are single quads, so light whichever side faces the camera
+    if (dot(N, viewPos - FragPos) < 0.0) N = -N;
     vec3 L = normalize(lightPos - FragPos);
     float diffuse = max(dot(N, L), 0.0);
     // diffuse = 0; // option for testing

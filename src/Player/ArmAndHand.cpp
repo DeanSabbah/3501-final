@@ -16,15 +16,13 @@ void ArmAndHand::setup() {
 	} else {
 		ofLogError("ArmAndHand") << "Failed to load lantern model.";
 	}
-	lantern.setRotation(0, 180, 0, 0, 1); // flip
-    // lantern.setScale(0.001f, 0.001f, 0.001f);
-    // lantern.setPosition(-0.08f, -0.26f, -0.53f);
-    lantern.setPosition(0.0f, -1.0f, 0.0f);
+	lantern.disableMaterials();
+	lantern.setScaleNormalization(false);
+	lantern.setRotation(0, 180, 0, 0, 1); // cancels the loader's built-in 180 deg Z flip
+	lantern.setPosition(0.0f, -0.45f, 0.0f);
 
     // Init Fire Particle System
-    fire.setParent(*this);
-    fire.setScale(0.25f);
-    fire.setPosition( handPos - glm::vec3(0.0, 0.5, 0.0));
+    fire.setScale(0.4f);
     fire.setup();
 }
 
@@ -71,61 +69,6 @@ void ArmAndHand::generateMeshes() {
         knuckleLeft, knuckleMiddle, knuckleRight, thumbOuter, thumbInner
     });
 
-    // FIXME: Calculate normals for verticies with more than 2 edges
-    glm::vec3 topNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(ELBOW_UPPER_RIGHT) - armMesh.getVertex(ELBOW_UPPER_LEFT),
-        armMesh.getVertex(WRIST_UPPER_LEFT) - armMesh.getVertex(ELBOW_UPPER_LEFT)
-    ));
-
-    glm::vec3 upperRightNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(ELBOW_UPPER_RIGHT) - armMesh.getVertex(WRIST_UPPER_RIGHT),
-        armMesh.getVertex(WRIST_LOWER_RIGHT) - armMesh.getVertex(WRIST_UPPER_RIGHT)
-    ));
-
-    glm::vec3 lowerRightNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(ELBOW_LOWER_RIGHT) - armMesh.getVertex(WRIST_LOWER_RIGHT),
-        armMesh.getVertex(WRIST_LOWER_LEFT) - armMesh.getVertex(WRIST_LOWER_RIGHT)
-    ));
-
-    glm::vec3 handKnuckleLeftNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(KNUCKLE_MIDDLE) - armMesh.getVertex(KNUCKLE_LEFT),
-        armMesh.getVertex(WRIST_UPPER_RIGHT) - armMesh.getVertex(KNUCKLE_LEFT)
-    ));
-
-    glm::vec3 handKnuckleMiddleNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(KNUCKLE_RIGHT) - armMesh.getVertex(KNUCKLE_MIDDLE),
-        armMesh.getVertex(WRIST_UPPER_RIGHT) - armMesh.getVertex(KNUCKLE_MIDDLE)
-    ));
-
-    glm::vec3 handKnuckleRightNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(THUMB_INNER) - armMesh.getVertex(KNUCKLE_RIGHT),
-        armMesh.getVertex(WRIST_UPPER_RIGHT) - armMesh.getVertex(KNUCKLE_RIGHT)
-    ));
-
-    glm::vec3 handThumbOuterNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(THUMB_INNER) - armMesh.getVertex(THUMB_OUTER),
-        armMesh.getVertex(WRIST_UPPER_RIGHT) - armMesh.getVertex(THUMB_OUTER)
-    ));
-
-    glm::vec3 handThumbInnerNormal = glm::normalize(glm::cross(
-        armMesh.getVertex(WRIST_LOWER_RIGHT) - armMesh.getVertex(THUMB_INNER),
-        armMesh.getVertex(WRIST_UPPER_RIGHT) - armMesh.getVertex(THUMB_INNER)
-    ));
-
-    armMesh.addNormal(topNormal);               // ELBOW_UPPER_LEFT
-    armMesh.addNormal(topNormal);               // ELBOW_UPPER_RIGHT
-    armMesh.addNormal(lowerRightNormal);        // ELBOW_LOWER_RIGHT
-    armMesh.addNormal(lowerRightNormal);        // ELBOW_LOWER_LEFT
-    armMesh.addNormal(topNormal);               // WRIST_UPPER_LEFT
-    armMesh.addNormal(upperRightNormal);        // WRIST_UPPER_RIGHT
-    armMesh.addNormal(lowerRightNormal);        // WRIST_LOWER_LEFT
-    armMesh.addNormal(lowerRightNormal);        // WRIST_LOWER_RIGHT
-    armMesh.addNormal(handKnuckleLeftNormal);   // KNUCKLE_LEFT
-    armMesh.addNormal(handKnuckleMiddleNormal); // KNUCKLE_MIDDLE
-    armMesh.addNormal(handKnuckleRightNormal);  // KNUCKLE_RIGHT
-    armMesh.addNormal(handThumbOuterNormal);    // THUMB_OUTER
-    armMesh.addNormal(handThumbInnerNormal);    // THUMB_INNER
-
     // Top surface.
     armMesh.addTriangle(WRIST_UPPER_RIGHT, ELBOW_UPPER_RIGHT, ELBOW_UPPER_LEFT);
     armMesh.addTriangle(WRIST_UPPER_RIGHT, ELBOW_UPPER_LEFT, WRIST_UPPER_LEFT);
@@ -147,6 +90,39 @@ void ArmAndHand::generateMeshes() {
     armMesh.addTriangle(KNUCKLE_RIGHT, THUMB_INNER, THUMB_OUTER);
     armMesh.addTriangle(THUMB_INNER, WRIST_LOWER_RIGHT, WRIST_LOWER_LEFT);
 
+    // Normals: each vertex gets the average of the normals of every distinct plane it touches.
+    // Triangle winding isn't consistent, so each face normal is flipped to point away from the
+    // arm's centre axis (clamped to the wrist for the hand) so the averaged normals don't cancel out.
+    const size_t numVertices = armMesh.getNumVertices();
+    std::vector<std::vector<glm::vec3>> vertexPlanes(numVertices);
+    const auto& indices = armMesh.getIndices();
+    for (size_t i = 0; i + 2 < indices.size(); i += 3) {
+        const ofIndexType a = indices[i], b = indices[i + 1], c = indices[i + 2];
+        const glm::vec3& va = armMesh.getVertex(a);
+        const glm::vec3& vb = armMesh.getVertex(b);
+        const glm::vec3& vc = armMesh.getVertex(c);
+
+        glm::vec3 faceNormal = glm::normalize(glm::cross(vb - va, vc - va));
+        const glm::vec3 centroid = (va + vb + vc) / 3.0f;
+        const glm::vec3 axisPoint(0.06f, 0.15f, glm::clamp(centroid.z, -1.0f, 0.0f));
+        if (glm::dot(faceNormal, centroid - axisPoint) < 0.0f) faceNormal = -faceNormal;
+
+        for (ofIndexType v : {a, b, c}) {
+            // Skip planes this vertex already has (e.g. the two triangles of a quad)
+            bool seen = false;
+            for (const glm::vec3& plane : vertexPlanes[v]) {
+                if (glm::dot(plane, faceNormal) > 0.999f) { seen = true; break; }
+            }
+            if (!seen) vertexPlanes[v].push_back(faceNormal);
+        }
+    }
+
+    for (size_t v = 0; v < numVertices; ++v) {
+        glm::vec3 sum(0.0f);
+        for (const glm::vec3& plane : vertexPlanes[v]) sum += plane;
+        armMesh.addNormal(glm::length(sum) > 0.0f ? glm::normalize(sum) : glm::vec3(0.0f, 1.0f, 0.0f));
+    }
+
     // For testing
     // armMesh.addColors({
     //     skinColor, ofColor::orange, ofColor::blue, ofColor::red,
@@ -156,12 +132,26 @@ void ArmAndHand::generateMeshes() {
     // });
 }
 
+void ArmAndHand::updateLanternTransform() {
+    glm::vec3 worldPos = getGlobalTransformMatrix() * glm::vec4(handPos, 1.0f);
+
+    // Lantern hangs upright, so it only follows the camera's yaw, not its pitch
+    glm::vec3 f = getGlobalOrientation() * glm::vec3(0.0f, 0.0f, -1.0f);
+    lanternYaw = glm::angleAxis(std::atan2(-f.x, -f.z), glm::vec3(0.0f, 1.0f, 0.0f));
+
+    lanternTransform = glm::translate(glm::mat4(1.0f), worldPos) * glm::mat4_cast(lanternYaw) * glm::scale(glm::mat4(1.0f), glm::vec3(lanternScale));
+}
+
 void ArmAndHand::update(float deltaTime) {
+    updateLanternTransform();
+
+    // Keep the flame inside the lantern
+    fire.setGlobalPosition(glm::vec3(lanternTransform * glm::vec4(flameOffset, 1.0f)));
+    fire.setGlobalOrientation(lanternYaw);
     fire.update(deltaTime);
 }
 
 void ArmAndHand::draw() const {
-    lightShader->setUniformMatrix4f("worldMatrix", getGlobalTransformMatrix());
     lightShader->setUniform3f("objectColor", skinColor);
     lightShader->setUniform1f("armBoost", 0.1f); // Boost light for arm
 
@@ -177,21 +167,12 @@ void ArmAndHand::draw() const {
 
 
 
-    glm::vec3 worldPos = getGlobalTransformMatrix() * glm::vec4(handPos, 1.0f);
-
-    glm::vec3 f = getGlobalOrientation() * glm::vec3(0.0f, 0.0f, -1.0f);
-    // f.y = 0;
-    // f = normalize(f);
-
-    glm::mat4 transform = glm::translate(glm::mat4(1.0f), worldPos) * glm::rotate(glm::mat4(1.0f), std::atan2(-f.x, -f.z), glm::vec3(0.0f, 1.0f, 0.0f)) * glm::scale(glm::mat4(1.0f), glm::vec3(1.8f));
-
-    lightShader->setUniformMatrix4f("worldMatrix", transform);
     lightShader->setUniform3f("objectColor", ofColor::black); // Reset object color to black
     lightShader->setUniform1f("armBoost", 0.0f); // Reset arm boost
     
 
     ofPushMatrix();
-    ofMultMatrix(transform);
+    ofMultMatrix(lanternTransform);
 
     lantern.drawFaces();
 

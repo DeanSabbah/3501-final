@@ -2,17 +2,17 @@
 
 // base vertex shader for lighting code
 
+// Set automatically by openFrameworks' programmable renderer from the current
+// matrix stack (camera begin() + any ofPushMatrix/ofMultMatrix/ofNode::draw).
+// Do NOT set these manually - OF overwrites them on every matrix change.
+uniform mat4 modelMatrix;               // object -> world
+uniform mat4 modelViewProjectionMatrix; // object -> clip
 
-uniform mat4 modelViewMatrix;
-uniform mat4 projectionMatrix;
-uniform mat4 textureMatrix;
-uniform mat4 modelViewProjectionMatrix;
-uniform mat4 worldMatrix;
-uniform mat4 viewMatrix;
-
+// Attribute locations bound by ofShader::bindDefaults():
+// position = 0, color = 1, normal = 2, texcoord = 3
 in vec4 position;
 in vec4 color;
-in vec4 normal;
+in vec3 normal;
 in vec2 texcoord;
 
 out vec2 Texcoord;
@@ -21,11 +21,8 @@ out vec3 Normal;
 
 void main() {
     Texcoord = texcoord;
-    FragPos = vec3((worldMatrix * position).xyz); // position in world space
-    // Normal = vec3(0, 0, 0); // HACK: Using stupid hack, so no need to do math
-    Normal = normalize((worldMatrix * vec4(normal.xyz, 0)).xyz); // normals in world space; note w=0
-    // Normal = normalize(mat3(worldMatrix) * position.xyz);
-    // Normal = normalize((worldMatrix * vec4(normalize(position.xyz), 0.0)).xyz);
-    // Normal = normalize(modelViewProjectionMatrix * vec4(normal.xyz, 0.0)).xyz;
-    gl_Position = modelViewProjectionMatrix * worldMatrix * position;
+    FragPos = (modelMatrix * position).xyz; // position in world space
+    // Normal matrix keeps normals perpendicular even under non-uniform scale
+    Normal = mat3(transpose(inverse(modelMatrix))) * normal; // normals in world space
+    gl_Position = modelViewProjectionMatrix * position;
 }

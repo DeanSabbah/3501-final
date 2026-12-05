@@ -2,6 +2,7 @@
 
 #include <ofMain.h>
 
+#include "ofTexture.h"
 #include "utils/gameClock.h"
 
 class ParticleSystem : public ofNode {
@@ -14,7 +15,7 @@ public:
     virtual void update(float deltaTime) = 0;
     virtual void draw() const;
 
-    inline glm::mat4 getTransform() const { return transform; }
+    // inline glm::mat4 getTransform() const { return transform; }
 protected:
     const int numParticles;
     const float phase;
@@ -31,7 +32,7 @@ protected:
     vector<glm::float32> phases;
     vector<glm::float32> ids;
 
-    glm::mat4 transform;
+    // glm::mat4 transform;
     
     virtual void generateParticles() = 0;
 
@@ -48,9 +49,11 @@ public:
 
     void update(float deltaTime) override;
     void draw() const override;
+    void drawDepth() const; // Depth-only pass for the flame core; call after draw()
 
 private:
     void generateParticles() override;
+    void setUniforms() const;
 };
 
 class Silhouette : public ParticleSystem {
@@ -65,13 +68,13 @@ public:
     inline void toggleActive() { active = !active; }
     inline bool isActive() const { return active; }
 private:
-    ofImage face;
+    ofTexture face;
     ofShader faceShader;
     ofPlanePrimitive facePlane;
 
     void generateParticles() override;
 
-    float speed = 1.0f; // Dude is slow af
+    float speed = 1.5f; // Dude is slow af
     bool active = false; // Whether the silhouette is currently active and should be drawn
 
     const ofCamera& player; // Reference to the player camera, used to get the player's position
