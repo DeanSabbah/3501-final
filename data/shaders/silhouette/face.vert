@@ -6,9 +6,9 @@ in vec4 position;
 in vec3 normal;
 in vec2 texcoord;
 
-out vec2 varyingtexcoord;
+out vec2 Texcoord;
 
 void main() {
-    varyingtexcoord = texcoord;
+    Texcoord = texcoord;
     gl_Position = modelViewProjectionMatrix * position;
 }
