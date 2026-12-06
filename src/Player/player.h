@@ -1,6 +1,5 @@
 #pragma once
 
-#include <ofSoundPlayer.h>
 #include <functional>
 
 #include "Player/MyCustomCamera.h"

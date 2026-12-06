@@ -42,7 +42,7 @@ void WorldLevel::setup() {
 }
 
 void WorldLevel::update(float deltaTime) {
-    if(finalRoom->getTriggered()) {
+    if(finalRoom->getComplete()) {
         player.itsJover(); // Have to do it here because SOMEONE made the room's player reference const. And SOMEONE doesn't want to change it...
         player.setDebuff(15 - glm::distance(player.getPosition(), silhouette->getGlobalPosition()));
     }
