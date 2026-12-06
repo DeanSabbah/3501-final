@@ -1,21 +1,28 @@
 #include "Building/door.h"
-#include "utils/gameClock.h"
 
 // NOTE: Maybe doors should be closable even when locked (like school doors)
 void Door::setOpen(bool _open) {
+
     if(!locked && open != _open) {
-        if(doorSwingSound.isPlaying()) {
-            doorSwingSound.stop();
-        }
         open = _open;
-        if(open) {
-            doorOpenSound.play();
+        if(doorSwingSound.isPlaying()) {
+            float lastSwing = ofClamp(GameClock::time - swingTimer, 0.001, doorSwingSound.getDuration());
+            doorSwingSound.setPosition(1 -  lastSwing/doorSwingSound.getDuration());
+            if(open) {
+                soundQueue.pop_back();
+            } else soundQueue.push_back(&doorCloseSound);
+        } else {
+            soundQueue.push_back(&doorSwingSound);
+            if(_open) {
+               soundQueue.push_front(&doorOpenSound);
+            } else {
+                soundQueue.push_back(&doorCloseSound);
+            }
         }
-        doorSwingSound.play();
         swingTimer = GameClock::time;
     } else if(locked) {
         if(GameClock::time - lastLockAttemptTime >= lockCooldown) {
-            doorLockedSound.play();
+            soundQueue.push_back(&doorLockedSound);
             lastLockAttemptTime = GameClock::time;
         }
     }
@@ -46,16 +53,24 @@ void SingleDoor::draw() const {
 }
 
 void SingleDoor::update(float deltaTime) {
+    if(!soundQueue.empty()) {
+        if(!soundQueue.front()->isPlaying() && soundQueue.front() != lastPlayed) {
+            soundQueue.front()->play();
+            lastPlayed = soundQueue.front();
+        } else if (!soundQueue.front()->isPlaying()) {
+            soundQueue.pop_front();
+            lastPlayed = nullptr; // Reset so that the same sound can be played in a row
+        }
+    } else lastPlayed = nullptr;
+
     constexpr float OPEN_ANGLE_DEGREES = 105.0f;
 
     // Opens outwards
     // currentAngle += (-1 + open * 2) * fmin(OPEN_ANGLE_DEGREES * open - currentAngle * (-1 + open * 2), swingSpeed * deltaTime);
     // Open inwards
-    if(GameClock::time - (swingTimer + swingSpeed) >= 0.1f) {
+    if(GameClock::time - (swingTimer + swingSpeed) >= 0.01f) {
         swingTimer = std::numeric_limits<float>::max();
-        if(!open) {
-            doorCloseSound.play();
-        }
+        if(locked) soundQueue.push_back(&lockSound);
     }
 
     currentAngle += (1 - open * 2) * fmin(OPEN_ANGLE_DEGREES * (open) - currentAngle * (1 - open * 2), swingSpeed * OPEN_ANGLE_DEGREES * deltaTime);

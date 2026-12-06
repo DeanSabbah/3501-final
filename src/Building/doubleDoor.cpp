@@ -1,5 +1,4 @@
 #include "Building/door.h"
-#include "utils/gameClock.h"
 
 DoubleDoor::DoubleDoor(float _height, float _width) : Door(_height, _width) {
     generateDoorMesh();
@@ -39,13 +38,21 @@ void DoubleDoor::draw() const {
 }
 
 void DoubleDoor::update(float deltaTime) {
+    if(!soundQueue.empty()) {
+        if(!soundQueue.front()->isPlaying() && soundQueue.front() != lastPlayed) {
+            soundQueue.front()->play();
+            lastPlayed = soundQueue.front();
+        } else if (!soundQueue.front()->isPlaying()) {
+            soundQueue.pop_front();
+            lastPlayed = nullptr; // Reset so that the same sound can be played in a row
+        }
+    } else lastPlayed = nullptr;
+    
     constexpr float OPEN_ANGLE_DEGREES = 105.0f;
 
-    if(GameClock::time - (swingTimer + swingSpeed) >= 0.1f) {
+    if(GameClock::time - (swingTimer + swingSpeed) >= 0.01f) {
         swingTimer = std::numeric_limits<float>::max();
-        if(!open) {
-            doorCloseSound.play();
-        }
+        if(locked) soundQueue.push_back(&lockSound);
     }
 
     // Same swing as SingleDoor, but the angle is applied per leaf in leafTransform,

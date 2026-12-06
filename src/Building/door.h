@@ -1,7 +1,8 @@
 #pragma once
 
 #include <ofMain.h>
-#include <ofSoundPlayer.h>
+
+#include "utils/gameClock.h"
 
 const float MIN_DOOR_WIDTH = 2.0f, DEFAULT_DOOR_WIDTH = 2.0f;
 const float MIN_DOOR_HEIGHT = 3.0f, DEFAULT_DOOR_HEIGHT = 3.0f;
@@ -23,6 +24,7 @@ class Door : public ofNode {
                 ofLogError("Door") << "Failed to load door open sound";
             } else {
                 ofLogVerbose("Door") << "Door open sound loaded successfully";
+                doorOpenSound.setSpeed(2.0f);
             }
             if(!doorCloseSound.load("Sound/Door/dragon-studio-door-close-effect-382710.mp3")) {
                 ofLogError("Door") << "Failed to load door close sound";
@@ -35,11 +37,18 @@ class Door : public ofNode {
             } else {
                 ofLogVerbose("Door") << "Door swing sound loaded successfully";
                 doorSwingSound.setVolume(0.6f);
+                doorSwingSound.setSpeed(doorSwingSound.getDuration() / swingSpeed);
             }
             if(!doorLockedSound.load("Sound/Door/freesound_community-trying-to-open-a-locked-door-trimmed.mp3")) {
                 ofLogError("Door") << "Failed to load door locked sound";
             } else {
                 ofLogVerbose("Door") << "Door locked sound loaded successfully";
+                doorLockedSound.setVolume(0.3f);
+            }
+            if(!lockSound.load("Sound/Door/audiopapkin-turning-key-in-the-door-lock-trimmed.mp3")) {
+                ofLogError("Door") << "Failed to load lock sound";
+            } else {
+                ofLogVerbose("Door") << "Lock sound loaded successfully";
                 doorLockedSound.setVolume(0.3f);
             }
 
@@ -73,7 +82,9 @@ class Door : public ofNode {
         virtual void generateDoorMesh() = 0;
 
         // Sound
-        ofSoundPlayer doorOpenSound, doorCloseSound, doorSwingSound, doorLockedSound;
+        std::deque<ofSoundPlayer*> soundQueue;
+        ofSoundPlayer* lastPlayed = nullptr;
+        ofSoundPlayer doorOpenSound, doorCloseSound, doorSwingSound, doorLockedSound, lockSound;
         float swingTimer = std::numeric_limits<float>::max(); // Stores when the door was last swung
         float lastLockAttemptTime = 0.0f; // Stores when the door was last attempted to be opened while locked
         const float lockCooldown = 0.3f; // Cooldown time for lock sound
