@@ -14,7 +14,8 @@ Room::~Room() {
 void Room::setup() {
     ofLogNotice("Room") << "Creating room at position: " << position.x << ", " << position.y;
     
-    mainDoor = new Door();
+    // NOTE: If we want no door or a double door, we will need to delete this door object :(
+    mainDoor = new SingleDoor();
     mainDoor->setParent(*this);
     mainDoor->setPosition(width/2 - mainDoor->getWidth()/2, 0.0f, 0.0f); // Centered on front wall
 
@@ -117,14 +118,18 @@ void Room::update(float deltaTime) {
     }
 }
 
-void Room::draw() const {
-    lightShader.begin();
-
+void Room::setLightUniforms() const {
 	lightShader.setUniform1f("t", GameClock::time);
     lightShader.setUniform3f("lightPos", player.getFire().getGlobalPosition());
     lightShader.setUniform3f("viewPos", player.getGlobalPosition());
 	lightShader.setUniform3f("lightColor", lightColor);
     lightShader.setUniform1f("lightRadius", 10.0f);
+}
+
+void Room::draw() const {
+    lightShader.begin();
+
+    setLightUniforms();
 
     ofPushMatrix();
     ofMultMatrix(getGlobalTransformMatrix());
@@ -164,7 +169,6 @@ bool Room::isInside(const ofNode& other) const {
 
 bool Room::isColliding(const glm::vec3& other, glm::vec3* normal) const {
     // Work in room-local space so any translation/rotation applied to the room is respected.
-    // Locally the room spans x: [0, width], z: [0, length], matching generateQuads.
     const glm::vec3 local = toLocal(other);
     const float left = 0.0f;
     const float right = width;
@@ -276,8 +280,7 @@ bool Room::isInOpening(int wall, const glm::vec3& p) const {
     const float u = wallU(wall, p);
     for (const Opening& opening : wallOpenings[wall]) {
         if (u < opening.u0 || u > opening.u1) continue;
-        // Only walk-through cuts (reach the floor and are tall enough), so windows stay solid
-        if (opening.y0 > eps || p.y > opening.y1) continue;
+        if (opening.y0 > eps || p.y > opening.y1) continue; // Windows
         if (isOpeningBlocked(wall, opening)) continue;
         return true;
     }

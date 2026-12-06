@@ -48,7 +48,7 @@ void Hallway::generateQuads() {
     const int res = std::max(1, resolution);
     auto cellsFor = [res](float span) { return std::max(1, static_cast<int>(std::ceil(span * res))); };
 
-    // ---- Floor & ceiling -------------------------------------------------
+    // ------------------------------------------------- Floor and ceiling -------------------------------------------------
     const auto xs = GridHelper::buildAxis(width,  cellsFor(width));
     const auto zs = GridHelper::buildAxis(length, cellsFor(length));
 
@@ -58,7 +58,7 @@ void Hallway::generateQuads() {
             xs, zs, glm::vec2(floorU, floorV), false);
     GridHelper::addGrid(ceilingMesh, glm::vec3(0, height, 0), {1,0,0}, {0,0,1}, { 0,-1, 0},
             xs, zs, glm::vec2(floorU, floorV), false);
-    // ---- Walls -----------------------------------------------------------
+    // ----------------------------------------------------------- Walls -----------------------------------------------------------
     const glm::vec3 up(0, 1, 0);
 
     for (int i = 0; i < 4; ++i) {

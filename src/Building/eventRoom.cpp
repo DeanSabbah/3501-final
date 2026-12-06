@@ -29,11 +29,14 @@ void TestRoom::setup() {
 
     generateQuads();
 
-    ofLogVerbose("TestRoom") << "TestRoom done setting up";
-}
 
-void TestRoom::draw() const {
-    Room::draw();
+    if(!lightShader.load("shaders/Rooms/Hallway/light")) { // I'll treat this as the default shader
+        ofLogError("TestRoom") << "Failed to load light shader";
+    } else {
+        ofLogNotice("TestRoom") << "Light Shader loaded";
+    }
+
+    ofLogVerbose("TestRoom") << "TestRoom done setting up";
 }
 
 void TestRoom::update(float deltaTime) {

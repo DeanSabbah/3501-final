@@ -40,13 +40,13 @@ void Silhouette::update(float deltaTime) {
     target.y = getPosition().y; // Keep the silhouette at a fixed height
 
     // Move the silhouette towards the player
-    setPosition(getPosition() + normalize(target - getPosition()) * speed * deltaTime);
-    setOrientation(glm::quatLookAt(normalize(target - getPosition()), glm::vec3(0, 1, 0)));
+    setGlobalPosition(getGlobalPosition() + normalize(target - getGlobalPosition()) * speed * deltaTime);
+    setOrientation(glm::quatLookAt(normalize(target - getGlobalPosition()), glm::vec3(0, 1, 0)));
 
     // Move the face with the silhouette
     facePlane.setPosition(getPosition() - glm::vec3(0.0f, 1.0f, 0.0f));
     // Face is always looking directly at plater, even when the player is inside it
-    facePlane.setOrientation(quatLookAt(normalize(player.getPosition() - getPosition()), glm::vec3(0, 1, 0)));
+    facePlane.setGlobalOrientation(quatLookAt(normalize(player.getPosition() - getGlobalPosition()), glm::vec3(0, 1, 0)));
 }
 
 void Silhouette::draw() const {
@@ -75,5 +75,5 @@ void Silhouette::draw() const {
     face.unbind();
 
     faceShader.end();
-    ofDisableBlendMode();
+    // ofDisableBlendMode();
 }

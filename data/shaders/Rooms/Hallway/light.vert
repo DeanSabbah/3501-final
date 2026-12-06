@@ -1,10 +1,6 @@
 #version 330
 
 // base vertex shader for lighting code
-
-// Set automatically by openFrameworks' programmable renderer from the current
-// matrix stack (camera begin() + any ofPushMatrix/ofMultMatrix/ofNode::draw).
-// Do NOT set these manually - OF overwrites them on every matrix change.
 uniform mat4 modelMatrix;               // object -> world
 uniform mat4 modelViewProjectionMatrix; // object -> clip
 

@@ -12,7 +12,7 @@ public:
 	~Player() = default;
 	
 	void update(float deltaTime);
-	void draw() const;
+	void draw(const ofShader* shader = nullptr) const;
 
 	void mouseMoved(int x, int y);
 	void resetMouse();
@@ -28,6 +28,9 @@ public:
 
 	inline float getActionRange() const { return actionRange; }
 	inline std::function<void ()> getAction() { return action; }
+
+	inline void itsJover() { endTimes = true; }
+	inline void setDebuff(float val) { debuff = ofClamp(val, 1, 100); }
 
 	inline const FireParticleSystem& getFire() const { return armAndHand.getFire(); }
 private:
@@ -47,10 +50,6 @@ private:
 	// NOTE: Maybe this should be a reference to the room the player is currently in's shader
 	ofShader lightShader;
 
-	// Outside functions
-	std::function<bool (const glm::vec3&)> isColliding;
-	std::function<void ()> action = nullptr;
-
 	float closestDoorDistance = std::numeric_limits<float>::max();
 	bool doorState; // Door state: true = open, false = closed
 
@@ -58,4 +57,12 @@ private:
 	ofSoundPlayer footstepSounds[2];
 	float footStepTimer = 0.0f, stepCooldown = 0.5f; // Timer to track time since last footstep sound
 	bool lastFoot = false;
+
+	// End vars
+	bool endTimes = false;
+	float debuff = 1.0f;
+
+	// Outside functions
+	std::function<bool (const glm::vec3&)> isColliding;
+	std::function<void ()> action = nullptr;
 };

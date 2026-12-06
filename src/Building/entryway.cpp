@@ -23,7 +23,7 @@ void Entryway::setup() {
     
     mainDoor->unlock();
 
-    entryDoor = new Door();
+    entryDoor = new SingleDoor();
     entryDoor->setParent(*this);
     entryDoor->setPosition(width/2 - entryDoor->getWidth()/2, 0.0f, length); // Centered on back wall
     entryDoor->setOrientation(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 1, 0))); // Rotate to face the player
@@ -98,9 +98,9 @@ void Entryway::generateQuads() {
                 dir    = glm::vec3(-1, 0, 0);
                 span   = width;
                 if (entryDoor) {
-                    openings.push_back({ width / 2 - mainDoor->getWidth() / 2,
-                                width / 2 + mainDoor->getWidth() / 2,
-                                0.0f, mainDoor->getHeight() });
+                    openings.push_back({ width / 2 - entryDoor->getWidth() / 2,
+                                width / 2 + entryDoor->getWidth() / 2,
+                                0.0f, entryDoor->getHeight() });
                 }
                 break;
             case LEFT_WALL:

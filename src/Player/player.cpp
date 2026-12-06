@@ -52,7 +52,7 @@ void Player::update(float deltaTime) {
 	move.y = 0.0f; // Lock y movement
 
 	if (glm::length(move) > 0.0f) {
-		move = glm::normalize(move) * speed * deltaTime;
+		move = glm::normalize(move) * (speed / debuff) * deltaTime;
 
 		const glm::vec3 target = position + move;
 		if (!isColliding(target)) {
@@ -82,16 +82,24 @@ void Player::update(float deltaTime) {
 	armAndHand.update(deltaTime);
 }
 
-void Player::draw() const {
-	lightShader.begin();
-	lightShader.setUniform1f("t", GameClock::time);
-	lightShader.setUniform3f("lightColor", lightColor); // Uniforms only stick while the shader is bound
-    lightShader.setUniform3f("lightPos", getFire().getGlobalPosition());
-    lightShader.setUniform3f("viewPos", getGlobalPosition());
+void Player::draw(const ofShader* shader) const {
+	if(shader) {
+		armAndHand.draw(shader);
+		return;
+	}
+
+	if(!endTimes) {
+		lightShader.begin();
+		lightShader.setUniform1f("t", GameClock::time);
+		lightShader.setUniform3f("lightColor", lightColor);
+		lightShader.setUniform3f("lightPos", getFire().getGlobalPosition());
+		lightShader.setUniform3f("viewPos", getGlobalPosition());
+	}
 
 	armAndHand.draw();
 
-	lightShader.end();
+	if(!endTimes)
+		lightShader.end();
 }
 
 void Player::mouseMoved(int x, int y) {

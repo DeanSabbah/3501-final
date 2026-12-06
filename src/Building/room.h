@@ -12,7 +12,7 @@ const float DEFAULT_ROOM_HEIGHT = 4.0f; // All rooms will have the same height (
 const float DEFAULT_ROOM_WIDTH = 10.0f; // Default width of a room
 const float DEFAULT_ROOM_LENGTH = 10.0f; // Default length of a room
 
-const float MIN_ROOM_DIMENSION = 5.0f; // Minimum width and length of a room
+const float MIN_ROOM_DIMENSION = 5.0f; // Minimum width and length of a room. I'm not even checking this 😭
 
 enum WallIndex {
     FRONT_WALL = 0,
@@ -41,15 +41,16 @@ class Room : public ofNode{
 
         bool isInside(const ofNode& other) const;
 
-        glm::vec3 toLocal(const glm::vec3& world) const; // World point -> room-local space
-        glm::vec3 getCenter() const;                     // Centre of the floor in world space
+        glm::vec3 toLocal(const glm::vec3& world) const;
+        glm::vec3 getCenter() const;
         
         virtual bool isColliding(const glm::vec3& other, glm::vec3* normal = nullptr) const;
         inline bool isDoorOpen() const { return mainDoor && mainDoor->isOpen(); }
     protected:
         // Room properties
-        const glm::vec2 position; // position of the bottom left corner of the room, always at y = 0
-        const float height = DEFAULT_ROOM_HEIGHT, width, length;
+        const glm::vec2 position;// position of the bottom left corner of the room, always at y = 0
+        float height = DEFAULT_ROOM_HEIGHT;
+        const float width, length;
         const bool window;
         
         // Doors
@@ -62,7 +63,8 @@ class Room : public ofNode{
 
         virtual void generateQuads();
 
-        // Cuts in each wall (indexed by WallIndex), in wall-local coordinates. Filled by generateQuads.
+        virtual void setLightUniforms() const;
+
         std::array<std::vector<Opening>, 4> wallOpenings;
 
         // Collision helpers for wall cuts (all take room-local points)
@@ -116,6 +118,10 @@ class Hallway : public Room {
 class EventRoom : public Room {
     public:
         EventRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
+    
+        inline bool getTriggered() const { return eventTriggered; }
+        inline bool getInprogress() const { return inProgress; }
+        inline bool getComplete() const {return eventTriggered && !inProgress; }
     protected:
         virtual void event() = 0;
 
@@ -125,6 +131,31 @@ class EventRoom : public Room {
         // - Triggered == True and inProgress == False: Event has finished
         bool eventTriggered = false, inProgress = false;
         float eventLen, eventTime;
+};
+
+class GrandHall : public EventRoom {
+    public:
+        GrandHall(const Player& player, float width, float length, glm::vec2 position);
+        GrandHall(const Player& player, glm::vec2 position);
+
+        virtual void setup() override;
+
+        virtual void update(float deltaTime) override;
+        virtual void draw() const override;
+        virtual void setLightUniforms() const override;
+
+        inline Silhouette* getSihlouette() { return silhouette; }
+
+        inline ofShader& getSse() { return sse; }
+    private:
+        void event() override;
+
+        Silhouette *silhouette;
+
+        // ofPlanePrimitive carpet;
+        // ofTexture carpetTex;
+
+        ofShader sse;
 };
 
 // Test room. Unused in release.
@@ -139,22 +170,7 @@ class TestRoom : public EventRoom {
 
         virtual void setup() override;
 
-        virtual void draw() const override;
         virtual void update(float deltaTime) override;
     private:
         void event() override;
-};
-
-class FinalRoom : public EventRoom {
-    public:
-        FinalRoom(const Player& _player, float _width, float _length, glm::vec2 _position);
-
-        virtual void setup() override;
-
-        virtual void draw() const override;
-        virtual void update(float deltaTime) override;
-    private:
-        void event() override;
-
-        Silhouette silhouette;
 };

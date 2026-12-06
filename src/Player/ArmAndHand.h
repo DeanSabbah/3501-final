@@ -12,7 +12,7 @@ public:
     void setup();
 
     void update(float deltaTime);
-    void draw() const;
+    void draw(const ofShader* shader = nullptr) const;
 
     inline const glm::mat4& getLanternTransform() const { return lanternTransform; }
     inline const FireParticleSystem& getFire() const { return fire; }
@@ -24,7 +24,7 @@ private:
     const float lanternScale = 1.8f;
     const glm::vec3 flameOffset = {-0.01f, -0.3f, 0.0f};
 
-    glm::mat4 lanternTransform{1.0f}; // lantern model -> world, recomputed every update
+    glm::mat4 lanternTransform{1.0f};
     glm::quat lanternYaw{1.0f, 0.0f, 0.0f, 0.0f};
 
     void updateLanternTransform();

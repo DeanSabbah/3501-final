@@ -9,7 +9,7 @@ ofApp::ofApp() : player(){
 }
 
 void ofApp::setup() {
-    ofSetLogLevel(OF_LOG_VERBOSE); // TODO: change to OF_LOG_NOTICE for release
+    // ofSetLogLevel(OF_LOG_VERBOSE); // TODO: change to OF_LOG_NOTICE for release
     ofSetRandomSeed(0);
 
     for (Level* level : levels) {

@@ -8,56 +8,114 @@ const float MIN_DOOR_HEIGHT = 3.0f, DEFAULT_DOOR_HEIGHT = 3.0f;
 
 class Door : public ofNode {
     public:
-        Door(float _height, float _width);
-        Door();
+        Door(float _height, float _width) : height(_height), width(_width){}
+        
+        virtual void setup() {
+            ofLogNotice("Door") << "Setting up door at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
 
-        ~Door() = default;
+            if(!doorTexture.load("textures/Rooms/door_tex.jpeg")) {
+                ofLogError("Door") << "Failed to load door texture";
+            } else {
+                ofLogVerbose("Door") << "Door texture loaded successfully";
+            }
 
-        virtual void setup();
+            if(!doorOpenSound.load("Sound/Door/freesound_community-doorlatch-83073.mp3")) {
+                ofLogError("Door") << "Failed to load door open sound";
+            } else {
+                ofLogVerbose("Door") << "Door open sound loaded successfully";
+            }
+            if(!doorCloseSound.load("Sound/Door/dragon-studio-door-close-effect-382710.mp3")) {
+                ofLogError("Door") << "Failed to load door close sound";
+            } else {
+                ofLogVerbose("Door") << "Door close sound loaded successfully";
+                doorCloseSound.setVolume(0.75f);
+            }
+            if(!doorSwingSound.load("Sound/Door/universfield-creaking-door-03-487855.mp3")) {
+                ofLogError("Door") << "Failed to load door swing sound";
+            } else {
+                ofLogVerbose("Door") << "Door swing sound loaded successfully";
+                doorSwingSound.setVolume(0.6f);
+            }
+            if(!doorLockedSound.load("Sound/Door/freesound_community-trying-to-open-a-locked-door-trimmed.mp3")) {
+                ofLogError("Door") << "Failed to load door locked sound";
+            } else {
+                ofLogVerbose("Door") << "Door locked sound loaded successfully";
+                doorLockedSound.setVolume(0.3f);
+            }
 
-        virtual void draw() const;
-        virtual void update(float deltaTime);
+            ofLogVerbose("Door") << "Door setup complete";
+        }
+
+        virtual void draw() const = 0;
+        virtual void update(float deltaTime) = 0;
 
         inline bool isOpen() const { return open; }
         inline bool isLocked() const { return locked; }
-        inline float getHeight() const { return height; }
-        inline float getWidth() const { return width; }
+        virtual inline float getHeight() const { return height; }
+        virtual inline float getWidth() const { return width; }
 
         void setOpen(bool open);
         
         inline void lock() { locked = true; }
         inline void unlock() { locked = false; }
 
-        virtual bool isColliding(const glm::vec3& other) const; 
-    private:
+        virtual bool isColliding(const glm::vec3& other) const = 0; 
+    protected:
         // Characteristics
         bool open = false, locked = false;
         const float height = DEFAULT_DOOR_HEIGHT, width = DEFAULT_DOOR_WIDTH;
         const float swingSpeed = 1.0f; // Time it takes to swing the door open or closed in seconds
         float currentAngle = 0.0f; // Current angle of the door
-        // Visuals
-        ofMesh doorMesh;
+
         ofImage doorTexture;
 
         // Helper functions
-        virtual void generateDoorMesh();
+        virtual void generateDoorMesh() = 0;
 
         // Sound
         ofSoundPlayer doorOpenSound, doorCloseSound, doorSwingSound, doorLockedSound;
         float swingTimer = std::numeric_limits<float>::max(); // Stores when the door was last swung
         float lastLockAttemptTime = 0.0f; // Stores when the door was last attempted to be opened while locked
         const float lockCooldown = 0.3f; // Cooldown time for lock sound
+ 
+};
+
+class SingleDoor : public Door {
+    public:
+        SingleDoor(float _height, float _width);
+        SingleDoor();
+
+        ~SingleDoor() = default;
+
+        virtual void draw() const;
+        virtual void update(float deltaTime);
+
+        virtual bool isColliding(const glm::vec3& other) const; 
+    private:
+        // Visuals
+        ofMesh doorMesh;
+
+        // Helper functions
+        virtual void generateDoorMesh();
 };
 
 class DoubleDoor : public Door {
     public:
-        DoubleDoor(float _height, float _width, glm::vec3 _position, ofTexture _doorTexture);
+        DoubleDoor(float _height, float _width);
         DoubleDoor();
 
         ~DoubleDoor() = default;
 
         void draw() const override;
         virtual void update(float deltaTime) override;
+
+        virtual bool isColliding(const glm::vec3& other) const override;
     private:
+        // Visuals
+        ofMesh leafMesh;
+
+        // Helper functions
         void generateDoorMesh() override;
+
+        glm::mat4 leafTransform(bool right) const;
 };

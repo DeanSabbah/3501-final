@@ -52,13 +52,12 @@ public:
 
     void update(float deltaTime) override;
     void draw() const override;
-    void drawDepth() const; // Depth-only pass for the flame core; call after draw()
-
 private:
     void generateParticles() override;
     void setUniforms() const;
 };
 
+// NOTE: I should have called this shadow or smt instead. It's so annoying to type 😭
 class Silhouette : public ParticleSystem {
 public:
     Silhouette(const ofCamera& cam);
@@ -80,5 +79,5 @@ private:
     float speed = 1.5f; // Dude is slow af
     bool active = false; // Whether the silhouette is currently active and should be drawn
 
-    const ofCamera& player; // Reference to the player camera, used to get the player's position
+    const ofCamera& player;
 };

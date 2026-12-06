@@ -26,9 +26,6 @@ protected:
 
 	const std::function<void(int)> selectLevel;
 
-	ofFbo fbo;          // framebuffer for first pass
-	ofMesh quad;
-
 	ofSoundPlayer growSound;
 	ofSoundPlayer absorbedSound;
 };
@@ -96,9 +93,14 @@ public:
 private:
 	bool checkRoomCollision(const glm::vec3& other);
 	
+	void makeQuad();
+
 	vector<Room*> rooms;
 
-	FinalRoom* finalRoom; // Special
+	GrandHall* finalRoom; // Special
 
-	Silhouette silhouette;
+	Silhouette* silhouette;
+
+	ofFbo sseFbo;
+	ofMesh quad;
 };

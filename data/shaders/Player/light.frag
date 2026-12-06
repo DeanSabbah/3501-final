@@ -14,9 +14,7 @@ uniform int useTexture; // 0 = untextured mesh (use objectColor), 1 = sample tex
 
 out vec4 fragColor;
 
-void main()
-{
-
+void main() {
     // Ambient
     float ambient = 0.1;
 

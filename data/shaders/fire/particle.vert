@@ -15,7 +15,7 @@ uniform float phaseLen;
 uniform mat4 modelViewProjectionMatrix; // set by OF, already includes the node transform (ofMultMatrix in draw)
 
 void main() {
-    float g = 2.0;
+    float g = 4.5;
     float speed = 0.05;
 
     float ext = mod(t + phaseLen * phase, phaseLen);

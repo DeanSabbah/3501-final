@@ -18,7 +18,7 @@ void ArmAndHand::setup() {
 	}
 	lantern.disableMaterials();
 	lantern.setScaleNormalization(false);
-	lantern.setRotation(0, 180, 0, 0, 1); // cancels the loader's built-in 180 deg Z flip
+	lantern.setRotation(0, 180, 0, 0, 1);
 	lantern.setPosition(0.0f, -0.45f, 0.0f);
 
     // Init Fire Particle System
@@ -90,9 +90,7 @@ void ArmAndHand::generateMeshes() {
     armMesh.addTriangle(KNUCKLE_RIGHT, THUMB_INNER, THUMB_OUTER);
     armMesh.addTriangle(THUMB_INNER, WRIST_LOWER_RIGHT, WRIST_LOWER_LEFT);
 
-    // Normals: each vertex gets the average of the normals of every distinct plane it touches.
-    // Triangle winding isn't consistent, so each face normal is flipped to point away from the
-    // arm's centre axis (clamped to the wrist for the hand) so the averaged normals don't cancel out.
+    // Normals
     const size_t numVertices = armMesh.getNumVertices();
     std::vector<std::vector<glm::vec3>> vertexPlanes(numVertices);
     const auto& indices = armMesh.getIndices();
@@ -155,9 +153,11 @@ void ArmAndHand::update(float deltaTime) {
     fire.update(deltaTime);
 }
 
-void ArmAndHand::draw() const {
-    lightShader.setUniform3f("objectColor", skinColor);
-    lightShader.setUniform1i("useTexture", 0); // Arm has no texture/texcoords
+void ArmAndHand::draw(const ofShader* shader) const {
+    const ofShader& s = shader ? *shader : lightShader;
+
+    s.setUniform3f("objectColor", skinColor);
+    s.setUniform1i("useTexture", 0); // Arm has no texture/texcoords
 
     ofPushMatrix();
     ofPushStyle();
@@ -169,8 +169,8 @@ void ArmAndHand::draw() const {
     ofPopStyle();
     ofPopMatrix();    
 
-    lightShader.setUniform3f("objectColor", ofColor::black);
-    lightShader.setUniform1i("useTexture", 1); // Lantern is textured
+    s.setUniform3f("objectColor", ofColor::black);
+    s.setUniform1i("useTexture", 1); // Lantern is textured
 
     ofPushMatrix();
     ofMultMatrix(lanternTransform);
