@@ -6,10 +6,8 @@ MainMenu::MainMenu(Player& _player, std::function<void(int)> _selectLevel) : Men
 
 void MainMenu::setup() {
 	ofShowCursor();
+
 	menu.setup("Main Menu");
-	menu.setPosition(glm::vec3(ofGetWidth()/2.0f - menu.getWidth()/2.0f, ofGetHeight()/2.0f - menu.getHeight()/2.0f, 0));
-	menu.setBackgroundColor(ofColor::black);
-	menu.disableHeader();
 
 	play.setup(std::string("Play"));
 	play.addListener(this, &MainMenu::playPressed);
@@ -20,6 +18,10 @@ void MainMenu::setup() {
 	quit.addListener(this, &MainMenu::quitPressed);
 	quit.setTextColor(ofColor::white);
 	menu.add(&quit);
+	
+	menu.setPosition(glm::vec3(ofGetWidth()/2.0f - menu.getWidth()/2.0f, ofGetHeight()/2.0f - menu.getHeight()/2.0f, 0));
+	menu.setBackgroundColor(ofColor::black);
+	menu.disableHeader();
 
 }
 
@@ -28,10 +30,22 @@ void MainMenu::update(float deltaTime) {
 
 void MainMenu::draw() {
 	ofDisableDepthTest();
-	ofDrawBitmapString("Whacky Manor", glm::vec3(ofGetWidth()/2.0f - 50.0f, play.getPosition().y - 100.0f, 0.0f));
-	ofDrawBitmapString("How to Play:", glm::vec3(ofGetWidth()/2.0f - 50.0f, play.getPosition().y - 75.0f, 0.0f));
-	ofDrawBitmapString("Visit each room to unlock the main hall and discover what awaits.", glm::vec3(ofGetWidth()/2.0f - 240.0f, play.getPosition().y - 50.0f, 0.0f));
 
+	string title = "Whacky Manor";
+	string instructions = "How to Play:";
+	string instructionsPart2 = "Visit each room to unlock the main hall and discover what awaits.";
+	
+	float stringHeight = font.stringHeight(title);
+	ofPushStyle();
+	ofSetColor(ofColor::crimson);
+	font.load("Fonts/RubikDistressed-Regular.ttf", fontSettings.fontSize * 1.6);
+	font.drawString(title, ofGetWidth()/2.0f - font.stringWidth(title)/2.0f, play.getPosition().y - 3 * stringHeight * 1.6 - 30);
+	font.load(fontSettings);
+	ofPopStyle();
+
+	font.drawString(instructions, ofGetWidth()/2.0f - font.stringWidth(instructions)/2.0f, play.getPosition().y - 2 * font.stringHeight(title) -10);
+	font.drawString(instructionsPart2, ofGetWidth()/2.0f - font.stringWidth(instructionsPart2)/2.0f, play.getPosition().y - font.stringHeight(title) -5);
+	
 	menu.draw();
 	ofEnableDepthTest();
 }

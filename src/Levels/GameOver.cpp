@@ -8,18 +8,16 @@ void GameOver::setup() {
 	ofShowCursor();
 
 	menu.setup("Game Over");
-	menu.setPosition(glm::vec3(ofGetWidth() / 2.0f - menu.getWidth() / 2.0f, ofGetHeight() / 2.0f - menu.getHeight() / 2.0f, 0));
-	menu.setBackgroundColor(ofColor(0, 0, 0, 0.5));
-	menu.disableHeader();
-
-	//player.setPosition(glm::vec3(0, 0, 0));
-	//player.setOrientation(glm::vec3(0));
 
 	toMenu.setup(std::string("Main Menu"));
 	toMenu.setTextColor(ofColor::white);
 	toMenu.setPosition((ofGetWidth() - toMenu.getWidth()) / 2.0f, (ofGetHeight() - toMenu.getHeight()) / 2.0f);
 	toMenu.addListener(this, &GameOver::menuPressed);
 	menu.add(&toMenu);
+
+	menu.setPosition(glm::vec3(ofGetWidth() / 2.0f - menu.getWidth() / 2.0f, ofGetHeight() / 2.0f - menu.getHeight() / 2.0f, 0));
+	menu.setBackgroundColor(ofColor(0, 0, 0, 0.5));
+	menu.disableHeader();
 }
 
 void GameOver::update(float deltaTime) {
@@ -27,8 +25,17 @@ void GameOver::update(float deltaTime) {
 
 void GameOver::draw() {
 	ofDisableDepthTest();
-	ofDrawBitmapString("Game Over", toMenu.getPosition().x + 60, toMenu.getPosition().y + 40);
+	ofPushStyle();
+	ofSetColor(ofColor::red);
+	
+	string over = "Game Over";
+	font.drawString(over, ofGetWidth()/2.0f - font.stringWidth(over)/2.0f, toMenu.getPosition().y - font.stringHeight(over) - 10);
+
+	// ofDrawBitmapString("Game Over", toMenu.getPosition().x + 60, toMenu.getPosition().y + 40);
+	
 	menu.draw();
+
+	ofPopStyle();
 	ofEnableDepthTest();
 }
 

@@ -3,13 +3,19 @@
 #include <functional>
 #include <ofxGui.h>
 
+#include "GUI/fullButton.h"
 #include "Player/player.h"
 #include "Building/room.h"
-#include "utils/gameClock.h"
 
 class Level {
 public:
-	Level(Player& _player, std::function<void(int)> _selectLevel) : player(_player), selectLevel(_selectLevel) {}
+	Level(Player& _player, std::function<void(int)> _selectLevel) : player(_player), selectLevel(_selectLevel) {
+		fontSettings = ofTrueTypeFontSettings("Fonts/RubikDistressed-Regular.ttf", 16 * ofGetWidth()/1280); // Should scale with different resolutions
+		
+		if(font.load(fontSettings)) {
+			ofLogNotice("Level") << "Font loaded";
+		} else ofLogError("Level") << "Loading font failed";
+	}
 
 	virtual ~Level() = default;
 
@@ -28,6 +34,12 @@ protected:
 
 	ofSoundPlayer growSound;
 	ofSoundPlayer absorbedSound;
+
+	// inline = defined here, so no separate definition is needed in a .cpp.
+	// The size is a placeholder; the constructor sets the real one.
+	inline static ofTrueTypeFontSettings fontSettings{"Fonts/RubikDistressed-Regular.ttf", 16};
+	ofTrueTypeFont font;
+	ofColor fontColor = ofColor::white;
 };
 
 class MenuLevel : public Level {
@@ -57,8 +69,8 @@ public:
 
 	virtual void repositionMenu();
 private:
-	ofxButton play;
-	ofxButton quit;
+	FullButton play;
+	FullButton quit;
 	//std::vector<ofxButton*> buttons;
 
 	void playPressed();
@@ -77,7 +89,7 @@ public:
 	virtual void repositionMenu();
 private:
 	bool won;
-	ofxButton toMenu;
+	FullButton toMenu;
 
 	void menuPressed();
 };

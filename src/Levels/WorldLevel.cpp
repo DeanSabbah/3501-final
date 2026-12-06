@@ -15,11 +15,11 @@ void WorldLevel::setup() {
 
     rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -7.5f)));
     
-    Hallway* hall = new Hallway(player, {2.5, -12.501});
+    Hallway* hall = new Hallway(player, {2.5, -12.5001});
     hall->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
     rooms.push_back(hall);
     
-    finalRoom = new GrandHall(player, glm::vec2(-17.501f, -22.5f));
+    finalRoom = new GrandHall(player, glm::vec2(-17.5001f, -22.5f));
     finalRoom->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
     rooms.push_back(finalRoom);
     
@@ -96,24 +96,6 @@ void WorldLevel::draw() {
         player.getFire().draw();
     }
     
-    if (player.getAction()) {
-        ofDisableDepthTest();
-        ofPushStyle();
-        ofSetColor(ofColor::white);
-
-        const glm::vec3 camPos = player.getGlobalPosition();
-        const glm::vec3 forward = glm::normalize(player.getqForward());
-        const glm::vec3 up = glm::normalize(player.getqUp());
-        const glm::vec3 right = glm::normalize(player.getqSide());
-
-        const glm::vec3 promptPos = camPos + forward * 2.5f - up * 0.35f - right * 0.25f;
-
-        ofDrawBitmapString((player.getDoorState() ? "Press E to open door" : "Press E to close door"),
-                        promptPos.x, promptPos.y, promptPos.z);
-
-        ofPopStyle();
-        ofEnableDepthTest();
-    }
     player.end();
     sseFbo.end();
 
@@ -139,6 +121,22 @@ void WorldLevel::draw() {
 
     if(finalRoom->getComplete()) {
         finalRoom->getSse().end();
+    }
+    
+    if (player.getAction()) {
+        ofDisableDepthTest();
+        ofPushStyle();
+        ofSetColor(fontColor);
+
+        // ofDrawBitmapString((player.getDoorState() ? "Press E to open door" : "Press E to close door"),
+                        // ofGetWidth()/2.0f - 50.0f * ofGetWidth()/1280.0f, ofGetHeight()/2.0f + ofGetHeight() * 0.2f);
+
+        string actionMessage = player.getDoorState() ? "Press E to open door" : "Press E to close door";
+
+        font.drawString(actionMessage, ofGetWidth()/2.0f - (font.stringWidth(actionMessage)/2.0f), ofGetHeight()/2.0f + ofGetHeight() * 0.2f);
+
+        ofPopStyle();
+        ofEnableDepthTest();
     }
 }
 

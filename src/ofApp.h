@@ -47,6 +47,8 @@ class ofApp : public ofBaseApp{
 
 		bool paused = false;
 
+		float fontSize = 10.0f * ofGetWidth()/1280.0f;
+
 		// keys
 		char forwardKey = 'w', backwardKey = 's', leftKey = 'a', rightKey = 'd', actionKey = 'e';
 };

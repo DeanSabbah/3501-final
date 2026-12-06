@@ -2,6 +2,7 @@
 
 #include <ofMain.h>
 #include <ofxGui.h>
+#include "GUI/fullButton.h"
 #include <functional>
 
 class PauseMenu : public ofxGuiGroup {
@@ -16,9 +17,9 @@ public:
 private:
 	const std::function<void(int)> selectLevel;
 
-	ofxButton resume;
-	ofxButton mainMenu;
-	ofxButton quit;
+	FullButton resume;
+	FullButton mainMenu;
+	FullButton quit;
 
 	void onResume();
 	void onMainMenu();

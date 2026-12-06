@@ -1,7 +1,5 @@
 // Refer to the README.md in the example's root folder for more information on usage
-
 #include "ofApp.h"
-
 
 //--------------------------------------------------------------
 ofApp::ofApp() : player(){
@@ -21,11 +19,19 @@ void ofApp::setup() {
     player.setFarClip(1000.0f);
     
     ofSetEscapeQuitsApp(false);
-    ofxGuiSetFont(OF_TTF_SANS, 14, true, true);
+    ofxGuiSetFont("Fonts/RubikDistressed-Regular.ttf", fontSize);
 
+    ofTrueTypeFont guiFont;
+    if (guiFont.load("Fonts/RubikDistressed-Regular.ttf", fontSize)) {
+        ofxGuiSetDefaultHeight(guiFont.getLineHeight() + 3);
+    }
+    
 	levels.push_back(new MainMenu(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
     levels.push_back(new WorldLevel(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
     levels.push_back(new GameOver(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
+
+
+    pauseMenu.setup();
 
     onLevelSelect(0); // Start with the main menu
 	

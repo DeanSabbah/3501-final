@@ -1,7 +1,7 @@
 #include "GUI/pauseMenu.h"
 
 PauseMenu::PauseMenu(std::function<void(int)> _selectLevel) : selectLevel(_selectLevel) {
-	setup();
+	// setup();
 }
 
 void PauseMenu::setup() {
@@ -10,19 +10,19 @@ void PauseMenu::setup() {
 	setBackgroundColor(ofColor(0, 0, 0, 0.5));
 	disableHeader();
 
-	resume = ofxButton();
+	resume = FullButton();
 	resume.setup("Resume Game");
 	resume.addListener(this, &PauseMenu::onResume);
 	resume.setTextColor(ofColor::white);
 	add(&resume);
 
-	mainMenu = ofxButton();
+	mainMenu = FullButton();
 	mainMenu.setup("Quit to Menu");
 	mainMenu.addListener(this, &PauseMenu::onMainMenu);
 	mainMenu.setTextColor(ofColor::white);
 	add(&mainMenu);
 
-	quit = ofxButton();
+	quit = FullButton();
 	quit.setup("Quit Game");
 	quit.addListener(this, &PauseMenu::onQuit);
 	quit.setTextColor(ofColor::white);
