@@ -152,6 +152,8 @@ class GrandHall : public EventRoom {
 
         Silhouette *silhouette;
 
+        ofSoundPlayer lightSwitch, whoosh, hum;
+
         // ofPlanePrimitive carpet;
         // ofTexture carpetTex;
 

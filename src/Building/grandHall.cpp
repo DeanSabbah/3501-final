@@ -33,6 +33,19 @@ void GrandHall::setup() {
     mainDoor->setPosition(width/2 - mainDoor->getWidth()/2, 0.0f, 0.0f); // Centered on front wall, in the cut generateQuads makes
     doors.push_back(mainDoor);
 
+    if(lightSwitch.load("data/Sound/GrandHall/soundreality-switch-trimmed.mp3")) {
+        ofLogNotice("GrandHall") << "Light switch sound loaded";
+    } else ofLogError("GrandHall") << "Loading light switch sound failed";
+    if(whoosh.load("data/Sound/GrandHall/dragon-studio-simple-whoosh-trimmed.mp3")) {
+        ofLogNotice("GrandHall") << "Whoosh sound loaded";
+        whoosh.setVolume(0.6);
+    } else ofLogError("GrandHall") << "Loading whoosh sound failed";
+    if(hum.load("data/Sound/GrandHall/freesound_community-light_hum102-88709.mp3")) {
+        ofLogNotice("GrandHall") << "Light hum sound loaded";
+        hum.setVolume(0.02);
+        hum.setLoop(true);
+    } else ofLogError("GrandHall") << "Loading light hum sound failed";
+
     generateQuads();
 
     eventLen = 3.0f;
@@ -91,10 +104,13 @@ void GrandHall::event() {
         if(!lightShader.load("shaders/Rooms/GrandHall/light")) {
             ofLogError("GrandHall") << "Loading new light shader failed";
         } else ofLogNotice("GrandHall") << "New light shader loaded";
+        whoosh.play();
     }
 
     if(GameClock::time - eventTime > eventLen) {
         inProgress = false;
         silhouette->toggleActive();
+        lightSwitch.play();
+        hum.play();
     }
 }
