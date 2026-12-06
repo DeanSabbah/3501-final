@@ -32,10 +32,6 @@ protected:
 
 	const std::function<void(int)> selectLevel;
 
-	ofSoundPlayer growSound;
-	ofSoundPlayer absorbedSound;
-
-	// inline = defined here, so no separate definition is needed in a .cpp.
 	// The size is a placeholder; the constructor sets the real one.
 	inline static ofTrueTypeFontSettings fontSettings{"Fonts/RubikDistressed-Regular.ttf", 16};
 	ofTrueTypeFont font;

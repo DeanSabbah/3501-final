@@ -4,6 +4,7 @@
 
 #include "Player/MyCustomCamera.h"
 #include "Player/ArmAndHand.h"
+#include "utils/gameSound.h"
 
 class Player : public MyCustomCamera {
 public:
@@ -55,7 +56,7 @@ private:
 	bool doorState; // Door state: true = open, false = closed
 
 	// Foot Steps
-	ofSoundPlayer footstepSounds[2];
+	GameSound footstepSounds[2];
 	float footStepTimer = 0.0f, stepCooldown = 0.5f; // Timer to track time since last footstep sound
 	bool lastFoot = false;
 

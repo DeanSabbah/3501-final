@@ -6,6 +6,7 @@
 #include "Player/player.h"
 #include "Particles/particleSystem.h"
 #include "utils/gameClock.h"
+#include "utils/gameSound.h"
 #include "utils/gridHelper.h"
 
 const float DEFAULT_ROOM_HEIGHT = 4.0f; // All rooms will have the same height (except for the final room)
@@ -152,7 +153,7 @@ class GrandHall : public EventRoom {
 
         Silhouette *silhouette;
 
-        ofSoundPlayer lightSwitch, whoosh, hum;
+        GameSound lightSwitch, whoosh, hum;
 
         // ofPlanePrimitive carpet;
         // ofTexture carpetTex;

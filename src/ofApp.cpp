@@ -58,10 +58,14 @@ void ofApp::draw() {
 	if (paused) {
 		ofDisableDepthTest();
 		ofEnableBlendMode(OF_BLENDMODE_ALPHA);
+        ofPushStyle();
 		ofSetColor(ofColor::black, 128);
-		ofDrawRectangle(0, 0, ofGetWidth(), ofGetHeight());
+		
+        ofDrawRectangle(0, 0, ofGetWidth(), ofGetHeight());
 
 		pauseMenu.draw();
+
+        ofPopStyle();
 		ofDisableBlendMode();
 		ofEnableDepthTest();
 	}
@@ -83,6 +87,7 @@ void ofApp::draw() {
 void ofApp::onLevelSelect(int index) {
     paused = false;
     if (index == -2) {
+        SoundManager::resumeAll();
         ofHideCursor();
         player.resetMouse();
         return;
@@ -109,6 +114,7 @@ void ofApp::onLevelSelect(int index) {
 	// Load new level
     currentLevel = levels[index];
     if (currentLevel) {
+        SoundManager::stopAll();
         player.resetMouse();
         currentLevel->setup();
     }
@@ -123,8 +129,10 @@ void ofApp::keyPressed  (int key) {
             if (!dynamic_cast<MenuLevel*>(currentLevel)) {
                 paused = !paused;
                 if(paused) {
+                    SoundManager::pauseAll();
                     ofShowCursor();
                 } else {
+                    SoundManager::resumeAll();
                     ofHideCursor();
                     player.resetMouse();
                 }

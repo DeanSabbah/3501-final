@@ -3,6 +3,7 @@
 #include <ofMain.h>
 
 #include "utils/gameClock.h"
+#include "utils/gameSound.h"
 
 const float MIN_DOOR_WIDTH = 2.0f, DEFAULT_DOOR_WIDTH = 2.0f;
 const float MIN_DOOR_HEIGHT = 3.0f, DEFAULT_DOOR_HEIGHT = 3.0f;
@@ -84,7 +85,7 @@ class Door : public ofNode {
         // Sound
         std::deque<ofSoundPlayer*> soundQueue;
         ofSoundPlayer* lastPlayed = nullptr;
-        ofSoundPlayer doorOpenSound, doorCloseSound, doorSwingSound, doorLockedSound, lockSound;
+        GameSound doorOpenSound, doorCloseSound, doorSwingSound, doorLockedSound, lockSound;
         float swingTimer = std::numeric_limits<float>::max(); // Stores when the door was last swung
         float lastLockAttemptTime = 0.0f; // Stores when the door was last attempted to be opened while locked
         const float lockCooldown = 0.3f; // Cooldown time for lock sound
