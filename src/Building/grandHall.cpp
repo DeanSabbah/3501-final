@@ -1,5 +1,4 @@
 #include "Building/room.h"
-#include "ofMath.h"
 
 GrandHall::GrandHall(const Player& player, float width, float length, glm::vec2 position) : EventRoom(player, false, width, length, position) {
     setup();
@@ -52,7 +51,7 @@ void GrandHall::update(float deltaTime) {
 
     silhouette->update(deltaTime);
 
-    bool conditions = isInside(player) && glm::distance2(mainDoor->getGlobalPosition(), player.getGlobalPosition()) > 10.0f;
+    bool conditions = isInside(player) && glm::distance2(mainDoor->getGlobalPosition(), player.getGlobalPosition()) > 25.0f;
     if(conditions && (!eventTriggered || inProgress))
         event();
 }
