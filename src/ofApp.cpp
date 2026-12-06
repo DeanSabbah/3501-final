@@ -8,7 +8,7 @@ ofApp::ofApp() : player(){
 
 void ofApp::setup() {
     // ofSetLogLevel(OF_LOG_VERBOSE); // TODO: change to OF_LOG_NOTICE for release
-    ofSetRandomSeed(0);
+    // ofSetRandomSeed(0);
 
     for (Level* level : levels) {
         delete level;
@@ -21,11 +21,12 @@ void ofApp::setup() {
     ofSetEscapeQuitsApp(false);
     ofxGuiSetFont("Fonts/RubikDistressed-Regular.ttf", fontSize);
 
-    ofTrueTypeFont guiFont;
-    if (guiFont.load("Fonts/RubikDistressed-Regular.ttf", fontSize)) {
-        ofxGuiSetDefaultHeight(guiFont.getLineHeight() + 3);
+    if (framerateFont.load("Fonts/RubikDistressed-Regular.ttf", fontSize)) {
+        ofxGuiSetDefaultHeight(framerateFont.getLineHeight() + 3);
     }
     
+    framerateFont.load(OF_TTF_SANS, 6 * ofGetWidth()/1280);
+
 	levels.push_back(new MainMenu(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
     levels.push_back(new WorldLevel(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
     levels.push_back(new GameOver(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
@@ -64,8 +65,19 @@ void ofApp::draw() {
 		ofDisableBlendMode();
 		ofEnableDepthTest();
 	}
+    if(drawFramrate) {
+        ofDisableDepthTest();
+        ofPushStyle();
+        ofSetColor(ofColor::green);
+        
+        char fpsStr[255];
+        sprintf(fpsStr, "%.0f", ofGetFrameRate());
 
-	ofSetColor(ofColor::white);
+        framerateFont.drawString(fpsStr, 10, 30);
+        
+        ofPopStyle();
+        ofEnableDepthTest();
+    }
 }
 
 void ofApp::onLevelSelect(int index) {
@@ -171,9 +183,11 @@ void ofApp::mouseExited(int x, int y) {
 //--------------------------------------------------------------
 void ofApp::windowResized(int w, int h) {
     // Will be useful if I make a settings menu
-    dynamic_cast<MenuLevel*>(levels[0])->repositionMenu();
-    dynamic_cast<MenuLevel*>(levels[levels.size() - 1])->repositionMenu();
-
+    for(Level* l : levels) {
+        if(auto m = dynamic_cast<MenuLevel*>(l)) {
+            m->repositionMenu();
+        }
+    }
     pauseMenu.repositionMenu();
 }
 

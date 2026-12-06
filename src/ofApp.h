@@ -51,5 +51,8 @@ class ofApp : public ofBaseApp{
 
 		// keys
 		char forwardKey = 'w', backwardKey = 's', leftKey = 'a', rightKey = 'd', actionKey = 'e';
+
+		ofTrueTypeFont framerateFont;
+		bool drawFramrate = true; // TODO: Set to false by default for release
 };
 	

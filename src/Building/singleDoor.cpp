@@ -2,7 +2,6 @@
 
 // NOTE: Maybe doors should be closable even when locked (like school doors)
 void Door::setOpen(bool _open) {
-
     if(!locked && open != _open) {
         open = _open;
         if(doorSwingSound.isPlaying()) {
