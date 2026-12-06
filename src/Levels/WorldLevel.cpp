@@ -8,8 +8,8 @@ void WorldLevel::setup() {
     ofLogNotice("WorldLevel") << "Setting up WorldLevel.";
     ofHideCursor();
 
-    player.resetPose(glm::vec3(0, 2, 0));
     player.setIsColliding(std::bind(&WorldLevel::checkRoomCollision, this, std::placeholders::_1));
+    player.reset();
 
     ofLogVerbose("WorldLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
 
@@ -128,6 +128,7 @@ void WorldLevel::draw() {
         sse.setUniform1f("time", ofGetElapsedTimef());
         sse.setUniform1f("maxZoom", 0.35f);
         sse.setUniform1f("maxStretch", 0.6f);
+        sse.setUniform1f("maxBlur", 0.1f);
     }
 
     ofDisableDepthTest();

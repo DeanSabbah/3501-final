@@ -5,7 +5,8 @@ uniform sampler2D tex0;
 uniform float aspect;
 uniform float time;
 uniform float maxZoom;
-uniform float maxStretch;  
+uniform float maxStretch;
+uniform float maxBlur;
 
 in vec2 uv;
 flat in vec2  stretchDir;
@@ -34,15 +35,28 @@ void main() {
     float squash = 1.0 - 1.0 / (1.0 + s);
     p -= d * along * squash;
 
-    const int SAMPLES = 8;
+    float blur  = maxBlur * c / 2;
     float smear = 0.04 * s;
+
+    if (blur + smear < 1e-4) { // Far away: nothing to blur, skip the extra samples
+        outputColor = vec4(texture(tex0, clamp(toUV(p), 0.0, 1.0)).rgb, 1.0);
+        return;
+    }
+
+    const int TAPS = 24;
+    const float GOLDEN_ANGLE = 2.39996323;
     vec3 col = vec3(0.0);
     float total = 0.0;
-    for (int i = 0; i < SAMPLES; ++i) {
-        float k = float(i) / float(SAMPLES - 1);
-        float w = 1.0 - 0.7 * k;
-        vec2 sampleUV = clamp(toUV(p - d * smear * k), 0.0, 1.0);
-        col += texture(tex0, sampleUV).rgb * w;
+    for (int i = 0; i < TAPS; ++i) {
+        float f = (float(i) + 0.5) / float(TAPS);
+        float r = sqrt(f) * blur;
+        float a = float(i) * GOLDEN_ANGLE;
+        vec2 disc = r * vec2(cos(a), sin(a));
+        float k = fract(float(i) * 0.618034);
+
+        vec2 q = p + disc - d * smear * k;
+        float w = 1.0 - 0.5 * f;
+        col += texture(tex0, clamp(toUV(q), 0.0, 1.0)).rgb * w;
         total += w;
     }
 

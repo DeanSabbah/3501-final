@@ -1,18 +1,12 @@
 #version 330
 
-// Screen space effect for the Grand Hall: the view zooms in and stretches toward the silhouette
-// as it closes in. Everything that only depends on per-frame uniforms is worked out here once per
-// vertex and passed to the fragment shader flat, so the fragment shader only does the sampling.
-
-// Set automatically by openFrameworks for the full-screen quad (screen-space ortho)
 uniform mat4 modelViewProjectionMatrix;
 
-// Set from C++ each frame
-uniform mat4  cameraViewProjection; // player camera's world -> clip matrix (NOT the quad's)
-uniform vec3  silhouettePos;        // silhouette world position
-uniform vec3  cameraPos;            // player world position
-uniform float maxDistance;          // distance at which the effect starts (0 effect beyond this)
-uniform float aspect;               // screen width / height
+uniform mat4  cameraViewProjection;
+uniform vec3  silhouettePos;
+uniform vec3  cameraPos;
+uniform float maxDistance;
+uniform float aspect;
 
 in vec4 position;
 in vec2 texcoord;
@@ -30,10 +24,6 @@ void main() {
 
     vec4 clip = cameraViewProjection * vec4(silhouettePos, 1.0);
 
-    // clip.xy keeps the correct side even when the silhouette is behind the camera (w < 0), where
-    // dividing by w would mirror it, so the direction is taken from clip.xy directly.
-    // x is scaled by the aspect so the direction is correct on a non-square screen; y is flipped
-    // because NDC y points up but uv y points down.
     vec2 dir = vec2(clip.x * aspect, -clip.y);
     float len = length(dir);
     stretchDir = len > 1e-5 ? dir / len : vec2(0.0);

@@ -120,3 +120,27 @@ void Player::mouseMoved(int x, int y) {
 void Player::resetMouse() {
 	mouseInitialized = false;
 }
+
+void Player::reset() {
+	resetPose(glm::vec3(0, 2, 0));
+	position = glm::vec3(0, 2, 0); // Set to origin, with default height
+	orientation = glm::quat(1, 0, 0, 0); // nothing
+
+	BASE_SIDE = glm::vec3(1, 0, 0);
+	BASE_UP = glm::vec3(0, 1, 0);
+	BASE_FORWARD = glm::vec3(0, 0, 1); // don't need to store all three, note
+
+	// Shader
+	if(!lightShader.load("shaders/Player/light")) {
+        ofLogError("Player") << "Failed to load light shader";
+    } else {
+        ofLogNotice("Player") << "Light Shader loaded";
+    }
+	
+	armAndHand.setParent(*this);
+	armAndHand.setShader(lightShader);
+	armAndHand.setup();
+
+	endTimes = false;
+	debuff = 1.0f;
+}

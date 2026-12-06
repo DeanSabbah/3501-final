@@ -156,10 +156,10 @@ void ofApp::mouseEntered(int x, int y) {
 
 //--------------------------------------------------------------
 void ofApp::mouseExited(int x, int y) {
-    if(currentLevel && !dynamic_cast<MenuLevel*>(currentLevel) && !paused) {
-        paused = true;
-        ofShowCursor();
-    }
+    // if(currentLevel && !dynamic_cast<MenuLevel*>(currentLevel) && !paused) {
+    //     paused = true;
+    //     ofShowCursor();
+    // }
 }
 
 //--------------------------------------------------------------

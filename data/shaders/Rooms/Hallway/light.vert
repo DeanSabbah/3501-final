@@ -1,11 +1,8 @@
 #version 330
 
-// base vertex shader for lighting code
-uniform mat4 modelMatrix;               // object -> world
-uniform mat4 modelViewProjectionMatrix; // object -> clip
+uniform mat4 modelMatrix;
+uniform mat4 modelViewProjectionMatrix;
 
-// Attribute locations bound by ofShader::bindDefaults():
-// position = 0, color = 1, normal = 2, texcoord = 3
 in vec4 position;
 in vec4 color;
 in vec3 normal;
@@ -18,7 +15,6 @@ out vec3 Normal;
 void main() {
     Texcoord = texcoord;
     FragPos = (modelMatrix * position).xyz; // position in world space
-    // Normal matrix keeps normals perpendicular even under non-uniform scale
     Normal = mat3(transpose(inverse(modelMatrix))) * normal; // normals in world space
     gl_Position = modelViewProjectionMatrix * position;
 }

@@ -33,6 +33,8 @@ public:
 	inline void setDebuff(float val) { debuff = ofClamp(val, 1, 100); }
 
 	inline const FireParticleSystem& getFire() const { return armAndHand.getFire(); }
+
+	void reset();
 private:
 	const float rotationSpeed = 1.0f, speed = 10.0f, actionRange = 10.0f;
 
