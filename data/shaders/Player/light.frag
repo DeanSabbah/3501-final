@@ -32,7 +32,7 @@ void main() {
     vec3 baseColor = (useTexture != 0) ? texture(tex0, Texcoord).rgb : objectColor;
 
     vec3 V = normalize(viewPos - FragPos);
-    float flicker = sin(t*21) * cos(t*35) * 0.025; // Adds fire flicker effect
+    float flicker = sin(t*15) * cos(t*33) * 0.025; // Adds fire flicker effect
     float boost = ambient * max(dot(N, V), 0.0) + flicker * 0.1; // Boost light for arm based on angle to camera and flicker
     
     vec3 result = (ambient + boost + diffuse) * baseColor * lightColor;

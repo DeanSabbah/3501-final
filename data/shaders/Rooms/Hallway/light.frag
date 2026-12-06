@@ -47,11 +47,11 @@ void main()
     }
 
     float dist = length(lightPos - FragPos);
-    float flicker = sin(t*21) * cos(t*35) * 0.025; // Adds fire flicker effect
+    float flicker = sin(t*15) * cos(t*33) * 0.025; // Adds fire flicker effect
     float atten = clamp(1.0 - dist / lightRadius, 0.0, 1.0);
-    atten = atten * atten + flicker;
+    atten = atten * atten;
     
-    vec3 result = (ambient + (diffuse + specular) * atten) * tex_result.rgb * lightColor;
+    vec3 result = (ambient + (diffuse + specular + flicker) * atten) * tex_result.rgb * lightColor;
     fragColor = vec4(result.rgb, 1.0);
     // fragColor = vec4(vec3(atten), 1.0); // Option for testing light attenuation
     // fragColor = vec4(vec3(length(Normal)), 1.0); // Check normal length
