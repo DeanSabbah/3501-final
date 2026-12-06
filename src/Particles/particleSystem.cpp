@@ -51,10 +51,9 @@ void ParticleSystem::draw() const {
     glDepthMask(GL_TRUE);
 }
 
-glm::vec3 ParticleSystem::sphere_sample() {    
+glm::vec3 ParticleSystem::sphere_sample(float radius) {    
     // random sample from within a sphere
     glm::vec3 p;
-    float radius = getScale().x;
     
     do {
         p = glm::vec3(
@@ -67,10 +66,9 @@ glm::vec3 ParticleSystem::sphere_sample() {
     return p;
 };
 
-glm::vec3 ParticleSystem::circle_sample(float height) {
+glm::vec3 ParticleSystem::circle_sample(float radius, float height) {
     // random sample from within a circle in the XZ plane at a given height
     glm::vec3 p;
-    float radius = getScale().x;
 
     do {
         p = glm::vec3(

@@ -2,7 +2,6 @@
 
 #include <ofMain.h>
 
-#include "ofTexture.h"
 #include "utils/gameClock.h"
 
 class ParticleSystem : public ofNode {
@@ -39,8 +38,8 @@ protected:
     
     virtual void generateParticles() = 0;
 
-    glm::vec3 sphere_sample();
-    glm::vec3 circle_sample(float height);
+    static glm::vec3 sphere_sample(float radius);
+    static glm::vec3 circle_sample(float radius, float height);
 };
 
 class FireParticleSystem : public ParticleSystem {

@@ -23,7 +23,7 @@ void Silhouette::setup() {
 
 void Silhouette::generateParticles() {
     for (int i = 0; i < numParticles; i++) {
-        auto dir = circle_sample(3.0f);
+        auto dir = circle_sample(getScale().x, 3.0f);
         dir.y = -dir.y; // Flip the y direction to make particles go downwards
         positions[i] = glm::vec3(0);
         normals[i] = dir*2*length(dir);

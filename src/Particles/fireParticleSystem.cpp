@@ -1,7 +1,7 @@
 #include "Particles/particleSystem.h"
 #include "ofGraphics.h"
 
-FireParticleSystem::FireParticleSystem() : ParticleSystem(250, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle") {
+FireParticleSystem::FireParticleSystem() : ParticleSystem(100, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle") {
     blendMode = OF_BLENDMODE_ADD;
 }
 
@@ -13,7 +13,7 @@ void FireParticleSystem::setup() {
 
 void FireParticleSystem::generateParticles() {
     for (int i = 0; i < numParticles; i++) {
-        auto dir = sphere_sample();
+        auto dir = sphere_sample(getScale().x);
         positions[i] = glm::vec3(0);
         normals[i] = dir*2*length(dir);
         ids[i] = i;
