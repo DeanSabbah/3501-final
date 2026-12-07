@@ -50,10 +50,9 @@ void DoubleDoor::update(float deltaTime) {
     
     constexpr float OPEN_ANGLE_DEGREES = 105.0f;
 
-    if(GameClock::time - (swingTimer + swingSpeed) >= 0.01f) {
-        swingTimer = std::numeric_limits<float>::max();
-        if(locked) soundQueue.push_back(&lockSound);
-    }
+    // if(GameClock::time - (swingTimer + swingSpeed) >= 0.01f) {
+    //     swingTimer = std::numeric_limits<float>::max();
+    // }
 
     // Same swing as SingleDoor, but the angle is applied per leaf in leafTransform,
     // so the node's own orientation (its placement in the room) is left alone

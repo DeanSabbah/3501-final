@@ -1,11 +1,11 @@
 #pragma once
 
-#include <functional>
 #include <ofxGui.h>
 
 #include "GUI/fullButton.h"
 #include "Player/player.h"
 #include "Building/room.h"
+#include "Skybox/CubeMap.h"
 
 class Level {
 public:
@@ -104,8 +104,11 @@ private:
 	void makeQuad();
 
 	vector<Room*> rooms;
+	int interestRooms; // Not including last room
 
 	GrandHall* finalRoom; // Special
+
+	CubeMap skybox;
 
 	Silhouette* silhouette;
 

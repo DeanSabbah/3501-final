@@ -50,7 +50,7 @@ class Door : public ofNode {
                 ofLogError("Door") << "Failed to load lock sound";
             } else {
                 ofLogVerbose("Door") << "Lock sound loaded successfully";
-                doorLockedSound.setVolume(0.3f);
+                doorLockedSound.setVolume(0.2f);
             }
 
             ofLogVerbose("Door") << "Door setup complete";
@@ -66,8 +66,16 @@ class Door : public ofNode {
 
         void setOpen(bool open);
         
-        inline void lock() { locked = true; }
-        inline void unlock() { locked = false; }
+        inline void lock() {
+            if(locked) return;
+            soundQueue.push_back(&lockSound);
+            locked = true;
+        }
+        inline void unlock() {
+            if(!locked) return;
+            locked = false;
+            soundQueue.push_back(&lockSound);
+        }
 
         virtual bool isColliding(const glm::vec3& other) const = 0; 
     protected:

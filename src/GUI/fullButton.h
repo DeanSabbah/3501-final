@@ -2,8 +2,6 @@
 
 #include <ofxGui.h>
 
-// ofxButton only registers clicks inside its small checkbox square on the left.
-// This variant treats the whole button rectangle as clickable.
 class FullButton : public ofxButton {
 public:
 	bool mousePressed(ofMouseEventArgs& args) override {
@@ -50,7 +48,6 @@ public:
 		name = getName();
 	}
 
-	// Shift left by half the text width so the text is centered in the box
 	auto textBox = getTextBoundingBox(name, 0, 0);
 	auto textX = b.getCenter().x - textBox.getWidth() / 2.0f - textBox.x;
 

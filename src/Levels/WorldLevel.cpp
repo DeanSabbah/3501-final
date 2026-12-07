@@ -13,17 +13,25 @@ void WorldLevel::setup() {
 
     ofLogVerbose("WorldLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
 
+    interestRooms = 0;
+
     rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -7.5f)));
     
     Hallway* hall = new Hallway(player, {2.5, -12.5001});
     hall->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
     rooms.push_back(hall);
+
+    OldMan* oldRoom = new OldMan(player, {-17.5, -7.5});
+    rooms.push_back(oldRoom);
+    interestRooms++;
     
     finalRoom = new GrandHall(player, glm::vec2(-17.5001f, -22.5f));
     finalRoom->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
     rooms.push_back(finalRoom);
     
     // rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
+
+    skybox.setup();
 
     // Fbo setup
     ofFbo::Settings settings;
@@ -51,8 +59,11 @@ void WorldLevel::update(float deltaTime) {
 
     player.setClosestDoorDistance(std::numeric_limits<float>::max());
 
+    int roomsVisited = 0;
+
     for (Room* r : rooms) {
         r->update(deltaTime);
+        roomsVisited += r->getVisited();
         for(Door*d : r->getDoors()) {   
             float dist = glm::distance2(player.getPosition(), d->getGlobalPosition() + r->getGlobalOrientation() * glm::vec3(d->getWidth() / 2, 0, 0));
             
@@ -75,6 +86,8 @@ void WorldLevel::update(float deltaTime) {
         // Game over
         selectLevel(2);
     }
+    // Only unlock before the final event; once it triggers it locks the door itself and it must stay locked
+    if(roomsVisited >= interestRooms && !finalRoom->getTriggered() && finalRoom->getMainDoor()->isLocked()) finalRoom->getMainDoor()->unlock();
 }
 
 void WorldLevel::draw() {
@@ -95,6 +108,8 @@ void WorldLevel::draw() {
         player.draw();
         player.getFire().draw();
     }
+
+    skybox.draw();
     
     player.end();
     sseFbo.end();

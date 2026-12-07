@@ -8,6 +8,7 @@
 #include "utils/gameClock.h"
 #include "utils/gameSound.h"
 #include "utils/gridHelper.h"
+#include "utils/animatedModel.h"
 
 const float DEFAULT_ROOM_HEIGHT = 4.0f; // All rooms will have the same height (except for the final room)
 const float DEFAULT_ROOM_WIDTH = 10.0f; // Default width of a room
@@ -41,6 +42,7 @@ class Room : public ofNode{
         virtual void update(float deltaTime);
 
         bool isInside(const ofNode& other) const;
+        virtual inline bool getVisited() const { return visited; }
 
         glm::vec3 toLocal(const glm::vec3& world) const;
         glm::vec3 getCenter() const;
@@ -53,6 +55,7 @@ class Room : public ofNode{
         float height = DEFAULT_ROOM_HEIGHT;
         const float width, length;
         const bool window;
+        bool visited = false;
         
         // Doors
         Door* mainDoor;
@@ -81,6 +84,9 @@ class Room : public ofNode{
         ofShader lightShader; // TODO: Make light shader for each room, then remove global one
 	    const ofColor lightColor = ofColor::lightGoldenRodYellow;
 
+        // Audio Helper
+        inline bool muffled() const { return !(isInside(player) || isDoorOpen()); }
+
         // Player reference
         const Player& player;
 };
@@ -94,6 +100,8 @@ class Entryway : public Room {
         ~Entryway() = default;
 
         virtual void setup() override;
+
+        virtual inline bool getVisited() const override { return false; }
 
         virtual void generateQuads() override;
     private:
@@ -109,6 +117,8 @@ class Hallway : public Room {
         ~Hallway() = default;
 
         virtual void setup() override;
+
+        virtual inline bool getVisited() const override { return false; }
 
         virtual void generateQuads() override;
 };
@@ -159,6 +169,27 @@ class GrandHall : public EventRoom {
         // ofTexture carpetTex;
 
         ofShader sse;
+};
+
+class OldMan : public EventRoom {
+    public:
+        OldMan(const Player& player, float width, float length, glm::vec2 position);
+        OldMan(const Player& player, glm::vec2 position);
+
+        virtual void setup() override;
+
+        virtual void update(float deltaTime) override;
+        virtual void draw() const override;
+
+    private:
+        void event() override;
+
+        float initialDistance;
+
+        GameSound snoring, pleading, yelling;
+
+        mutable AnimatedModel guy;
+        mutable ofxAssimpModelLoader bed;
 };
 
 // Test room. Unused in release.

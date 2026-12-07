@@ -1,10 +1,9 @@
 #version 330
 
 // base vertex shader for lighting code
-uniform mat4 modelMatrix;               // object -> world
-uniform mat4 modelViewProjectionMatrix; // object -> clip
+uniform mat4 modelMatrix;
+uniform mat4 modelViewProjectionMatrix;
 
-// Attribute locations bound by ofShader::bindDefaults():
 // position = 0, color = 1, normal = 2, texcoord = 3
 in vec4 position;
 in vec4 color;

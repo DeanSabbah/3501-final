@@ -113,6 +113,7 @@ void Room::generateQuads() {
 }
 
 void Room::update(float deltaTime) {
+    if(isInside(player)) visited = true;
     for(auto d : doors) {
         d->update(deltaTime);
     }

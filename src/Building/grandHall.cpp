@@ -31,6 +31,7 @@ void GrandHall::setup() {
     mainDoor = new DoubleDoor();
     mainDoor->setParent(*this);
     mainDoor->setPosition(width/2 - mainDoor->getWidth()/2, 0.0f, 0.0f); // Centered on front wall, in the cut generateQuads makes
+    mainDoor->lock();
     doors.push_back(mainDoor);
 
     if(lightSwitch.load("data/Sound/GrandHall/soundreality-switch-trimmed.mp3")) {

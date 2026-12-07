@@ -67,10 +67,9 @@ void SingleDoor::update(float deltaTime) {
     // Opens outwards
     // currentAngle += (-1 + open * 2) * fmin(OPEN_ANGLE_DEGREES * open - currentAngle * (-1 + open * 2), swingSpeed * deltaTime);
     // Open inwards
-    if(GameClock::time - (swingTimer + swingSpeed) >= 0.01f) {
-        swingTimer = std::numeric_limits<float>::max();
-        if(locked) soundQueue.push_back(&lockSound);
-    }
+    // if(GameClock::time - (swingTimer + swingSpeed) >= 0.01f) {
+    //     swingTimer = std::numeric_limits<float>::max();
+    // }
 
     currentAngle += (1 - open * 2) * fmin(OPEN_ANGLE_DEGREES * (open) - currentAngle * (1 - open * 2), swingSpeed * OPEN_ANGLE_DEGREES * deltaTime);
 
