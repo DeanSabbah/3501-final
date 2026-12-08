@@ -22,11 +22,11 @@ public:
 	fg.clear();
 	fg.setFilled(false);
 	fg.setStrokeWidth(1);
-	fg.setStrokeColor(thisFillColor);
+	fg.setStrokeColor(ofColor::white);
 	fg.rectangle(b.getPosition(), b.getWidth(), b.getHeight());
 
 	cross.clear();
-	cross.setStrokeColor(thisTextColor);
+	cross.setStrokeColor(ofColor::crimson);
 	cross.setStrokeWidth(2);
 	cross.setFilled(false);
 	cross.rectangle(b.getPosition(), b.getWidth(), b.getHeight());

@@ -39,7 +39,7 @@ void OldMan::setup() {
         guy.addAnimationsFrom("models/OldMan/Old Man Idle.fbx");
         guy.disableMaterials();
     }
-    glm::vec3 pos = getPosition() + glm::vec3(3.85, 0.35, 4.9); 
+    glm::vec3 pos = getPosition() + glm::vec3(3.85, 0.25, 4.9); 
     guy.setPosition(pos.x, pos.y, pos.z); // On top of mattress
     guy.setRotation(0, 180, 0, 0, 1);
     guy.setScale(0.000014, 0.000014, 0.000014); // Dude is a titan 😭
