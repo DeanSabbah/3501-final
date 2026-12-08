@@ -1,6 +1,6 @@
 ﻿#include "Skybox/CubeMap.h"
 
-CubeMap::CubeMap(const std::string& folder, float _size) : size(_size) {
+CubeMap::CubeMap(const Player& _player, const std::string& folder, float _size) : size(_size), player(_player) {
     setup();
 }
 
@@ -19,22 +19,29 @@ void CubeMap::setup() {
 
 void CubeMap::draw() const {
     skyShader.begin();
+
+	skyShader.setUniform1f("t", GameClock::time);
+    skyShader.setUniform3f("lightPos", player.getFire().getGlobalPosition());
+    skyShader.setUniform3f("viewPos", player.getGlobalPosition());
+	skyShader.setUniform3f("lightColor", ofColor::lightGoldenRodYellow);
+    skyShader.setUniform1f("lightRadius", 10.0f);
+
     skyTex.bind();
     skyMesh.draw();
     skyTex.unbind();
     skyShader.end();
 }
 
-// Shouldn't really need normals or anything
-// Might need to add them if I add assets like trees or smt tho
 void CubeMap::addFace(glm::vec3 tl, glm::vec3 tr, glm::vec3 bl, glm::vec3 br, int faceIndex) {
     const float u0 = faceIndex / 6.0f, u1 = (faceIndex + 1) / 6.0f;
     const auto start = skyMesh.getNumVertices();
 
-    skyMesh.addVertex(tl); skyMesh.addTexCoord({u0, 0});
-    skyMesh.addVertex(tr); skyMesh.addTexCoord({u1, 0});
-    skyMesh.addVertex(bl); skyMesh.addTexCoord({u0, 1});
-    skyMesh.addVertex(br); skyMesh.addTexCoord({u1, 1});
+    const glm::vec3 n = glm::normalize(glm::cross(bl - tl, tr - tl));
+
+    skyMesh.addVertex(tl); skyMesh.addTexCoord({u0, 0}); skyMesh.addNormal(n);
+    skyMesh.addVertex(tr); skyMesh.addTexCoord({u1, 0}); skyMesh.addNormal(n);
+    skyMesh.addVertex(bl); skyMesh.addTexCoord({u0, 1}); skyMesh.addNormal(n);
+    skyMesh.addVertex(br); skyMesh.addTexCoord({u1, 1}); skyMesh.addNormal(n);
 
     skyMesh.addTriangle(start, start + 1, start + 2);
     skyMesh.addTriangle(start + 1, start + 3, start + 2);

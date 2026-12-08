@@ -1,6 +1,6 @@
 #include "Levels/Level.h"
 
-WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel) {
+WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), skybox(player) {
     //setup();
 }
 
