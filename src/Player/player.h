@@ -29,6 +29,9 @@ public:
 	inline float getActionRange() const { return actionRange; }
 	inline std::function<void ()> getAction() { return action; }
 
+	inline void setFreeze(bool _freeze) { freeze = _freeze; }
+	inline void movePlayer(glm::vec3& _position) { setPosition(_position); position = _position; }
+
 	inline void itsJover() { endTimes = true; }
 	inline void setDebuff(float val) { debuff = ofClamp(val, 1, 100); }
 
@@ -60,7 +63,11 @@ private:
 	float footStepTimer = 0.0f, stepCooldown = 0.5f; // Timer to track time since last footstep sound
 	bool lastFoot = false;
 
-	// End vars
+	// Room Flags
+	// British
+	bool freeze = false;
+
+	// Final
 	bool endTimes = false;
 	float debuff = 1.0f;
 

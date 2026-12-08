@@ -18,17 +18,24 @@ void WorldLevel::setup() {
     rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -7.5f)));
     
     Hallway* hall = new Hallway(player, {2.5, -12.5001});
-    hall->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
+    hall->rotate(glm::angleAxis(glm::radians(-90.0f), glm::vec3(0, 1, 0)));
     rooms.push_back(hall);
 
     OldMan* oldRoom = new OldMan(player, {-17.5, -7.5});
     rooms.push_back(oldRoom);
     interestRooms++;
     
+    BritishRoom* brit = new BritishRoom(player, {2.5, -12.5002});
+    brit->rotate(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 1, 0)));
+    brit->bindPlayerFreeze(std::bind(&Player::setFreeze, &player, std::placeholders::_1));
+    brit->bindPlayerMove(std::bind(&Player::movePlayer, &player, std::placeholders::_1));
+    rooms.push_back(brit);
+    interestRooms++;
+
     finalRoom = new GrandHall(player, glm::vec2(-17.5001f, -22.5f));
     finalRoom->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
     rooms.push_back(finalRoom);
-    
+
     // rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
 
     skybox.setup();
@@ -97,7 +104,7 @@ void WorldLevel::draw() {
 
     player.begin();
 
-    // if(!finalRoom->getTriggered())
+    skybox.draw();
 
     for (Room* r : rooms) {
         r->draw();
@@ -108,8 +115,6 @@ void WorldLevel::draw() {
         player.draw();
         player.getFire().draw();
     }
-
-    skybox.draw();
     
     player.end();
     sseFbo.end();

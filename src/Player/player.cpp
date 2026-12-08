@@ -52,7 +52,7 @@ void Player::update(float deltaTime) {
 	move.y = 0.0f; // Lock y movement
 
 	if (glm::length(move) > 0.0f) {
-		move = glm::normalize(move) * (speed / debuff) * deltaTime;
+		move = glm::normalize(move) * (speed / debuff) * (!freeze) * deltaTime;
 
 		const glm::vec3 target = position + move;
 		if (!isColliding(target)) {

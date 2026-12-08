@@ -156,6 +156,10 @@ glm::vec3 Room::toLocal(const glm::vec3& world) const {
     return glm::vec3(glm::inverse(getGlobalTransformMatrix()) * glm::vec4(world, 1.0f));
 }
 
+glm::vec3 Room::toWorld(const glm::vec3& local) const {
+    return glm::vec3(getGlobalTransformMatrix() * glm::vec4(local, 1.0f));
+}
+
 glm::vec3 Room::getCenter() const {
     return glm::vec3(getGlobalTransformMatrix() * glm::vec4(width / 2.0f, 0.0f, length / 2.0f, 1.0f));
 }
