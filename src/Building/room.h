@@ -203,6 +203,7 @@ class BritishRoom : public EventRoom {
 
         virtual void update(float deltaTime) override;
         virtual void draw() const override;
+        virtual void setLightUniforms() const override;
 
         inline void bindPlayerFreeze(std::function<void (bool)> setFreeze) { setPlayerFreeze = setFreeze; }
         inline void bindPlayerMove(std::function<void (glm::vec3&)> setPosition) { movePlayer = setPosition; }

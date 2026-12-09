@@ -13,6 +13,8 @@ uniform vec3 viewPos;
 uniform vec3 lightColor;
 uniform vec3 ceilingLightColor;
 uniform vec3 objectColor;
+uniform mat4 roomInverse; // World -> room-local
+uniform vec3 roomSize;    // (width, height, length) in room-local space
 
 out vec4 fragColor;
 
@@ -48,10 +50,10 @@ void main()
     // diffuse = 0; // option for testing
 
     // Specular - Ceiling
-    specularStrength = 0.5;
+    specularStrength = 0.8;
     // vec3 R = normalize(-L + 2.0*N*dot(L,N));
     // float spec = pow(max(dot(V, R), 0.0), 8);
-    normalize(L + V);
+    H = normalize(L + V);
     spec = (dot(N, L) > 0.0) ? pow(max(dot(N, H), 0.0), 64.0) : 0.0;
     float specularC = specularStrength * spec;
 	//specular = 0; // option for testins
@@ -68,7 +70,15 @@ void main()
     float atten = clamp(1.0 - dist / lightRadius, 0.0, 1.0);
     atten = atten * atten;
     
-    vec3 result = (ambient + (diffuse + specular + flicker) * atten + (diffuseC + specularC) * atten) * tex_result.rgb * lightColor * ceilingLightColor;
+    // Only illuminate interior
+    vec3 probe = (roomInverse * vec4(FragPos + N * 0.05, 1.0)).xyz;
+    bool facesInside = all(greaterThanEqual(probe, vec3(0.0))) && all(lessThanEqual(probe, roomSize));
+
+    vec3 result;
+    if (facesInside)
+        result = (ambient + (diffuse + specular + flicker) * atten/2 + (1.2 * diffuseC + specularC) * atten * 2) * tex_result.rgb * lightColor * ceilingLightColor;
+    else
+        result = (diffuse + specular + flicker) * atten * tex_result.rgb * lightColor; // Same as Rooms/Hallway/light.frag
     fragColor = vec4(result.rgb, 1.0);
     // fragColor = vec4(vec3(atten), 1.0); // Option for testing light attenuation
     // fragColor = vec4(vec3(length(Normal)), 1.0); // Check normal length

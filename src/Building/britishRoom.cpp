@@ -62,7 +62,7 @@ void BritishRoom::setup() {
         table.disableMaterials();
     }
 
-    pos = getLocalCenter(); // Middle of room
+    pos = getLocalCenter() + glm::vec3(0, 0.01, 0); // Middle of room
     table.setPosition(pos.x, pos.y, pos.z);
     table.setRotation(0, 180, 0, 0.001, 1);
     table.setRotation(1, 90, 0, 1, 0);
@@ -73,7 +73,6 @@ void BritishRoom::setup() {
     } else {
         ofLogNotice("BritishRoom") << "Table set model loaded";
         light.setScaleNormalization(false);
-        light.disableMaterials();
     }
 
     pos = getLocalCenter() + glm::vec3(0, DEFAULT_ROOM_HEIGHT - 0.25, 0);
@@ -123,7 +122,7 @@ void BritishRoom::update(float deltaTime) {
         guy.setPosition(guyPos.x, guyPos.y, guyPos.z); // Room-local, drawn under the room's transform
     }
 
-    if(inProgress || (!eventTriggered && isInside(player)))
+    if(inProgress || (!eventTriggered && isInside(player) && glm::distance2(player.getPosition(), mainDoor->getGlobalPosition()) > 5))
         event();
 }
 
@@ -132,8 +131,6 @@ void BritishRoom::draw() const {
 
     lightShader.begin();
     setLightUniforms();
-    lightShader.setUniform3f("ceilingLightPos", toWorld(light.getPosition()));
-    lightShader.setUniform3f("ceilingLightColor", ofColor::lightYellow);
 
     jack.bind();
     jackPlane.draw();
@@ -149,6 +146,15 @@ void BritishRoom::draw() const {
     ofPopMatrix();
 
     lightShader.end();
+}
+
+// Called by Room::draw() too, so walls and doors get these before they're drawn
+void BritishRoom::setLightUniforms() const {
+    Room::setLightUniforms();
+    lightShader.setUniform3f("ceilingLightPos", toWorld(light.getPosition()));
+    lightShader.setUniform3f("ceilingLightColor", ofColor::lightYellow);
+    lightShader.setUniformMatrix4f("roomInverse", glm::inverse(getGlobalTransformMatrix()));
+    lightShader.setUniform3f("roomSize", glm::vec3(width, height, length));
 }
 
 void BritishRoom::guyLookAt(const glm::vec3& worldTarget) {
