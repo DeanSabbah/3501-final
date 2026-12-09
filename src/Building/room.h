@@ -83,7 +83,7 @@ class Room : public ofNode{
         ofMesh floorMesh, ceilingMesh, wallMesh;
 
         // Shader
-        ofShader lightShader; // TODO: Make light shader for each room, then remove global one
+        ofShader lightShader;
 	    const ofColor lightColor = ofColor::lightGoldenRodYellow;
 
         // Audio Helper

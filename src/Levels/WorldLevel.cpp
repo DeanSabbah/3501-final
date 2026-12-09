@@ -114,6 +114,7 @@ void WorldLevel::draw() {
     player.end();
     sseFbo.end();
 
+    // TODO: Make dynamic. Needs to be able to handle different sse
     if(finalRoom->getTriggered()) {
         ofShader& sse = finalRoom->getSse();
         sse.begin();
@@ -134,7 +135,7 @@ void WorldLevel::draw() {
     sseFbo.getTexture().unbind();
     ofEnableDepthTest();
 
-    if(finalRoom->getComplete()) {
+    if(finalRoom->getTriggered()) {
         finalRoom->getSse().end();
     }
     

@@ -92,6 +92,7 @@ void GrandHall::draw() const {
     }
 
     lightShader.end();
+    
     silhouette->draw();
 }
 
@@ -127,7 +128,7 @@ void GrandHall::event() {
             eventState++;
             break;
         case 2:
-            if((distance2(player.getPosition() * glm::vec3(1, 0, 1), silhouette->getGlobalPosition() * glm::vec3(1, 0, 1)) > 0.5f)) return;
+            if((distance2(player.getPosition() * glm::vec3(1, 0, 1), silhouette->getGlobalPosition() * glm::vec3(1, 0, 1)) > 1.0f)) return;
             
             signalGameOver();
             inProgress = false;

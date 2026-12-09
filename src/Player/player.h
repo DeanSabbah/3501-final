@@ -49,7 +49,6 @@ private:
 	const float lightRadius = 35.0f;
 	const ofColor lightColor = ofColor::lightGoldenRodYellow;
 
-	// TODO: Move this to rooms
 	// NOTE: Maybe player should retain it's own shader, and rooms should have their own shader.
 	// NOTE: Maybe this should be a reference to the room the player is currently in's shader
 	ofShader lightShader;

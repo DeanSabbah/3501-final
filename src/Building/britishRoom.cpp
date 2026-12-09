@@ -71,7 +71,7 @@ void BritishRoom::setup() {
     if(!light.load("models/British/ceiling_light.glb")) {
         ofLogError("BritishRoom") << "Loading table set model failed";
     } else {
-        ofLogNotice("BritishRoom") << "Table set model loaded";
+        ofLogNotice("BritishRoom") << "Ceiling light model loaded";
         light.setScaleNormalization(false);
     }
 
@@ -97,12 +97,12 @@ void BritishRoom::setup() {
     if(!mind.load("Sound/British/mind.mp3")) {
         ofLogError("BritishRoom") << "Loading music sound failed";
     } else {
-        ofLogNotice("BritishRoom") << "Music sound loaded";
+        ofLogNotice("BritishRoom") << "Mind sound loaded";
     }
     if(!wanker.load("Sound/British/wanker.mp3")) {
         ofLogError("BritishRoom") << "Loading music sound failed";
     } else {
-        ofLogNotice("BritishRoom") << "Music sound loaded";
+        ofLogNotice("BritishRoom") << "Wanker sound loaded";
     }
 }
 
