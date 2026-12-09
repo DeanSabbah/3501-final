@@ -15,7 +15,7 @@ uniform float lightStrength;
 out vec4 fragColor;
 
 void main() {
-    float ambient = lightStrength / 200.0; // LightStrength will probably be 10 when it's on
+    float ambient = lightStrength / 250.0; // LightStrength will probably be 10 when it's on
 
     vec3 baseColor = useTexture != 0 ? texture(tex0, Texcoord).rgb : objectColor;
 
@@ -41,6 +41,10 @@ void main() {
     const float brightness = 2.5;
     float spot = cone * brightness * (diffuse + specular);
 
-    vec3 result = (ambient + spot) * baseColor * lightColor;
+    // Make top of room fade to black
+    const float fadeStart = 6.0, fadeEnd = 10.0;
+    float darken = 1.0 - smoothstep(fadeStart, fadeEnd, FragPos.y);
+
+    vec3 result = (ambient + spot) * baseColor * lightColor * darken;
     fragColor = vec4(result, 1.0);
 }

@@ -113,6 +113,7 @@ void GrandHall::event() {
                 ofLogError("GrandHall") << "Loading new light shader failed";
             } else ofLogNotice("GrandHall") << "New light shader loaded";
             
+            SoundManager::stopAll();
             whoosh.play();
 
             eventState++;
