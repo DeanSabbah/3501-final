@@ -1,17 +1,17 @@
 #include "Levels/Level.h"
 
-WorldLevel::WorldLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), skybox(player) {
+GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), skybox(player) {
     //setup();
 }
 
-void WorldLevel::setup() {
-    ofLogNotice("WorldLevel") << "Setting up WorldLevel.";
+void GameLevel::setup() {
+    ofLogNotice("GameLevel") << "Setting up GameLevel.";
     ofHideCursor();
 
-    player.setIsColliding(std::bind(&WorldLevel::checkRoomCollision, this, std::placeholders::_1));
+    player.setIsColliding(std::bind(&GameLevel::checkRoomCollision, this, std::placeholders::_1));
     player.reset();
 
-    ofLogVerbose("WorldLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
+    ofLogVerbose("GameLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
 
     interestRooms = 0;
 
@@ -39,7 +39,9 @@ void WorldLevel::setup() {
     finalRoom->bindSignalGameover([this]() -> void { gameOverSlot(); });
     rooms.push_back(finalRoom);
 
-    // rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
+    // TestRoom* test = new TestRoom(player, true,  glm::vec2(-15.0f, -30.0f));
+    // test->rotate(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 1, 0)));    
+    // rooms.push_back(test);
 
     skybox.setup();
 
@@ -56,10 +58,10 @@ void WorldLevel::setup() {
 
     // silhouette = finalRoom->getSihlouette();
 
-    ofLogNotice("WorldLevel") << "WorldLevel setup complete.";
+    ofLogNotice("GameLevel") << "GameLevel setup complete.";
 }
 
-void WorldLevel::update(float deltaTime) {
+void GameLevel::update(float deltaTime) {
     if(gameOver) selectLevel(2);
      
     player.update(deltaTime);
@@ -78,7 +80,7 @@ void WorldLevel::update(float deltaTime) {
                 player.setClosestDoorDistance(dist);
                 
                 if(dist <= player.getActionRange()) {
-                    // ofLogVerbose("WorldLevel") << "Player is near a door at position: " << d->getGlobalPosition().x << ", " << d->getGlobalPosition().z;
+                    // ofLogVerbose("GameLevel") << "Player is near a door at position: " << d->getGlobalPosition().x << ", " << d->getGlobalPosition().z;
                     player.setAction([d]() {
                         d->setOpen(!d->isOpen());
                     });
@@ -92,7 +94,7 @@ void WorldLevel::update(float deltaTime) {
     if(roomsVisited >= interestRooms && !finalRoom->getTriggered() && finalRoom->getMainDoor()->isLocked()) finalRoom->getMainDoor()->unlock();
 }
 
-void WorldLevel::draw() {
+void GameLevel::draw() {
     sseFbo.begin();
     ofClear(0, 0, 0, 255);
     ofEnableDepthTest();
@@ -156,8 +158,8 @@ void WorldLevel::draw() {
     }
 }
 
-void WorldLevel::exit() {
-    ofLogVerbose("WorldLevel") << "Exiting WorldLevel and cleaning up resources.";
+void GameLevel::exit() {
+    ofLogVerbose("GameLevel") << "Exiting GameLevel and cleaning up resources.";
 
     for( auto room : rooms) {
         delete room;
@@ -166,20 +168,20 @@ void WorldLevel::exit() {
     rooms.clear();
 }
 
-bool WorldLevel::checkRoomCollision(const glm::vec3& other) {
+bool GameLevel::checkRoomCollision(const glm::vec3& other) {
     for (const Room* r : rooms) {
         const float reach = 0.5f * std::sqrt(r->getWidth() * r->getWidth() + r->getLength() * r->getLength()) + DEFAULT_DOOR_WIDTH;
         const glm::vec3 center = r->getCenter();
         if (distance2(glm::vec2(other.x, other.z), glm::vec2(center.x, center.z)) < reach * reach && r->isColliding(other)) {
-            ofLogVerbose("WorldLevel") << "Collision detected with room at position: " << r->getPosition().x << ", " << r->getPosition().z;
-            ofLogVerbose("WorldLevel") << "Player position: " << other.x << ", " << other.z;
+            ofLogVerbose("GameLevel") << "Collision detected with room at position: " << r->getPosition().x << ", " << r->getPosition().z;
+            ofLogVerbose("GameLevel") << "Player position: " << other.x << ", " << other.z;
             return true;
         }
     }
     return false;
 }
 
-void WorldLevel::makeQuad() {
+void GameLevel::makeQuad() {
     quad.setMode(OF_PRIMITIVE_TRIANGLE_STRIP);
 
     // Top Left

@@ -90,9 +90,9 @@ private:
 	void menuPressed();
 };
 
-class WorldLevel : public Level {
+class GameLevel : public Level {
 public:
-	WorldLevel(Player& _player, std::function<void(int)> _selectLevel);
+	GameLevel(Player& _player, std::function<void(int)> _selectLevel);
 	virtual void setup();
 	virtual void update(float deltaTime);
 	virtual void draw();
