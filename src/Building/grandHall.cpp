@@ -74,44 +74,65 @@ void GrandHall::setLightUniforms() const {
     Room::setLightUniforms();
 
     if(eventTriggered)
-        lightShader.setUniform3f("lightPos", glm::vec3(getGlobalTransformMatrix() * glm::vec4(width/2, height, length/2, 1.0f)));
+        lightShader.setUniform3f("lightPos", getCenter() + glm::vec3(0, height, 0));
     else
         lightShader.setUniform3f("lightPos", player.getGlobalPosition());
-    lightShader.setUniform1f("lightStrength", getComplete() * 10);
+    lightShader.setUniform1f("lightStrength", (eventState == 2) * 10);
     lightShader.setUniform1i("useTexture", 1); 
 }
 
 void GrandHall::draw() const {
+    lightShader.begin();
+    setLightUniforms();
+
     Room::draw(); 
 
-    if(eventTriggered) {
-        lightShader.begin();
+    if(eventState == 2) {
         player.draw(&lightShader);
-        lightShader.end();
     }
 
+    lightShader.end();
     silhouette->draw();
 }
 
 void GrandHall::event() {
-    if(!eventTriggered) {
-        eventTriggered = true;
-        inProgress = true;
-        eventTime = GameClock::time;
+    switch(eventState) {
+        case 0:
+            eventTriggered = true;
+            inProgress = true;
+            eventTime = GameClock::time;
 
-        mainDoor->setOpen(false);
-        mainDoor->lock();
+            notifyJover();
+            updateDebuff(15 - glm::distance(player.getPosition(), silhouette->getGlobalPosition()));
 
-        if(!lightShader.load("shaders/Rooms/GrandHall/light")) {
-            ofLogError("GrandHall") << "Loading new light shader failed";
-        } else ofLogNotice("GrandHall") << "New light shader loaded";
-        whoosh.play();
-    }
+            mainDoor->setOpen(false);
+            mainDoor->lock();
 
-    if(GameClock::time - eventTime > eventLen) {
-        inProgress = false;
-        silhouette->toggleActive();
-        lightSwitch.play();
-        hum.play();
+            if(!lightShader.load("shaders/Rooms/GrandHall/light")) {
+                ofLogError("GrandHall") << "Loading new light shader failed";
+            } else ofLogNotice("GrandHall") << "New light shader loaded";
+            
+            whoosh.play();
+
+            eventState++;
+            break;
+        case 1:
+            if(!(GameClock::time - eventTime > eventLen)) return;
+            eventTime = std::numeric_limits<float>::max();
+
+            silhouette->toggleActive();
+            lightSwitch.play();
+            hum.play();
+
+            eventState++;
+            break;
+        case 2:
+            if((distance2(player.getPosition() * glm::vec3(1, 0, 1), silhouette->getGlobalPosition() * glm::vec3(1, 0, 1)) > 0.5f)) return;
+            
+            signalGameOver();
+            inProgress = false;
+
+            eventState++;
+            break;
     }
 }

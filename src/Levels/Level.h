@@ -100,7 +100,10 @@ public:
 	virtual void exit();
 private:
 	bool checkRoomCollision(const glm::vec3& other);
+	inline void gameOverSlot() { gameOver = true;};
 	
+	bool gameOver = false;
+
 	void makeQuad();
 
 	vector<Room*> rooms;
@@ -109,8 +112,6 @@ private:
 	GrandHall* finalRoom; // Special
 
 	CubeMap skybox;
-
-	Silhouette* silhouette;
 
 	ofFbo sseFbo;
 	ofMesh quad;

@@ -88,18 +88,17 @@ void Player::draw(const ofShader* shader) const {
 		return;
 	}
 
-	if(!endTimes) {
-		lightShader.begin();
-		lightShader.setUniform1f("t", GameClock::time);
-		lightShader.setUniform3f("lightColor", lightColor);
-		lightShader.setUniform3f("lightPos", getFire().getGlobalPosition());
-		lightShader.setUniform3f("viewPos", getGlobalPosition());
-	}
+	lightShader.begin();
+	lightShader.setUniform1f("t", GameClock::time);
+	lightShader.setUniform3f("lightColor", lightColor);
+	lightShader.setUniform3f("lightPos", getFire().getGlobalPosition());
+	lightShader.setUniform3f("viewPos", getGlobalPosition());
 
 	armAndHand.draw();
 
-	if(!endTimes)
-		lightShader.end();
+	lightShader.end();
+
+	armAndHand.getFire().draw();
 }
 
 void Player::mouseMoved(int x, int y) {

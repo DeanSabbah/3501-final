@@ -42,6 +42,15 @@ void Entryway::setup() {
     ofLogVerbose("Entryway") << "Entryway done setting up";
 }
 
+void Entryway::draw() const {
+    lightShader.begin();
+    setLightUniforms();
+
+    Room::draw();
+
+    lightShader.end();
+}
+
 // TODO: Add volume to wall. Paper thin looks ugly, but not a priority
 // Special case for entryway: back wall and front wall have doors
 void Entryway::generateQuads() {

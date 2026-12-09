@@ -128,10 +128,6 @@ void Room::setLightUniforms() const {
 }
 
 void Room::draw() const {
-    lightShader.begin();
-
-    setLightUniforms();
-
     ofPushMatrix();
     ofMultMatrix(getGlobalTransformMatrix());
     floorTexture.bind();
@@ -148,8 +144,6 @@ void Room::draw() const {
     ofPopMatrix();
 
     for (auto d : doors) d->draw();
-
-    lightShader.end();
 }
 
 glm::vec3 Room::toLocal(const glm::vec3& world) const {

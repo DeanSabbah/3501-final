@@ -102,10 +102,12 @@ class Entryway : public Room {
         ~Entryway() = default;
 
         virtual void setup() override;
-
-        virtual inline bool getVisited() const override { return false; }
+        
+        virtual void draw() const override;
 
         virtual void generateQuads() override;
+
+        virtual inline bool getVisited() const override { return false; }
     private:
         Door* entryDoor;
 };
@@ -120,9 +122,11 @@ class Hallway : public Room {
 
         virtual void setup() override;
 
-        virtual inline bool getVisited() const override { return false; }
+        virtual void draw() const override;
 
         virtual void generateQuads() override;
+
+        virtual inline bool getVisited() const override { return false; }
 };
 
 /* -------------------------- EVENT ROOMS -------------------------- */
@@ -137,6 +141,7 @@ class EventRoom : public Room {
         inline bool getComplete() const {return eventTriggered && !inProgress; }
     protected:
         virtual void event() = 0;
+        int eventState = 0;
 
         // States:
         // - Triggered and inProgress == False: Not triggered yet
@@ -160,6 +165,15 @@ class GrandHall : public EventRoom {
         inline Silhouette* getSihlouette() { return silhouette; }
 
         inline ofShader& getSse() { return sse; }
+
+        inline void bindJover(std::function<void()> _notifyJover) { notifyJover = _notifyJover; }
+        inline void bindUpdateDebuff(std::function<void(float)> _updateDebuff) { updateDebuff =  _updateDebuff; }
+        inline void bindSignalGameover(std::function<void()> _signal) { signalGameOver = _signal; }
+
+        // Lol, signal, update and notify 😆
+        std::function<void()> notifyJover;
+        std::function<void(float)> updateDebuff;
+        std::function<void()> signalGameOver;
     private:
         void event() override;
 
@@ -212,8 +226,6 @@ class BritishRoom : public EventRoom {
 
         // Turns the guy around Y so he faces a world-space point
         void guyLookAt(const glm::vec3& worldTarget);
-
-        int eventState = 0;
 
         float initialDistance; // For radio
         const float speed = 5.0f; // For guy

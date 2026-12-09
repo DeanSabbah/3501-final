@@ -34,6 +34,9 @@ void WorldLevel::setup() {
 
     finalRoom = new GrandHall(player, glm::vec2(-17.5001f, -22.5f));
     finalRoom->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
+    finalRoom->bindJover([this]() -> void { player.itsJover(); });
+    finalRoom->bindUpdateDebuff([this](float debuff) -> void { player.setDebuff(debuff); });
+    finalRoom->bindSignalGameover([this]() -> void { gameOverSlot(); });
     rooms.push_back(finalRoom);
 
     // rooms.push_back(new TestRoom(player, true,  glm::vec2(-15.0f, -15.0f)));
@@ -51,16 +54,13 @@ void WorldLevel::setup() {
 
     makeQuad();
 
-    silhouette = finalRoom->getSihlouette();
+    // silhouette = finalRoom->getSihlouette();
 
     ofLogNotice("WorldLevel") << "WorldLevel setup complete.";
 }
 
 void WorldLevel::update(float deltaTime) {
-    if(finalRoom->getComplete()) {
-        player.itsJover(); // Have to do it here because SOMEONE made the room's player reference const. And SOMEONE doesn't want to change it...
-        player.setDebuff(15 - glm::distance(player.getPosition(), silhouette->getGlobalPosition()));
-    }
+    if(gameOver) selectLevel(2);
      
     player.update(deltaTime);
 
@@ -87,12 +87,7 @@ void WorldLevel::update(float deltaTime) {
             }
         }
     }
-
-    // Game ends when player gets caught by the silhouette
-    if(silhouette->isActive() && length2(player.getPosition() * glm::vec3(1, 0, 1) - silhouette->getGlobalPosition() * glm::vec3(1, 0, 1)) < 0.2f) {
-        // Game over
-        selectLevel(2);
-    }
+    
     // Only unlock before the final event; once it triggers it locks the door itself and it must stay locked
     if(roomsVisited >= interestRooms && !finalRoom->getTriggered() && finalRoom->getMainDoor()->isLocked()) finalRoom->getMainDoor()->unlock();
 }
@@ -113,13 +108,13 @@ void WorldLevel::draw() {
     // Player
     if(!finalRoom->getTriggered()) {
         player.draw();
-        player.getFire().draw();
+        // player.getFire().draw();
     }
     
     player.end();
     sseFbo.end();
 
-    if(finalRoom->getComplete()) {
+    if(finalRoom->getTriggered()) {
         ofShader& sse = finalRoom->getSse();
         sse.begin();
         sse.setUniformMatrix4f("cameraViewProjection", player.getModelViewProjectionMatrix());

@@ -36,6 +36,15 @@ void Hallway::setup() {
     ofLogVerbose("Hallway") << "Hallway done setting up";
 }
 
+void Hallway::draw() const {
+    lightShader.begin();
+    setLightUniforms();
+
+    Room::draw();
+
+    lightShader.end();
+}
+
 void Hallway::generateQuads() {
     floorMesh.clear();
     ceilingMesh.clear();

@@ -127,10 +127,10 @@ void BritishRoom::update(float deltaTime) {
 }
 
 void BritishRoom::draw() const {
-    Room::draw();
-
     lightShader.begin();
     setLightUniforms();
+
+    Room::draw();
 
     jack.bind();
     jackPlane.draw();
@@ -170,43 +170,58 @@ void BritishRoom::guyLookAt(const glm::vec3& worldTarget) {
 }
 
 void BritishRoom::event() {
-    if(eventState == 0 && !eventTriggered) {
-        ofLogNotice("BritishRoom") << "Event triggered";
-        eventTriggered = true;
-        inProgress = true;
-        ofLogVerbose("BritishRoom") << "Starting walking animation";
-        guy.getAnimation(3).setLoopState(OF_LOOP_NORMAL);
-        guy.getAnimation(3).play();
-        guyLookAt(toWorld(targetPos));
-        move = true;
-        ofLogVerbose("BritishRoom") << "Freezing player movement";
-        setPlayerFreeze(true);
-        eventState++;
-    } else if (eventState == 1 && !move) {
-        guyLookAt(player.getPosition());
-        guy.stopAllAnimations();
-        guy.getAnimation(0).setLoopState(OF_LOOP_NORMAL);
-        guy.getAnimation(0).play();
+    switch(eventState) {
+        case 0:
+            ofLogNotice("BritishRoom") << "Event triggered";
+            eventTriggered = true;
+            inProgress = true;
 
-        mind.play();
-        eventState++;
-    } else if(eventState == 2 && !mind.isPlaying()) {
-        guy.stopAllAnimations();
-        // Kick annimation
-        guy.getAnimation(1).play();
-        eventState++;
-    }else if(eventState == 3) {
-        const glm::vec3 target = toWorld(playerTarget);
-        glm::vec3 pos = player.getPosition() + (target - player.getPosition()) * speed * GameClock::delta;
-        movePlayer(pos);
-        if(glm::distance(player.getPosition(), toWorld(playerTarget)) < 0.1) {
-            ofLogNotice("BritishRoom") << "Event complete";
+            ofLogVerbose("BritishRoom") << "Starting walking animation";
+            guy.getAnimation(3).setLoopState(OF_LOOP_NORMAL);
+            guy.getAnimation(3).play();
+            guyLookAt(toWorld(targetPos));
+            move = true;
 
-            wanker.play();
-            mainDoor->setOpen(false);
-            mainDoor->lock();
-            setPlayerFreeze(false);
-            inProgress = false;
-        }
+            ofLogVerbose("BritishRoom") << "Freezing player movement";
+            setPlayerFreeze(true);
+
+            eventState++;
+            break;
+        case 1:
+            if(move) return; // Wait for guy to stop moving
+
+            guyLookAt(player.getPosition());
+            guy.stopAllAnimations();
+            guy.getAnimation(0).setLoopState(OF_LOOP_NORMAL);
+            guy.getAnimation(0).play();
+
+            mind.play();
+
+            eventState++;
+            break;
+        case 2:
+            if(mind.isPlaying()) return; // Wait for guy to finish talking
+
+            guy.stopAllAnimations();
+            // Kick annimation
+            guy.getAnimation(1).play();
+            eventState++;
+            break;
+        case 3:
+            const glm::vec3 target = toWorld(playerTarget);
+            glm::vec3 pos = player.getPosition() + (target - player.getPosition()) * speed * GameClock::delta;
+            movePlayer(pos);
+            if(glm::distance(player.getPosition(), toWorld(playerTarget)) < 0.1) {
+                ofLogNotice("BritishRoom") << "Event complete";
+
+                wanker.play();
+                mainDoor->setOpen(false);
+                mainDoor->lock();
+                setPlayerFreeze(false);
+                inProgress = false;
+                eventState++;
+            }
+            break;
     }
+
 }

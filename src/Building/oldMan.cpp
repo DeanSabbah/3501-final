@@ -78,6 +78,7 @@ void OldMan::setup() {
         ofLogError("OldManRoom") << "Loading yelling sound failed";
     } else {
         ofLogNotice("OldManRoom") << "Yelling sound loaded";
+        yelling.setLoop(true);
     }
 }
 
@@ -94,10 +95,10 @@ void OldMan::update(float deltaTime) {
 }
 
 void OldMan::draw() const {
-    Room::draw();
-
     lightShader.begin();
     setLightUniforms();
+
+    Room::draw();
 
     // Draw models in room space so the room's rotation/position applies to them
     ofPushMatrix();
@@ -110,22 +111,39 @@ void OldMan::draw() const {
 }
 
 void OldMan::event() {
-    if(!eventTriggered) {
-        eventTriggered = true;
-        inProgress = true;
-        guy.playOnly(1, OF_LOOP_NONE); // get up
-        snoring.stop();
-        pleading.play();
-    } else if (!pleading.isPlaying() && !yelling.isPlaying()) {
-        yelling.play();
-    } 
-    if(guy.getAnimation(1).isFinished() && !guy.getAnimation(2).isPlaying()) {
-        guy.playOnly(2, OF_LOOP_NORMAL); // idle
-    }
-    if(!isInside(player) && distance2(player.getPosition(), mainDoor->getGlobalPosition()) > 9.0f) {
-        mainDoor->setOpen(false);
-        mainDoor->lock();
-        inProgress = false;
-        snoring.play();
+    switch(eventState) {
+        case 0: 
+            eventTriggered = true;
+            inProgress = true;
+            
+            guy.playOnly(1, OF_LOOP_NONE); // get up
+            
+            snoring.stop();
+            pleading.play();
+
+            eventState++;
+            break;
+        case 1:
+            if(pleading.isPlaying()) return; // Wait for guy to finish talking
+
+            yelling.play();
+
+            if(guy.getAnimation(1).isFinished() && !guy.getAnimation(2).isPlaying())
+                guy.playOnly(2, OF_LOOP_NORMAL); // idle
+
+            eventState++;
+        case 2:
+            if(isInside(player) || !(distance2(player.getPosition(), mainDoor->getGlobalPosition()) > 9.0f)) return;
+            
+            mainDoor->setOpen(false);
+            mainDoor->lock();
+            
+            inProgress = false;
+            
+            yelling.setLoop(false);
+            snoring.play();
+            
+            eventState++;
+            break;
     }
 }

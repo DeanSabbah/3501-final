@@ -1,7 +1,5 @@
 #pragma once
 
-#include <functional>
-
 #include "Player/MyCustomCamera.h"
 #include "Player/ArmAndHand.h"
 #include "utils/gameSound.h"
@@ -29,6 +27,7 @@ public:
 	inline float getActionRange() const { return actionRange; }
 	inline std::function<void ()> getAction() { return action; }
 
+	// Callbacks (mainly to get around const reference limitation)
 	inline void setFreeze(bool _freeze) { freeze = _freeze; }
 	inline void movePlayer(glm::vec3& _position) { setPosition(_position); position = _position; }
 
