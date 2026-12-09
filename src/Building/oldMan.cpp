@@ -40,13 +40,13 @@ void OldMan::setup() {
         guy.disableMaterials();
     }
     // Model positions are room-local: they're drawn under the room's transform, so they follow its rotation
-    glm::vec3 pos = glm::vec3(3.85, 0.25, 4.9);
-    guy.setPosition(pos.x, pos.y, pos.z); // On top of mattress
+    guy.setParent(*this);
+    guy.setPosition(3.85, 0.25, 4.9); // On top of mattress
     guy.setRotation(0, 180, 0, 0, 1);
-    guy.setScale(0.000014, 0.000014, 0.000014); // Dude is a titan 😭
+    guy.setScale(0.000014); // Dude is a titan 😭
     guy.playOnly(0, OF_LOOP_NORMAL); // eepy
 
-    initialDistance = glm::distance(player.getPosition(), toWorld(pos));
+    initialDistance = glm::distance(player.getPosition(), guy.getGlobalPosition());
 
     if(!bed.load("models/OldMan/psx_bed.glb")) {
         ofLogError("OldManRoom") << "Loading bed model failed";
@@ -55,10 +55,11 @@ void OldMan::setup() {
         bed.setScaleNormalization(false);
         bed.disableMaterials();
     }
-    pos = glm::vec3(3.75, 0.25, 5.0);
-    bed.setPosition(pos.x, pos.y, pos.z); // Hide legs
+
+    bed.setParent(*this);
+    bed.setPosition(width/2, 0.25, length/2); // Hide legs
     bed.setRotation(0, 180, 0, 0, 1);
-    bed.setScale(0.75, 0.75, 0.75);
+    bed.setScale(0.75);
 
     if(!snoring.load("Sound/OldMan/nusretalbayrak-snoring-trimmed.mp3")) {
         ofLogError("OldManRoom") << "Loading snoring sound failed";
@@ -85,10 +86,10 @@ void OldMan::setup() {
 void OldMan::update(float deltaTime) {
     Room::update(deltaTime);
 
-    guy.update();
+    guy.update(deltaTime);
 
     // Snoring gets louder as the player gets closer to the dude (+8 to account for room size)
-    snoring.setVolume((muffled() ? 0.3 : 1.0) * ofClamp((initialDistance + 8) * 2 / glm::distance2(player.getPosition(), toWorld(guy.getPosition())), 0.001, 1));
+    snoring.setVolume((muffled() ? 0.3 : 1.0) * ofClamp((initialDistance + 8) * 2 / glm::distance2(player.getPosition(), guy.getGlobalPosition()), 0.001, 1));
 
     if(inProgress || (!eventTriggered && isInside(player)))
         event();
@@ -100,12 +101,8 @@ void OldMan::draw() const {
 
     Room::draw();
 
-    // Draw models in room space so the room's rotation/position applies to them
-    ofPushMatrix();
-    ofMultMatrix(getGlobalTransformMatrix());
-    guy.drawFaces();
-    bed.drawFaces();
-    ofPopMatrix();
+    guy.draw();
+    bed.draw();
 
     lightShader.end();
 }

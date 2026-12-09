@@ -9,6 +9,7 @@
 #include "utils/gameSound.h"
 #include "utils/gridHelper.h"
 #include "utils/animatedModel.h"
+#include "Items/ofModelNode.h"
 
 const float DEFAULT_ROOM_HEIGHT = 4.0f; // All rooms will have the same height (except for the final room)
 const float DEFAULT_ROOM_WIDTH = 10.0f; // Default width of a room
@@ -45,7 +46,6 @@ class Room : public ofNode{
         virtual inline bool getVisited() const { return visited; }
 
         glm::vec3 toLocal(const glm::vec3& world) const;
-        glm::vec3 toWorld(const glm::vec3& local) const;
         glm::vec3 getCenter() const;
         inline glm::vec3 getLocalCenter() const { return glm::vec3(width / 2.0f, 0.0f, length / 2.0f); }
         
@@ -58,7 +58,7 @@ class Room : public ofNode{
         const float width, length;
         const bool window;
         bool visited = false;
-        
+
         // Doors
         Door* mainDoor;
         std::vector<Door*> doors; // Only really exists for entryway
@@ -205,7 +205,7 @@ class OldMan : public EventRoom {
         GameSound snoring, pleading, yelling;
 
         mutable AnimatedModel guy;
-        mutable ofxAssimpModelLoader bed;
+        mutable ofModelNode bed;
 };
 
 class BritishRoom : public EventRoom {
@@ -224,22 +224,19 @@ class BritishRoom : public EventRoom {
     private:
         void event() override;
 
-        // Turns the guy around Y so he faces a world-space point
-        void guyLookAt(const glm::vec3& worldTarget);
-
         float initialDistance; // For radio
         const float speed = 5.0f; // For guy
         bool move = false;
 
         GameSound music, mind, wanker;
 
-        mutable ofxAssimpModelLoader guy, table, radio, light;
+        mutable ofModelNode guy, table, radio, light;
 
         ofPlanePrimitive jackPlane;
         ofTexture jack;
 
-        glm::vec3 guyPos, targetPos = getLocalCenter() + glm::vec3(0, 0, -2.5);
-        glm::vec3 playerTarget = getLocalCenter() + glm::vec3(0, 2, -6.5);
+        const glm::vec3 targetPos = getLocalCenter() + glm::vec3(0, 0, -2.5);
+        const glm::vec3 playerTarget = getLocalCenter() + glm::vec3(0, 2, -6.5);
 
         // To get around player being a const reference
         std::function<void(bool)> setPlayerFreeze;
@@ -259,6 +256,8 @@ class TestRoom : public EventRoom {
         virtual void setup() override;
 
         virtual void update(float deltaTime) override;
+        virtual void draw() const override;
     private:
         void event() override;
+        ofModelNode testModel;
 };

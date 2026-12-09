@@ -28,7 +28,19 @@ void TestRoom::setup() {
     mainDoor->unlock();
 
     generateQuads();
+    
+    if(!testModel.load("models/British/Full table set.glb")) {
+        ofLogError("BritishRoom") << "Loading table set model failed";
+    } else {
+        ofLogNotice("BritishRoom") << "Table set model loaded";
+        testModel.setScaleNormalization(false);
+        testModel.disableMaterials();
+    }
 
+    testModel.setParent(*this);
+    testModel.setPosition(getLocalCenter() + glm::vec3(0, 0.01, 0));
+    testModel.setOrientation(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 0, 1)));
+    testModel.setScale(0.018); // Dude's tableware is for titans 😭
 
     if(!lightShader.load("shaders/Rooms/Hallway/light")) { // I'll treat this as the default shader
         ofLogError("TestRoom") << "Failed to load light shader";
@@ -49,6 +61,16 @@ void TestRoom::update(float deltaTime) {
         }
     }
     Room::update(deltaTime);
+}
+
+void TestRoom::draw() const {
+    lightShader.begin();
+    setLightUniforms();
+    Room::draw();
+
+    testModel.draw();
+
+    lightShader.end();
 }
 
 void TestRoom::event() {

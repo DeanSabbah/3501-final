@@ -13,16 +13,30 @@ void ArmAndHand::setup() {
     ofDisableArbTex();
     if(lantern.load("models/Lantern/scene.gltf")) {
 		ofLogNotice("ArmAndHand") << "Lantern model loaded successfully.";
+	lantern.disableMaterials();
+	lantern.setScaleNormalization(false);
 	} else {
 		ofLogError("ArmAndHand") << "Failed to load lantern model.";
 	}
-	lantern.disableMaterials();
-	lantern.setScaleNormalization(false);
-	lantern.setRotation(0, 180, 0, 0, 1);
-	lantern.setPosition(0.0f, -0.45f, 0.0f);
+    lantern.setParent(*this);
+	lantern.setRotation(0, 180, 0, 0, 1); // cancels the loader's built-in 180° Z flip
+
+    // Shift the mesh (via the loader's own transform) so the top of the handle sits at the
+    // node origin. The node then pivots around the handle instead of the glTF's scene origin.
+    glm::vec3 mn = lantern.getSceneMin();
+    glm::vec3 mx = lantern.getSceneMax();
+    glm::vec3 handleTop((mn.x + mx.x) * 0.5f, mx.y, (mn.z + mx.z) * 0.5f);
+    lantern.ofxAssimpModelLoader::setPosition(-handleTop.x, -handleTop.y, -handleTop.z);
+
+    lantern.setGlobalOrientation(glm::angleAxis(0.0f, glm::vec3(0, 0, 1)));
+	glm::vec3 lanternPos(gripPoint);
+	lantern.setPosition(lanternPos);
+    lantern.setScale(1.8);
 
     // Init Fire Particle System
-    fire.setScale(0.4f);
+    fire.setParent(lantern);
+    fire.setScale(0.35f);
+    fire.setPosition({0.0f, -0.31f, 0.01f});
     fire.setup();
 }
 
@@ -121,7 +135,7 @@ void ArmAndHand::generateMeshes() {
         armMesh.addNormal(glm::length(sum) > 0.0f ? glm::normalize(sum) : glm::vec3(0.0f, 1.0f, 0.0f));
     }
 
-    for(int i = 0; i < armMesh.getNumVertices(); i++) {
+    for(std::size_t i = 0; i < armMesh.getNumVertices(); i++) {
         armMesh.addColor(skinColor);
     }
 
@@ -134,22 +148,22 @@ void ArmAndHand::generateMeshes() {
     // });
 }
 
-void ArmAndHand::updateLanternTransform() {
-    glm::vec3 worldPos = getGlobalTransformMatrix() * glm::vec4(handPos, 1.0f);
 
-    // Lantern hangs upright, so it only follows the camera's yaw, not its pitch
-    glm::vec3 f = getGlobalOrientation() * glm::vec3(0.0f, 0.0f, -1.0f);
-    lanternYaw = glm::angleAxis(std::atan2(-f.x, -f.z), glm::vec3(0.0f, 1.0f, 0.0f));
-
-    lanternTransform = glm::translate(glm::mat4(1.0f), worldPos) * glm::mat4_cast(lanternYaw) * glm::scale(glm::mat4(1.0f), glm::vec3(lanternScale));
-}
 
 void ArmAndHand::update(float deltaTime) {
-    updateLanternTransform();
+    auto orientation = getGlobalOrientation();
+    glm::vec3 up = {0, 1, 0};
+    glm::vec3 side = orientation * glm::vec3(1, 0, 0);
+    side -= up * glm::dot(side, up); // remove vertical component
+    side = glm::normalize(side);
+    glm::vec3 forward = cross(side, up);
 
-    // Keep the flame inside the lantern
-    fire.setGlobalPosition(glm::vec3(lanternTransform * glm::vec4(flameOffset, 1.0f)));
-    fire.setGlobalOrientation(lanternYaw);
+    glm::mat3 r = glm::mat3(side, up, forward);
+
+    glm::quat qRotation = glm::quat_cast(r);
+
+    lantern.setGlobalOrientation(qRotation);
+
     fire.update(deltaTime);
 }
 
@@ -167,15 +181,10 @@ void ArmAndHand::draw(const ofShader* shader) const {
     armMesh.draw();
 
     ofPopStyle();
-    ofPopMatrix();    
+    ofPopMatrix();
 
     s.setUniform3f("objectColor", ofColor::black);
     s.setUniform1i("useTexture", 1); // Lantern is textured
 
-    ofPushMatrix();
-    ofMultMatrix(lanternTransform);
-
-    lantern.drawFaces();
-
-    ofPopMatrix();
+    lantern.draw();
 }

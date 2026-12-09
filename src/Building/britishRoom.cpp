@@ -27,6 +27,11 @@ void BritishRoom::setup() {
     } else {
         ofLogNotice("BritishRoom") << "Light Shader loaded";
     }
+
+    glm::quat zTurn = glm::angleAxis(glm::radians(90.0f), glm::vec3(0, 0, 1));
+    glm::quat yTurn = glm::angleAxis(glm::radians(90.0f),  glm::vec3(0, 1, 0));
+    glm::quat xTurn = glm::angleAxis(glm::radians(90.0f),  glm::vec3(1, 0, 0));
+    
     if(!guy.load("models/British/brit.glb")) {
         ofLogError("BritishRoom") << "Loading guy model failed";
     } else {
@@ -35,11 +40,9 @@ void BritishRoom::setup() {
         guy.setScaleNormalization(false);
         guy.disableMaterials();
     }
-    // Model positions are room-local: they're drawn under the room's transform, so they follow its rotation
-    guyPos = getLocalCenter() + glm::vec3(-2.5, 0, -3);
-    guy.setPosition(guyPos.x, guyPos.y, guyPos.z);
+    guy.setParent(*this);
+    guy.setPosition(getLocalCenter() + glm::vec3(-2.5, 0, -3));
     guy.setRotation(0, 180, 0, 0, 1);
-    guy.setRotation(1, -90, 0, 1, 0);
     guy.setScale(1.4, 1.4, 1.4);
 
     if(!radio.load("models/British/radio on cabinet.glb")) {
@@ -49,10 +52,9 @@ void BritishRoom::setup() {
         radio.setScaleNormalization(false);
         radio.disableMaterials();
     }
-    glm::vec3 pos = glm::vec3(1, 0, 5); // Against right wall
-    radio.setPosition(pos.x, pos.y, pos.z);
-    radio.setRotation(0, 90, 0, 0, -1);
-    radio.setRotation(1, 90, 0, 1, 0);
+    radio.setParent(*this);
+    radio.setPosition({1, 0, 5});
+    radio.setOrientation(xTurn * yTurn * yTurn * zTurn);
 
     if(!table.load("models/British/Full table set.glb")) {
         ofLogError("BritishRoom") << "Loading table set model failed";
@@ -61,12 +63,10 @@ void BritishRoom::setup() {
         table.setScaleNormalization(false);
         table.disableMaterials();
     }
-
-    pos = getLocalCenter() + glm::vec3(0, 0.01, 0); // Middle of room
-    table.setPosition(pos.x, pos.y, pos.z);
-    table.setRotation(0, 180, 0, 0.001, 1);
-    table.setRotation(1, 90, 0, 1, 0);
-    table.setScale(0.018, 0.018, 0.018); // Dude's tableware is for titans 😭
+    table.setParent(*this);
+    table.setPosition(getLocalCenter() + glm::vec3(0, 0.01, 0));
+    table.setOrientation(xTurn * xTurn * yTurn);
+    table.setScale(0.018); // Dude's tableware is for titans 😭
 
     if(!light.load("models/British/ceiling_light.glb")) {
         ofLogError("BritishRoom") << "Loading table set model failed";
@@ -75,17 +75,16 @@ void BritishRoom::setup() {
         light.setScaleNormalization(false);
     }
 
-    pos = getLocalCenter() + glm::vec3(0, DEFAULT_ROOM_HEIGHT - 0.25, 0);
-    light.setPosition(pos.x, pos.y, pos.z);
-    light.setRotation(0, 180, 0, 0, 1);
-    light.setScale(0.01, 0.01, 0.01);
+    light.setParent(*this);
+    light.setPosition(getLocalCenter() + glm::vec3(0, DEFAULT_ROOM_HEIGHT - 0.25, 0));
+    light.setOrientation(zTurn * zTurn);
+    light.setScale(0.01);
 
     jackPlane.setParent(*this);
-    pos = getLocalCenter() + glm::vec3(4.999, 2, 0);
     jackPlane.setHeight(2);
     jackPlane.setWidth(3.26);
-    jackPlane.setPosition(pos);
-    jackPlane.setOrientation(glm::angleAxis(glm::radians(90.0f), glm::vec3(0, 1, 0)));
+    jackPlane.setPosition(getLocalCenter() + glm::vec3(4.999, 2, 0));
+    jackPlane.setOrientation(yTurn);
 
     if(!music.load("Sound/British/music.ogx")) {
         ofLogError("BritishRoom") << "Loading music sound failed";
@@ -109,17 +108,16 @@ void BritishRoom::setup() {
 void BritishRoom::update(float deltaTime) {
     Room::update(deltaTime);
 
-    guy.update();
+    guy.update(deltaTime);
     // Music gets louder as the player gets closer to the dude (+5 to account for room size)
-    music.setVolume((muffled() ? 0.1 : 0.7) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), toWorld(radio.getPosition())), 0.001, 1));
+    music.setVolume((muffled() ? 0.1 : 0.7) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), radio.getGlobalPosition()), 0.001, 1));
 
     if(move) {
-        guyPos = guyPos + normalize(targetPos - guyPos) * speed * deltaTime;
-        if(glm::distance(guyPos, targetPos) < 0.01) {
-            guyPos = targetPos;
+        guy.setPosition(guy.getPosition() + normalize(targetPos - guy.getPosition()) * speed * deltaTime);
+        if(glm::distance(guy.getPosition(), targetPos) < 0.01) {
+            guy.setPosition(targetPos);
             move = false;
         }
-        guy.setPosition(guyPos.x, guyPos.y, guyPos.z); // Room-local, drawn under the room's transform
     }
 
     if(inProgress || (!eventTriggered && isInside(player) && glm::distance2(player.getPosition(), mainDoor->getGlobalPosition()) > 5))
@@ -136,14 +134,10 @@ void BritishRoom::draw() const {
     jackPlane.draw();
     jack.unbind();
 
-    ofPushMatrix();
-    ofMultMatrix(getGlobalTransformMatrix());
-    guy.drawFaces();
-    radio.drawFaces();
-    table.drawFaces();
-    light.drawFaces();
-
-    ofPopMatrix();
+    guy.draw();
+    radio.draw();
+    table.draw();
+    light.draw();
 
     lightShader.end();
 }
@@ -151,22 +145,10 @@ void BritishRoom::draw() const {
 // Called by Room::draw() too, so walls and doors get these before they're drawn
 void BritishRoom::setLightUniforms() const {
     Room::setLightUniforms();
-    lightShader.setUniform3f("ceilingLightPos", toWorld(light.getPosition()));
+    lightShader.setUniform3f("ceilingLightPos", light.getGlobalPosition());
     lightShader.setUniform3f("ceilingLightColor", ofColor::lightYellow);
     lightShader.setUniformMatrix4f("roomInverse", glm::inverse(getGlobalTransformMatrix()));
     lightShader.setUniform3f("roomSize", glm::vec3(width, height, length));
-}
-
-void BritishRoom::guyLookAt(const glm::vec3& worldTarget) {
-    // Work in room space: the guy's position and rotation are room-local
-    const glm::vec3 d = guyPos - toLocal(worldTarget);
-    if (d.x * d.x + d.z * d.z < 1e-6f) return; // Target is directly above/below him
-
-    // Rotating by yaw around +Y turns +Z into (sin yaw, 0, cos yaw), so this assumes the model faces +Z.
-    // If he ends up facing sideways or backwards, change the offset to 90, -90 or 180.
-    const float forwardOffset = 0.0f;
-    const float yaw = glm::degrees(std::atan2(d.x, d.z)) + forwardOffset;
-    guy.setRotation(1, yaw, 0, 1, 0); // Slot 0 still undoes the loader's built-in flip
 }
 
 void BritishRoom::event() {
@@ -179,7 +161,7 @@ void BritishRoom::event() {
             ofLogVerbose("BritishRoom") << "Starting walking animation";
             guy.getAnimation(3).setLoopState(OF_LOOP_NORMAL);
             guy.getAnimation(3).play();
-            guyLookAt(toWorld(targetPos));
+            guy.lookAt(getGlobalTransformMatrix() * glm::vec4(targetPos, 1.0f));
             move = true;
 
             ofLogVerbose("BritishRoom") << "Freezing player movement";
@@ -190,7 +172,7 @@ void BritishRoom::event() {
         case 1:
             if(move) return; // Wait for guy to stop moving
 
-            guyLookAt(player.getPosition());
+            guy.lookAt(player.getPosition() * glm::vec3(1, 0, 1));
             guy.stopAllAnimations();
             guy.getAnimation(0).setLoopState(OF_LOOP_NORMAL);
             guy.getAnimation(0).play();
@@ -208,10 +190,10 @@ void BritishRoom::event() {
             eventState++;
             break;
         case 3:
-            const glm::vec3 target = toWorld(playerTarget);
+            const glm::vec3 target = getGlobalTransformMatrix() * glm::vec4(playerTarget, 1.0);
             glm::vec3 pos = player.getPosition() + (target - player.getPosition()) * speed * GameClock::delta;
             movePlayer(pos);
-            if(glm::distance(player.getPosition(), toWorld(playerTarget)) < 0.1) {
+            if(glm::distance(player.getPosition(), target) < 0.1) {
                 ofLogNotice("BritishRoom") << "Event complete";
 
                 wanker.play();
