@@ -116,6 +116,10 @@ private:
 
 	Terrain terrain;
 
+	ofFbo pixelFbo;
 	ofFbo sseFbo;
+	
 	ofMesh quad;
+
+	ofShader pixelShader;
 };

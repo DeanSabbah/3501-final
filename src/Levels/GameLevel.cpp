@@ -58,6 +58,10 @@ void GameLevel::setup() {
     settings.textureTarget = GL_TEXTURE_2D;
     settings.useDepth = true;
     sseFbo.allocate(settings);
+    pixelFbo.allocate(settings);
+
+    if(!pixelShader.load("shaders/pixel")) ofLogError("GameLevel") << "Pixel shader failed to load";
+    else ofLogNotice("GameLevel") << "Pixel shader loaded";
 
     makeQuad();
 
@@ -108,6 +112,12 @@ void GameLevel::draw() {
     player.end();
     sseFbo.end();
 
+    ofDisableDepthTest();
+
+    // Pass 1: room sse into pixelFbo (plain copy when no sse is active)
+    pixelFbo.begin();
+    ofClear(0, 0, 0, 255);
+
     // TODO: Make dynamic. Needs to be able to handle different sse
     if(finalRoom->getTriggered()) {
         ofShader& sse = finalRoom->getSse();
@@ -123,16 +133,24 @@ void GameLevel::draw() {
         sse.setUniform1f("maxBlur", 0.1f);
     }
 
-    ofDisableDepthTest();
     sseFbo.getTexture().bind();
     quad.draw();
     sseFbo.getTexture().unbind();
-    ofEnableDepthTest();
 
     if(finalRoom->getTriggered()) {
         finalRoom->getSse().end();
     }
-    
+    pixelFbo.end();
+
+    // Pass 2: pixelate the result to the screen
+    pixelShader.begin();
+    pixelFbo.getTexture().bind();
+    quad.draw();
+    pixelFbo.getTexture().unbind();
+    pixelShader.end();
+
+    ofEnableDepthTest();
+
     if (player.action) {
         ofDisableDepthTest();
         ofPushStyle();

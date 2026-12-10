@@ -23,7 +23,7 @@ class Terrain : public ofGameNode {
         inline const ofMesh& getMesh() const { return mesh; }
     private:
         const float radius, minHeight, maxHeight, flatRadius, edgeLength;
-        const float tileSize = 2.0f; // World units covered by one repeat of the texture
+        const float tileSize = 3.0f; // World units covered by one repeat of the texture
 
         ofMesh mesh;
 
