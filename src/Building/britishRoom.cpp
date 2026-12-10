@@ -213,5 +213,4 @@ void BritishRoom::event() {
             }
             break;
     }
-
 }
