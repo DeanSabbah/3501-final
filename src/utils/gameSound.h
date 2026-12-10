@@ -1,7 +1,7 @@
 #pragma once
+
 #include <ofMain.h>
 #include <unordered_set>
-#include <vector>
 
 class GameSound;
 

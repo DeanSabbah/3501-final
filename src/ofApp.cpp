@@ -2,7 +2,7 @@
 #include "ofApp.h"
 
 //--------------------------------------------------------------
-ofApp::ofApp() : ofLogModule("ofApp"), player(){
+ofApp::ofApp() {
 	levels.clear();
 }
 

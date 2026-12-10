@@ -1,6 +1,6 @@
 #include "Building/room.h"
 
-GrandHall::GrandHall(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, false, width, length, position, "GrandHall") {}
+GrandHall::GrandHall(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, false, width, length, position) {}
 
 GrandHall::GrandHall(const Player& player, const glm::vec2& position) : GrandHall(player, 25.0f, 30.0f, position){}
 
@@ -89,10 +89,6 @@ void GrandHall::draw() const {
 
     Room::draw();
 
-    if(eventState == 2) {
-        player.draw(&lightShader);
-    }
-
     lightShader.end();
 
     silhouette->draw(); // Particle systems aren't room objects
@@ -115,6 +111,9 @@ void GrandHall::event() {
                 LOG_ERROR << "Loading new light shader failed";
             } else LOG_NOTICE << "New light shader loaded";
             
+            setPlayerShader(lightShader);
+            extinguishFire(getGlobalCenter() + glm::vec3(0, height, 0));
+
             SoundManager::stopAll();
             whoosh.play();
 
@@ -135,6 +134,9 @@ void GrandHall::event() {
             
             signalGameOver();
             inProgress = false;
+
+            resetPlayerShader();
+            lightFire();
 
             eventState++;
             break;

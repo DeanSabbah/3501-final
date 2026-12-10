@@ -1,6 +1,6 @@
 #include "Building/door.h"
 
-DoubleDoor::DoubleDoor(float _height, float _width) : Door(_height, _width, "DoubleDoor") {
+DoubleDoor::DoubleDoor(float _height, float _width) : Door(_height, _width) {
     generateDoorMesh();
     setup();
 }

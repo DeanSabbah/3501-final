@@ -1,6 +1,6 @@
 #include "Levels/Level.h"
 
-GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel, "GameLevel"), terrain(player) {
+GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), terrain(player) {
     //setup();
 }
 
@@ -16,6 +16,11 @@ void GameLevel::setup() {
     interestRooms = 0;
 
     Room::bindTestAction([this](ActionItem* a, const glm::vec3 pos) -> void { player.setAction(a, pos); });
+    Room::bindSetShader([this](const ofShader& shader) -> void { player.setShader(shader); });
+    Room::bindResetShader([this]() -> void { player.resetShader(); });
+    Room::bindExtiguishFire([this](const glm::vec3& pos) -> void { player.extinguishFire(pos); });
+    Room::bindLightFire([this]() -> void { player.lightFlame(); });
+    
     rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -7.5f)));
     
     Hallway* hall = new Hallway(player, {2.5, -12.5001});
@@ -113,10 +118,7 @@ void GameLevel::draw() {
     }
 
     // Player
-    if(!finalRoom->getTriggered()) {
-        player.draw();
-        // player.getFire().draw();
-    }
+    player.draw();
 
     player.end();
     sseFbo.end();

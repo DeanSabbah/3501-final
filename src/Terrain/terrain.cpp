@@ -1,7 +1,7 @@
 #include "Terrain/terrain.h"
 
 Terrain::Terrain(const Player& _player, float _radius, float _minHeight, float _maxHeight, float _flatRadius, float _edgeLength)
-    : ofLogModule("Terrain"), radius(_radius), minHeight(_minHeight), maxHeight(_maxHeight), flatRadius(_flatRadius), edgeLength(_edgeLength), player(_player) {}
+    : radius(_radius), minHeight(_minHeight), maxHeight(_maxHeight), flatRadius(_flatRadius), edgeLength(_edgeLength), player(_player) {}
 
 void Terrain::setup() {
     LOG_NOTICE << "Generating terrain with radius " << radius;

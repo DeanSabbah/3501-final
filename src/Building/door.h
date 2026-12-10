@@ -11,9 +11,9 @@
 const float MIN_DOOR_WIDTH = 2.0f, DEFAULT_DOOR_WIDTH = 2.0f;
 const float MIN_DOOR_HEIGHT = 3.0f, DEFAULT_DOOR_HEIGHT = 3.0f;
 
-class Door : public ofGameNode, public ActionItem, protected ofLogModule {
+class Door : public ofGameNode, public ActionItem {
     public:
-        Door(float _height, float _width, const string& doorName = "SingleDoor") : ofLogModule(doorName), height(_height), width(_width){}
+        Door(float _height, float _width) : height(_height), width(_width){}
         
         virtual void setup() {
             LOG_NOTICE << "Setting up door at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
@@ -62,7 +62,7 @@ class Door : public ofGameNode, public ActionItem, protected ofLogModule {
             LOG_VERBOSE << "Door setup complete";
         }
 
-        virtual void draw() const = 0;
+        virtual void draw() const override = 0;
 
         inline bool isOpen() const { return open; }
         inline bool isLocked() const { return locked; }
@@ -133,7 +133,8 @@ class Door : public ofGameNode, public ActionItem, protected ofLogModule {
         float swingTimer = std::numeric_limits<float>::max(); // Stores when the door was last swung
         float lastLockAttemptTime = 0.0f; // Stores when the door was last attempted to be opened while locked
         const float lockCooldown = 0.3f; // Cooldown time for lock sound
- 
+    private:
+        LOG_MODULE("Door");
 };
 
 class SingleDoor : public Door {
@@ -148,6 +149,7 @@ class SingleDoor : public Door {
 
         virtual bool isColliding(const glm::vec3& other) const override; 
     private:
+        LOG_MODULE_OVERRIDE("SingleDoor");
         // Visuals
         ofMesh doorMesh;
 
@@ -167,6 +169,7 @@ class DoubleDoor : public Door {
 
         virtual bool isColliding(const glm::vec3& other) const override;
     private:
+        LOG_MODULE_OVERRIDE("DoubleDoor");
         // Visuals
         ofMesh leafMesh;
 

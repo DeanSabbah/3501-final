@@ -6,7 +6,7 @@
 #include "GUI/fullButton.h"
 #include "utils/ofLogModule.h"
 
-class PauseMenu : public ofxGuiGroup, private ofLogModule {
+class PauseMenu : public ofxGuiGroup {
 public:
 	PauseMenu(std::function<void(int)> _selectLevel);
 
@@ -16,6 +16,7 @@ public:
 
 	void repositionMenu();
 private:
+	LOG_MODULE("PauseMenu")
 	const std::function<void(int)> selectLevel;
 
 	FullButton resume;

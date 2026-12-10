@@ -1,6 +1,6 @@
 #include "Particles/particleSystem.h"
 
-FireParticleSystem::FireParticleSystem() : ParticleSystem(100, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle", "FireParticleSystem") {
+FireParticleSystem::FireParticleSystem() : ParticleSystem(100, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle") {
     blendMode = OF_BLENDMODE_ADD;
 }
 

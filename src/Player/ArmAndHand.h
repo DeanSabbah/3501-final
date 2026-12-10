@@ -7,18 +7,19 @@
 #include "utils/ofGameNode.h"
 #include "utils/ofLogModule.h"
 
-class ArmAndHand : public ofGameNode, private ofLogModule {
+class ArmAndHand : public ofGameNode {
 public:
     explicit ArmAndHand();
 
     void setup();
 
     void update(float deltaTime) override;
-    void draw(const ofShader* shader = nullptr) const;
+    void draw() const override;
 
     inline const FireParticleSystem& getFire() const { return fire; }
-    inline void setShader(ofShader& shader) { lightShader = shader; }
+    inline void setShader(const ofShader& shader) { lightShader = shader; }
 private:
+    LOG_MODULE("ArmAndHand")
 	mutable ofModelNode lantern;
 
     // Point on the hand (arm-local) that the lantern hangs from

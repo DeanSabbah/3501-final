@@ -2,7 +2,7 @@
 
 // Animations are a little jank... oh well
 
-OldMan::OldMan(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, true, width, length, position, "OldManRoom") {}
+OldMan::OldMan(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, true, width, length, position) {}
 // Will be on the same side as entry way, so need to take into account it's size
 OldMan::OldMan(const Player& player, const glm::vec2& position) : OldMan(player, DEFAULT_ROOM_WIDTH - 2.5, DEFAULT_ROOM_LENGTH, position){}
 

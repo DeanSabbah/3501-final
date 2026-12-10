@@ -1,6 +1,6 @@
 #include "Building/room.h"
 
-LightningRoom::LightningRoom(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, true, width, length, position, "LightningRoom") {}
+LightningRoom::LightningRoom(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, true, width, length, position) {}
 LightningRoom::LightningRoom(const Player&, const glm::vec2& position) : LightningRoom(player, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, position) {}
 
 void LightningRoom::setup() {
@@ -71,5 +71,5 @@ void LightningRoom::setup() {
     // TODO: Add more models
 
     if(!thunder.load("Sound/Lightning/soundmarker33-thunder-clap-512544.mp3")) LOG_ERROR << "Thunder sound failed to load";
-
+    else LOG_NOTICE << "Thunder sound loaded";
 }

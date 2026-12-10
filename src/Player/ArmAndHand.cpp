@@ -1,6 +1,6 @@
 #include "Player/ArmAndHand.h"
 
-ArmAndHand::ArmAndHand() : ofLogModule("ArmAndHand") {}
+ArmAndHand::ArmAndHand() {}
 
 void ArmAndHand::setup() {
     // Init Arm and Hand
@@ -167,11 +167,10 @@ void ArmAndHand::update(float deltaTime) {
     fire.update(deltaTime);
 }
 
-void ArmAndHand::draw(const ofShader* shader) const {
-    const ofShader& s = shader ? *shader : lightShader;
+void ArmAndHand::draw() const {
 
-    s.setUniform3f("objectColor", skinColor);
-    s.setUniform1i("useTexture", 0); // Arm has no texture/texcoords
+    lightShader.setUniform3f("objectColor", skinColor);
+    lightShader.setUniform1i("useTexture", 0); // Arm has no texture/texcoords
 
     ofPushMatrix();
     ofPushStyle();
@@ -183,8 +182,8 @@ void ArmAndHand::draw(const ofShader* shader) const {
     ofPopStyle();
     ofPopMatrix();
 
-    s.setUniform3f("objectColor", ofColor::black);
-    s.setUniform1i("useTexture", 1); // Lantern is textured
+    lightShader.setUniform3f("objectColor", ofColor::black);
+    lightShader.setUniform1i("useTexture", 1); // Lantern is textured
 
     lantern.draw();
 }

@@ -1,8 +1,6 @@
 #include "Building/room.h"
 
-std::function<void (ActionItem*, const glm::vec3&)> Room::testAction;
-
-Room::Room(const Player& _player, bool _window, float _width, float _length, const glm::vec2& _position, const string& roomName) : ofLogModule(roomName), position(_position), width(_width), length(_length), window(_window), player(_player) {
+Room::Room(const Player& _player, bool _window, float _width, float _length, const glm::vec2& _position) : position(_position), width(_width), length(_length), window(_window), player(_player) {
     setup();
 }
 

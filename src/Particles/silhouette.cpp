@@ -1,6 +1,6 @@
 #include "Particles/particleSystem.h"
 
-Silhouette::Silhouette(const ofCamera& player) : ParticleSystem(1000, 3, 1, "textures/Particles/silhouette/smoke.png", "shaders/silhouette/particle", "SilhouetteParticleSystem"), player(player) {}
+Silhouette::Silhouette(const ofCamera& player) : ParticleSystem(1000, 3, 1, "textures/Particles/silhouette/smoke.png", "shaders/silhouette/particle"), player(player) {}
 
 void Silhouette::setup() {
     LOG_NOTICE << "Setting up silhouette particle system.";

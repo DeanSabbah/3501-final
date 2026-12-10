@@ -1,6 +1,6 @@
 #include "Building/room.h"
 
-Entryway::Entryway(const Player& _player, float _width, float _length, const glm::vec2& _position) : Room(_player, false, _width, _length, _position, "Entryway") {}
+Entryway::Entryway(const Player& _player, float _width, float _length, const glm::vec2& _position) : Room(_player, false, _width, _length, _position) {}
 
 Entryway::Entryway(const Player& _player, const glm::vec2& _position) : Entryway(_player, DEFAULT_ROOM_WIDTH * 0.5, DEFAULT_ROOM_LENGTH, _position) {}
 

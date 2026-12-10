@@ -1,6 +1,6 @@
 #include "Building/room.h"
 
-BritishRoom::BritishRoom(const Player& player, float width, float length, const glm::vec2&position) : EventRoom(player, true, width, length, position, "BritishRoom") {}
+BritishRoom::BritishRoom(const Player& player, float width, float length, const glm::vec2&position) : EventRoom(player, true, width, length, position) {}
 BritishRoom::BritishRoom(const Player& player, const glm::vec2& position) : BritishRoom(player, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, position){}
 
 void BritishRoom::setup() {

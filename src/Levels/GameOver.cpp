@@ -1,6 +1,6 @@
 #include "Levels/Level.h"
 
-GameOver::GameOver(Player& _player, std::function<void(int)> _selectLevel) : MenuLevel(_player, _selectLevel, "GameOver") {
+GameOver::GameOver(Player& _player, std::function<void(int)> _selectLevel) : MenuLevel(_player, _selectLevel) {
 	//setup();
 }
 

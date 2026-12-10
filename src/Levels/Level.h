@@ -9,9 +9,9 @@
 #include "utils/gameSound.h"
 #include "utils/ofLogModule.h"
 
-class Level : protected ofLogModule {
+class Level {
 public:
-	Level(Player& _player, std::function<void(int)> _selectLevel, const string& levelName ) : ofLogModule(levelName), player(_player), selectLevel(_selectLevel) {
+	Level(Player& _player, std::function<void(int)> _selectLevel) : player(_player), selectLevel(_selectLevel) {
 		fontSettings = ofTrueTypeFontSettings("Fonts/RubikDistressed-Regular.ttf", 16 * ofGetWidth()/1280); // Should scale with different resolutions
 		
 		if(font.load(fontSettings)) {
@@ -38,35 +38,40 @@ protected:
 	inline static ofTrueTypeFontSettings fontSettings{"Fonts/RubikDistressed-Regular.ttf", 16};
 	ofTrueTypeFont font;
 	ofColor fontColor = ofColor::white;
+private:
+	LOG_MODULE("Level")
 };
 
 class MenuLevel : public Level {
 public:
-	MenuLevel(Player& _player, std::function<void(int)> _selectLevel, const string& levelName) : Level(_player, _selectLevel, levelName){}
+	MenuLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel){}
 	
-	virtual void setup() = 0;
-	virtual void update(float deltaTime) = 0;
-	virtual void draw() = 0;
+	void setup() override = 0;
+	void update(float deltaTime) override = 0;
+	void draw() override = 0;
 
-	virtual void exit() = 0;
+	void exit() override = 0;
 
 	virtual void repositionMenu() = 0;
 protected:
 	ofxGuiGroup menu;
+private:
+	LOG_MODULE_OVERRIDE("MenuLevel")
 };
 
 class MainMenu : public MenuLevel {
 public:
 	MainMenu(Player& _player, std::function<void(int)> _selectLevel);
 
-	virtual void setup();
-	virtual void update(float deltaTime);
-	virtual void draw();
+	void setup() override;
+	void update(float deltaTime) override;
+	void draw() override;
 
-	virtual void exit();
+	void exit() override;
 
-	virtual void repositionMenu();
+	void repositionMenu() override;
 private:
+	LOG_MODULE_OVERRIDE("MainMenu")
 	FullButton play;
 	FullButton quit;
 	//std::vector<ofxButton*> buttons;
@@ -78,14 +83,15 @@ private:
 class GameOver : public MenuLevel {
 public:
 	GameOver(Player& _player, std::function<void(int)> _selectLevel);
-	virtual void setup();
-	virtual void update(float deltaTime);
-	virtual void draw();
+	void setup() override;
+	void update(float deltaTime) override;
+	void draw() override;
 
-	virtual void exit();
+	void exit() override;
 	
-	virtual void repositionMenu();
+	void repositionMenu() override;
 private:
+	LOG_MODULE_OVERRIDE("GameOver")
 	bool won;
 	FullButton toMenu;
 
@@ -95,12 +101,13 @@ private:
 class GameLevel : public Level {
 public:
 	GameLevel(Player& _player, std::function<void(int)> _selectLevel);
-	virtual void setup();
-	virtual void update(float deltaTime);
-	virtual void draw();
+	void setup() override;
+	void update(float deltaTime) override;
+	void draw() override;
 
-	virtual void exit();
+	void exit() override;
 private:
+	LOG_MODULE_OVERRIDE("GameLevel")
 	bool checkRoomCollision(const glm::vec3& other);
 	inline void gameOverSlot() { gameOver = true;};
 	

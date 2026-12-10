@@ -1,6 +1,6 @@
 #include "Particles/particleSystem.h"
 
-ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const float _particleSize, const string& texturePath, const string& shaderPath, const string& systemName) : numParticles(_numParticles), phase(_phase), particleSize(_particleSize), ofLogModule(systemName) {
+ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const float _particleSize, const string& texturePath, const string& shaderPath) : numParticles(_numParticles), phase(_phase), particleSize(_particleSize) {
     ofDisableArbTex();
     if(!tex.load(texturePath)) {
         LOG_ERROR << "Failed to load texture: " << texturePath;

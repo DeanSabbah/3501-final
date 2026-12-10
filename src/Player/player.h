@@ -7,13 +7,13 @@
 #include "utils/ofLogModule.h"
 #include "Items/actionItem.h"
 
-class Player : public MyCustomCamera, private ofLogModule {
+class Player : public MyCustomCamera {
 public:
 	Player();
 	~Player() = default;
 	
 	void update(float deltaTime);
-	void draw(const ofShader* shader = nullptr) const;
+	void draw() const override;
 
 	void mouseMoved(int x, int y);
 	void resetMouse();
@@ -35,24 +35,32 @@ public:
 	inline void itsJover() { endTimes = true; }
 	inline void setDebuff(float val) { debuff = ofClamp(val, 1, 100); }
 
+	inline void setShader( const ofShader& shader) { lightShader = shader; armAndHand.setShader(shader); }
+	inline void resetShader() { lightShader = baseShader; armAndHand.setShader(lightShader); }
+	inline void extinguishFire(const glm::vec3& source) { drawFire = false; lightSource = source; }
+	inline void lightFlame() { drawFire = true; }
+
 	inline const FireParticleSystem& getFire() const { return armAndHand.getFire(); }
 
 	void reset();
 private:
+	LOG_MODULE("Player")
 	const float rotationSpeed = 1.0f, speed = 10.0f, actionRange = 10.0f;
 
 	float mouseSensitivity = 0.003f;
 	glm::vec2 lastMousePosition{0.0f};
 	bool mouseInitialized = false;
 
+	bool drawFire = true;
+	glm::vec3 lightSource = {0, 0, 0};
+
 	ArmAndHand armAndHand;
 
 	const float lightRadius = 35.0f;
 	const ofColor lightColor = ofColor::lightGoldenRodYellow;
 
-	// NOTE: Maybe player should retain it's own shader, and rooms should have their own shader.
-	// NOTE: Maybe this should be a reference to the room the player is currently in's shader
 	ofShader lightShader;
+	ofShader baseShader = lightShader;
 
 	float closestAction = std::numeric_limits<float>::max();
 
