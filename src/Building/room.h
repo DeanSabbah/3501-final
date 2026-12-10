@@ -184,10 +184,6 @@ class GrandHall : public EventRoom {
         inline void bindUpdateDebuff(std::function<void(float)> _updateDebuff) { updateDebuff =  _updateDebuff; }
         inline void bindSignalGameover(std::function<void()> _signal) { signalGameOver = _signal; }
 
-        // Lol, signal, update and notify 😆
-        std::function<void()> notifyJover;
-        std::function<void(float)> updateDebuff;
-        std::function<void()> signalGameOver;
     private:
         void event() override;
 
@@ -195,8 +191,10 @@ class GrandHall : public EventRoom {
 
         GameSound lightSwitch, whoosh, hum;
 
-        // ofPlanePrimitive carpet;
-        // ofTexture carpetTex;
+        // Lol, signal, update and notify 😆
+        std::function<void()> notifyJover;
+        std::function<void(float)> updateDebuff;
+        std::function<void()> signalGameOver;
 
         ofShader sse;
 };
@@ -255,6 +253,38 @@ class BritishRoom : public EventRoom {
         // To get around player being a const reference
         std::function<void(bool)> setPlayerFreeze;
         std::function<void(glm::vec3&)> movePlayer;
+};
+
+/* Plan so I dont forget.
+When player enters the sse triggers and the door locks behind them. The sse will stretch out the room towards the back of the room,
+making it seem like the room is huge. The player's camera will be nudged back towards the end of the room.
+Random models will move across the z axis in the opposite direction the player is moving to give an illusion that the player is going quick.
+When the player reaches the end of the room the stretch sse will disable and lighting will strike twice, with slenderman (maybe make it the silhouette instead) appearing outside the window between strikes.
+The door will then unlock.
+*/
+class LightningRoom : public EventRoom {
+    public:
+        LightningRoom(const Player& player, float width, float length, glm::vec2 position);
+        LightningRoom(const Player& player, glm::vec2 position);
+
+        virtual void setup() override;
+
+        virtual void update(float deltaTime) override;
+        virtual void draw() const override;
+
+        inline void bindPlayerNudge(std::function<void (const glm::vec3& direction)> func) { nudgePlayer = func; }
+        inline void bindUpdateDebuff(std::function<void(float)> _updateDebuff) { updateDebuff =  _updateDebuff; }
+    private:
+        std::function<void (const glm::vec3& direction)> nudgePlayer;
+        std::function<void(float)> updateDebuff;
+
+        const float debuff = 25.0f; // TODO: tune this, probably
+
+        // I'll add new models (probably), but I'll also reuse a bunch lol
+        ofModelNode slenderman, tableSet, radioCabinet;
+
+        ofShader stretchSse;
+        ofShader lightningSse;
 };
 
 // Test room. Unused in release.

@@ -1,6 +1,6 @@
 #include "Levels/Level.h"
 
-GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), skybox(player) {
+GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), terrain(player) {
     //setup();
 }
 
@@ -44,7 +44,11 @@ void GameLevel::setup() {
     // test->rotate(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 1, 0)));    
     // rooms.push_back(test);
 
-    skybox.setup();
+    // skybox setup;
+    skybox.load("textures/Skybox/PSX_NIGHTSKY.hdr", 512);
+
+    terrain.setup();
+    terrain.setPosition({-17.5, -0.001, -10}); // Slightly bellow the floors
 
     // Fbo setup
     ofFbo::Settings settings;
@@ -85,8 +89,11 @@ void GameLevel::draw() {
     ofEnableDepthTest();
 
     player.begin();
+    
+    terrain.draw();
 
-    skybox.draw();
+    skybox.drawIrradiance();
+    skybox.drawCubeMap();
 
     for (Room* r : rooms) {
         r->draw();
@@ -97,7 +104,7 @@ void GameLevel::draw() {
         player.draw();
         // player.getFire().draw();
     }
-    
+
     player.end();
     sseFbo.end();
 

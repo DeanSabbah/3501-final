@@ -5,7 +5,7 @@
 #include "GUI/fullButton.h"
 #include "Player/player.h"
 #include "Building/room.h"
-#include "Skybox/CubeMap.h"
+#include "Terrain/terrain.h"
 
 class Level {
 public:
@@ -111,7 +111,10 @@ private:
 
 	GrandHall* finalRoom; // Special
 
-	CubeMap skybox;
+	ofCubeMap skybox;
+	ofMaterial skyboxMat;
+
+	Terrain terrain;
 
 	ofFbo sseFbo;
 	ofMesh quad;

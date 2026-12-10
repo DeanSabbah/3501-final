@@ -130,11 +130,13 @@ void BritishRoom::draw() const {
     lightShader.begin();
     setLightUniforms();
 
-    Room::draw();
-
+    // Draw before Room::draw(): the ceiling light model uses materials, and binding an ofMaterial
+    // swaps out lightShader for the material's shader, so anything drawn after it loses our shader.
     jack.bind();
     jackPlane.draw();
     jack.unbind();
+
+    Room::draw();
 
     lightShader.end();
 }

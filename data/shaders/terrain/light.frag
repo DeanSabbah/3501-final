@@ -14,11 +14,9 @@ uniform vec3 objectColor;
 
 out vec4 fragColor;
 
-void main()
-{
-
+void main() {
     // Ambient
-    float ambientStrength = 0.3;
+    float ambientStrength = 0.0;
     float ambient = ambientStrength;
 
     // Diffuse
@@ -39,6 +37,13 @@ void main()
     float specular = specularStrength * spec;
 	//specular = 0; // option for testins
 
+    const vec3 moonPos = vec3(150, 200, 50);
+    const vec3 moonColor = vec3(255.0, 248.0, 222.0) / 255.0;
+
+    // Moon diffuse
+    L = normalize(moonPos - FragPos);
+    float moonDiffuse = max(dot(N, L), 0.0);
+
 
     vec4 tex_result = texture(tex0, Texcoord);
     if (tex_result.r < 0.001 && tex_result.g < 0.001 && tex_result.b < 0.001) {
@@ -51,7 +56,7 @@ void main()
     float atten = clamp(1.0 - dist / lightRadius, 0.0, 1.0);
     atten = atten * atten;
     
-    vec3 result = (ambient + (diffuse + specular + flicker) * atten) * tex_result.rgb * lightColor;
+    vec3 result = (ambient + moonDiffuse * moonColor * 0.15 + (diffuse + specular + flicker) * atten) * tex_result.rgb * lightColor;
     fragColor = vec4(result.rgb, 1.0);
     // fragColor = vec4(vec3(atten), 1.0); // Option for testing light attenuation
     // fragColor = vec4(vec3(length(Normal)), 1.0); // Check normal length
