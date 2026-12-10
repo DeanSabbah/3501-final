@@ -41,6 +41,7 @@ void TestRoom::setup() {
     testModel.setPosition(getLocalCenter() + glm::vec3(0, 0.01, 0));
     testModel.setOrientation(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 0, 1)));
     testModel.setScale(0.018); // Dude's tableware is for titans 😭
+    addObject(&testModel);
 
     if(!lightShader.load("shaders/Rooms/Hallway/light")) { // I'll treat this as the default shader
         ofLogError("TestRoom") << "Failed to load light shader";
@@ -67,8 +68,6 @@ void TestRoom::draw() const {
     lightShader.begin();
     setLightUniforms();
     Room::draw();
-
-    testModel.draw();
 
     lightShader.end();
 }

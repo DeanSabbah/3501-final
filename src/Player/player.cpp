@@ -37,9 +37,9 @@ Player::Player() : armAndHand() {
 }
 
 void Player::update(float deltaTime) {
-	if(closestDoorDistance > actionRange) {
+	if(closestAction > actionRange) {
 		action = nullptr;
-		closestDoorDistance = std::numeric_limits<float>::max();
+		closestAction = std::numeric_limits<float>::max();
 	}
 	glm::vec3 move(0.0f);
 
@@ -142,4 +142,13 @@ void Player::reset() {
 
 	endTimes = false;
 	debuff = 1.0f;
+}
+
+void Player::setAction(ActionItem* _action, glm::vec3 pos) {
+	auto dist = glm::distance2(getPosition(), pos);
+
+	if(dist < closestAction && dist <= actionRange) {
+		action = _action;
+		closestAction = dist;
+	}
 }

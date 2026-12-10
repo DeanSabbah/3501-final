@@ -141,8 +141,8 @@ void ofApp::keyPressed  (int key) {
         case 'e':
             ofLogVerbose("ofApp.keyPressed") << "Action key pressed.";
             if(!paused && currentLevel && !dynamic_cast<MenuLevel*>(currentLevel)) {
-                if(player.getAction() ) {
-                    player.getAction()();
+                if(player.action ) {
+                    (*player.action)();
                 }
             }
             break;

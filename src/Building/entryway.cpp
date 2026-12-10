@@ -30,6 +30,7 @@ void Entryway::setup() {
     entryDoor->lock();
 
     doors.push_back(entryDoor);
+    addObject(entryDoor);
 
     generateQuads();
 

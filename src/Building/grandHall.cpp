@@ -25,7 +25,10 @@ void GrandHall::setup() {
     ceilingTexture.setTextureWrap(GL_REPEAT, GL_REPEAT);
     wallTexture.setTextureWrap(GL_REPEAT, GL_REPEAT);
     
-    if(mainDoor) delete mainDoor;
+    if(mainDoor) {
+        removeObject(mainDoor);
+        delete mainDoor;
+    }
     doors.clear();
 
     mainDoor = new DoubleDoor();
@@ -33,6 +36,7 @@ void GrandHall::setup() {
     mainDoor->setPosition(width/2 - mainDoor->getWidth()/2, 0.0f, 0.0f); // Centered on front wall, in the cut generateQuads makes
     mainDoor->lock();
     doors.push_back(mainDoor);
+    addObject(mainDoor);
 
     if(lightSwitch.load("data/Sound/GrandHall/soundreality-switch-trimmed.mp3")) {
         ofLogNotice("GrandHall") << "Light switch sound loaded";
@@ -63,7 +67,7 @@ void GrandHall::setup() {
 void GrandHall::update(float deltaTime) {
     Room::update(deltaTime);
 
-    silhouette->update(deltaTime);
+    silhouette->update(deltaTime); // Particle systems aren't room objects
 
     bool conditions = isInside(player) && glm::distance2(mainDoor->getGlobalPosition(), player.getGlobalPosition()) > 25.0f;
     if(conditions && (!eventTriggered || inProgress))
@@ -85,15 +89,15 @@ void GrandHall::draw() const {
     lightShader.begin();
     setLightUniforms();
 
-    Room::draw(); 
+    Room::draw();
 
     if(eventState == 2) {
         player.draw(&lightShader);
     }
 
     lightShader.end();
-    
-    silhouette->draw();
+
+    silhouette->draw(); // Particle systems aren't room objects
 }
 
 void GrandHall::event() {

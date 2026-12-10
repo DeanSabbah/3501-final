@@ -2,9 +2,10 @@
 
 #include <ofMain.h>
 
+#include "utils/ofGameNode.h"
 #include "utils/gameClock.h"
 
-class ParticleSystem : public ofNode {
+class ParticleSystem : public ofGameNode {
 public:
     ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath);
     
@@ -14,7 +15,6 @@ public:
     
     void setup();
 
-    virtual void update(float deltaTime) = 0;
     virtual void draw() const;
 
     // inline glm::mat4 getTransform() const { return transform; }

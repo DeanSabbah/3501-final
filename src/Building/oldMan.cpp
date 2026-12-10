@@ -45,6 +45,7 @@ void OldMan::setup() {
     guy.setRotation(0, 180, 0, 0, 1);
     guy.setScale(0.000014); // Dude is a titan 😭
     guy.playOnly(0, OF_LOOP_NORMAL); // eepy
+    addObject(&guy);
 
     initialDistance = glm::distance(player.getPosition(), guy.getGlobalPosition());
 
@@ -60,6 +61,7 @@ void OldMan::setup() {
     bed.setPosition(width/2, 0.25, length/2); // Hide legs
     bed.setRotation(0, 180, 0, 0, 1);
     bed.setScale(0.75);
+    addObject(&bed);
 
     if(!snoring.load("Sound/OldMan/nusretalbayrak-snoring-trimmed.mp3")) {
         ofLogError("OldManRoom") << "Loading snoring sound failed";
@@ -86,8 +88,6 @@ void OldMan::setup() {
 void OldMan::update(float deltaTime) {
     Room::update(deltaTime);
 
-    guy.update(deltaTime);
-
     // Snoring gets louder as the player gets closer to the dude (+8 to account for room size)
     snoring.setVolume((muffled() ? 0.3 : 1.0) * ofClamp((initialDistance + 8) * 2 / glm::distance2(player.getPosition(), guy.getGlobalPosition()), 0.001, 1));
 
@@ -100,9 +100,6 @@ void OldMan::draw() const {
     setLightUniforms();
 
     Room::draw();
-
-    guy.draw();
-    bed.draw();
 
     lightShader.end();
 }

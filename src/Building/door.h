@@ -4,11 +4,13 @@
 
 #include "utils/gameClock.h"
 #include "utils/gameSound.h"
+#include "utils/ofGameNode.h"
+#include "Items/actionItem.h"
 
 const float MIN_DOOR_WIDTH = 2.0f, DEFAULT_DOOR_WIDTH = 2.0f;
 const float MIN_DOOR_HEIGHT = 3.0f, DEFAULT_DOOR_HEIGHT = 3.0f;
 
-class Door : public ofNode {
+class Door : public ofGameNode, public ActionItem {
     public:
         Door(float _height, float _width) : height(_height), width(_width){}
         
@@ -53,18 +55,26 @@ class Door : public ofNode {
                 doorLockedSound.setVolume(0.2f);
             }
 
+            actionString = "open door";
+            action = [this]() -> void { toggleOpen(); };
+
             ofLogVerbose("Door") << "Door setup complete";
         }
 
         virtual void draw() const = 0;
-        virtual void update(float deltaTime) = 0;
 
         inline bool isOpen() const { return open; }
         inline bool isLocked() const { return locked; }
         virtual inline float getHeight() const { return height; }
         virtual inline float getWidth() const { return width; }
 
+        glm::vec3 getActionPosition() const override {
+            const glm::mat4 parentM = getParent() ? getParent()->getGlobalTransformMatrix() : glm::mat4(1.0f);
+            return parentM * glm::vec4(getPosition() + glm::vec3(width / 2.0f, 0.0f, 0.0f), 1.0f);
+        }
+
         void setOpen(bool open);
+        inline void toggleOpen() { setOpen(!open); actionString = open? "close door" : "open door"; }
         
         inline void lock() {
             if(locked) return;
@@ -107,16 +117,16 @@ class SingleDoor : public Door {
 
         ~SingleDoor() = default;
 
-        virtual void draw() const;
-        virtual void update(float deltaTime);
+        virtual void draw() const override;
+        virtual void update(float deltaTime) override;
 
-        virtual bool isColliding(const glm::vec3& other) const; 
+        virtual bool isColliding(const glm::vec3& other) const override; 
     private:
         // Visuals
         ofMesh doorMesh;
 
         // Helper functions
-        virtual void generateDoorMesh();
+        virtual void generateDoorMesh() override;
 };
 
 class DoubleDoor : public Door {

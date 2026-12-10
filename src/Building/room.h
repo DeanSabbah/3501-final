@@ -9,6 +9,7 @@
 #include "utils/gameSound.h"
 #include "utils/gridHelper.h"
 #include "utils/animatedModel.h"
+#include "utils/ofGameNode.h"
 #include "Items/ofModelNode.h"
 
 const float DEFAULT_ROOM_HEIGHT = 4.0f; // All rooms will have the same height (except for the final room)
@@ -25,7 +26,7 @@ enum WallIndex {
 };
 
 // Base Room class.
-class Room : public ofNode{
+class Room : public ofGameNode{
     public:
         Room(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
 
@@ -40,7 +41,7 @@ class Room : public ofNode{
         std::vector<Door*> const getDoors() const { return doors; }
 
         virtual void draw() const override;
-        virtual void update(float deltaTime);
+        virtual void update(float deltaTime) override;
 
         bool isInside(const ofNode& other) const;
         virtual inline bool getVisited() const { return visited; }
@@ -51,6 +52,8 @@ class Room : public ofNode{
         
         virtual bool isColliding(const glm::vec3& other, glm::vec3* normal = nullptr) const;
         inline bool isDoorOpen() const { return mainDoor && mainDoor->isOpen(); }
+
+        static inline void bindTestAction(std::function<void(ActionItem* a, const glm::vec3& pos)> func) { testAction = func; }
     protected:
         // Room properties
         const glm::vec2 position;// position of the bottom left corner of the room, always at y = 0
@@ -58,6 +61,12 @@ class Room : public ofNode{
         const float width, length;
         const bool window;
         bool visited = false;
+
+        vector<ofGameNode*> roomObjects;
+        inline void addObject(ofGameNode* object) { roomObjects.push_back(object); }
+        inline void removeObject(ofGameNode* object) {
+            roomObjects.erase(std::remove(roomObjects.begin(), roomObjects.end(), object), roomObjects.end());
+        }
 
         // Doors
         Door* mainDoor;
@@ -91,6 +100,9 @@ class Room : public ofNode{
 
         // Player reference
         const Player& player;
+
+        // Callbacks
+        static std::function<void (ActionItem*, const glm::vec3&)> testAction;
 };
 
 // Entryway class. Spawn room
@@ -155,6 +167,8 @@ class GrandHall : public EventRoom {
     public:
         GrandHall(const Player& player, float width, float length, glm::vec2 position);
         GrandHall(const Player& player, glm::vec2 position);
+
+        ~GrandHall() { delete silhouette; }
 
         virtual void setup() override;
 

@@ -29,8 +29,10 @@ void Hallway::setup() {
     }
 
     // Main Hallway has no doors, doors are owned by rooms
-    if (mainDoor)
+    if (mainDoor) {
+        removeObject(mainDoor);
         delete mainDoor;
+    }
     mainDoor = nullptr;
     doors = {};
     ofLogVerbose("Hallway") << "Hallway done setting up";

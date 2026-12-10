@@ -1,5 +1,7 @@
 #include "Building/room.h"
 
+std::function<void (ActionItem*, const glm::vec3&)> Room::testAction;
+
 Room::Room(const Player& _player, bool _window, float _width, float _length, glm::vec2 _position) : position(_position), width(_width), length(_length), window(_window), player(_player) {
     setup();
 }
@@ -20,6 +22,7 @@ void Room::setup() {
     mainDoor->setPosition(width/2 - mainDoor->getWidth()/2, 0.0f, 0.0f); // Centered on front wall
 
     doors.push_back(mainDoor);
+    addObject(mainDoor);
 
     setPosition(position.x, 0.0f, position.y);
 }
@@ -114,8 +117,11 @@ void Room::generateQuads() {
 
 void Room::update(float deltaTime) {
     if(isInside(player)) visited = true;
-    for(auto d : doors) {
-        d->update(deltaTime);
+    for(auto o : roomObjects) {
+        o->update(deltaTime);
+        if(auto a = dynamic_cast<ActionItem*>(o); a && testAction) {
+            testAction(a, o->getActionPosition());
+        }
     }
 }
 
@@ -143,7 +149,7 @@ void Room::draw() const {
     wallTexture.unbind();
     ofPopMatrix();
 
-    for (auto d : doors) d->draw();
+    for (auto o : roomObjects) o->draw();
 }
 
 glm::vec3 Room::toLocal(const glm::vec3& world) const {

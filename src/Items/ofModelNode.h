@@ -1,9 +1,9 @@
 #pragma once
 
-#include <ofMain.h>
 #include <ofxAssimpModelLoader.h>
+#include "utils/ofGameNode.h"
 
-class ofModelNode : public ofxAssimpModelLoader, public ofNode {
+class ofModelNode : public ofxAssimpModelLoader, public ofGameNode {
     public:
         void update(float deltaTime);
         void draw() const override;

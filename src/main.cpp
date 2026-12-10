@@ -13,7 +13,7 @@ int main( ){
 	settings.title = "Whacky Manor"; // Working title, might not change 😭
 	settings.setSize(1920, 1080);
 	settings.windowMode = OF_FULLSCREEN;
-
+	
 	auto window = ofCreateWindow(settings);
 
 	ofRunApp(window, make_shared<ofApp>());

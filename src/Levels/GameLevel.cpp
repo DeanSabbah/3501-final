@@ -8,13 +8,14 @@ void GameLevel::setup() {
     ofLogNotice("GameLevel") << "Setting up GameLevel.";
     ofHideCursor();
 
+    gameOver = false;
+
     player.setIsColliding(std::bind(&GameLevel::checkRoomCollision, this, std::placeholders::_1));
     player.reset();
 
-    ofLogVerbose("GameLevel") << "Starting player closest door distance: " << player.getClosestDoorDistance();
-
     interestRooms = 0;
 
+    Room::bindTestAction([this](ActionItem* a, const glm::vec3 pos) -> void { player.setAction(a, pos); });
     rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -7.5f)));
     
     Hallway* hall = new Hallway(player, {2.5, -12.5001});
@@ -63,31 +64,15 @@ void GameLevel::setup() {
 
 void GameLevel::update(float deltaTime) {
     if(gameOver) selectLevel(2);
-     
+    
+    player.setClosestAction(std::numeric_limits<float>::max());
     player.update(deltaTime);
-
-    player.setClosestDoorDistance(std::numeric_limits<float>::max());
 
     int roomsVisited = 0;
 
     for (Room* r : rooms) {
         r->update(deltaTime);
         roomsVisited += r->getVisited();
-        for(Door*d : r->getDoors()) {   
-            float dist = glm::distance2(player.getPosition(), d->getGlobalPosition() + r->getGlobalOrientation() * glm::vec3(d->getWidth() / 2, 0, 0));
-            
-            if(dist < player.getClosestDoorDistance()) {
-                player.setClosestDoorDistance(dist);
-                
-                if(dist <= player.getActionRange()) {
-                    // ofLogVerbose("GameLevel") << "Player is near a door at position: " << d->getGlobalPosition().x << ", " << d->getGlobalPosition().z;
-                    player.setAction([d]() {
-                        d->setOpen(!d->isOpen());
-                    });
-                    player.setDoorState(!d->isOpen());
-                }
-            }
-        }
     }
     
     // Only unlock before the final event; once it triggers it locks the door itself and it must stay locked
@@ -141,7 +126,7 @@ void GameLevel::draw() {
         finalRoom->getSse().end();
     }
     
-    if (player.getAction()) {
+    if (player.action) {
         ofDisableDepthTest();
         ofPushStyle();
         ofSetColor(fontColor);
@@ -149,7 +134,7 @@ void GameLevel::draw() {
         // ofDrawBitmapString((player.getDoorState() ? "Press E to open door" : "Press E to close door"),
                         // ofGetWidth()/2.0f - 50.0f * ofGetWidth()/1280.0f, ofGetHeight()/2.0f + ofGetHeight() * 0.2f);
 
-        string actionMessage = player.getDoorState() ? "Press E to open door" : "Press E to close door";
+        string actionMessage = "Press E to " + player.action->getActionString();
 
         font.drawString(actionMessage, ofGetWidth()/2.0f - (font.stringWidth(actionMessage)/2.0f), ofGetHeight()/2.0f + ofGetHeight() * 0.2f);
 
@@ -164,6 +149,8 @@ void GameLevel::exit() {
     for( auto room : rooms) {
         delete room;
     }
+
+    finalRoom = nullptr;
 
     rooms.clear();
 }

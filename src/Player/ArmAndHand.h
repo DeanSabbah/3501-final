@@ -4,14 +4,15 @@
 
 #include "Items/ofModelNode.h"
 #include "Particles/particleSystem.h"
+#include "utils/ofGameNode.h"
 
-class ArmAndHand : public ofNode {
+class ArmAndHand : public ofGameNode {
 public:
     explicit ArmAndHand();
 
     void setup();
 
-    void update(float deltaTime);
+    void update(float deltaTime) override;
     void draw(const ofShader* shader = nullptr) const;
 
     inline const FireParticleSystem& getFire() const { return fire; }

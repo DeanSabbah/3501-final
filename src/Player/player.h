@@ -3,6 +3,7 @@
 #include "Player/MyCustomCamera.h"
 #include "Player/ArmAndHand.h"
 #include "utils/gameSound.h"
+#include "Items/actionItem.h"
 
 class Player : public MyCustomCamera {
 public:
@@ -15,17 +16,15 @@ public:
 	void mouseMoved(int x, int y);
 	void resetMouse();
 
-	inline void setAction(std::function<void ()> _action) { action = _action; }
+	void setAction(ActionItem*, glm::vec3 pos);
 	inline void setIsColliding(std::function<bool (const glm::vec3&)> _isColliding) { isColliding = _isColliding; }
 
-	inline float getClosestDoorDistance() const { return closestDoorDistance; }
-	inline bool getDoorState() const { return doorState; }
+	inline float getClosestAction() const { return closestAction; }
 
-	inline void setClosestDoorDistance(float dist) { closestDoorDistance = dist; }
-	inline void setDoorState(bool state) { doorState = state; }
+	inline void setClosestAction(float dist) { closestAction = dist; }
 
+	ActionItem* action = nullptr;
 	inline float getActionRange() const { return actionRange; }
-	inline std::function<void ()> getAction() { return action; }
 
 	// Callbacks (mainly to get around const reference limitation)
 	inline void setFreeze(bool _freeze) { freeze = _freeze; }
@@ -53,8 +52,7 @@ private:
 	// NOTE: Maybe this should be a reference to the room the player is currently in's shader
 	ofShader lightShader;
 
-	float closestDoorDistance = std::numeric_limits<float>::max();
-	bool doorState; // Door state: true = open, false = closed
+	float closestAction = std::numeric_limits<float>::max();
 
 	// Foot Steps
 	GameSound footstepSounds[2];
@@ -71,5 +69,4 @@ private:
 
 	// Outside functions
 	std::function<bool (const glm::vec3&)> isColliding;
-	std::function<void ()> action = nullptr;
 };

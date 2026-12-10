@@ -44,6 +44,7 @@ void BritishRoom::setup() {
     guy.setPosition(getLocalCenter() + glm::vec3(-2.5, 0, -3));
     guy.setRotation(0, 180, 0, 0, 1);
     guy.setScale(1.4, 1.4, 1.4);
+    addObject(&guy);
 
     if(!radio.load("models/British/radio on cabinet.glb")) {
         ofLogError("BritishRoom") << "Loading radio model failed";
@@ -55,6 +56,7 @@ void BritishRoom::setup() {
     radio.setParent(*this);
     radio.setPosition({1, 0, 5});
     radio.setOrientation(xTurn * yTurn * yTurn * zTurn);
+    addObject(&radio);
 
     if(!table.load("models/British/Full table set.glb")) {
         ofLogError("BritishRoom") << "Loading table set model failed";
@@ -67,6 +69,7 @@ void BritishRoom::setup() {
     table.setPosition(getLocalCenter() + glm::vec3(0, 0.01, 0));
     table.setOrientation(xTurn * xTurn * yTurn);
     table.setScale(0.018); // Dude's tableware is for titans 😭
+    addObject(&table);
 
     if(!light.load("models/British/ceiling_light.glb")) {
         ofLogError("BritishRoom") << "Loading table set model failed";
@@ -79,6 +82,7 @@ void BritishRoom::setup() {
     light.setPosition(getLocalCenter() + glm::vec3(0, DEFAULT_ROOM_HEIGHT - 0.25, 0));
     light.setOrientation(zTurn * zTurn);
     light.setScale(0.01);
+    addObject(&light);
 
     jackPlane.setParent(*this);
     jackPlane.setHeight(2);
@@ -107,8 +111,6 @@ void BritishRoom::setup() {
 
 void BritishRoom::update(float deltaTime) {
     Room::update(deltaTime);
-
-    guy.update(deltaTime);
     // Music gets louder as the player gets closer to the dude (+5 to account for room size)
     music.setVolume((muffled() ? 0.1 : 0.7) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), radio.getGlobalPosition()), 0.001, 1));
 
@@ -133,11 +135,6 @@ void BritishRoom::draw() const {
     jack.bind();
     jackPlane.draw();
     jack.unbind();
-
-    guy.draw();
-    radio.draw();
-    table.draw();
-    light.draw();
 
     lightShader.end();
 }
