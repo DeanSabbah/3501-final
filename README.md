@@ -22,7 +22,7 @@ Textures and other assets are also located in the data folder, in their respecti
 ### Discussion
 
 #### Bugs:
-- None that I know of.
+- Can get stuck in doors. This can cause soft bricks if the door gets locked
 
 #### Incomplete Implementations:
 - I intend to complete 2 more rooms
