@@ -30,6 +30,7 @@ Player::Player() {
     }
 	
 	armAndHand.setParent(*this);
+	baseShader = lightShader;
 	armAndHand.setShader(lightShader);
 	armAndHand.setup();
 }
@@ -130,6 +131,7 @@ void Player::reset() {
     }
 	
 	armAndHand.setParent(*this);
+	baseShader = lightShader;
 	armAndHand.setShader(lightShader);
 	armAndHand.setup();
 

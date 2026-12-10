@@ -259,6 +259,7 @@ private:
     float initialDistance; // For radio
     const float speed = 5.0f; // For guy
     bool move = false;
+    bool setShader = false;
 
     GameSound music, mind, wanker;
 

@@ -60,7 +60,7 @@ private:
 	const ofColor lightColor = ofColor::lightGoldenRodYellow;
 
 	ofShader lightShader;
-	ofShader baseShader = lightShader;
+	ofShader baseShader; // assigned after lightShader is loaded
 
 	float closestAction = std::numeric_limits<float>::max();
 

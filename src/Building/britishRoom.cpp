@@ -115,6 +115,16 @@ void BritishRoom::update(float deltaTime) {
     // Music gets louder as the player gets closer to the dude (+5 to account for room size)
     music.setVolume((muffled() ? 0.015 : 0.25) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), radio.getGlobalPosition()), 0.001, 1));
 
+    if(!setShader && (isInside(player) || (mainDoor->isOpen() && glm::distance2(mainDoor->getGlobalPosition(), player.getPosition()) < 2.5 * 2.5))) {
+        LOG_NOTICE << "Setting player shader";
+        setPlayerShader(lightShader);
+        setShader = true;
+    } else if(setShader && (!isInside(player) && !(mainDoor->isOpen() || glm::distance2(mainDoor->getGlobalPosition(), player.getPosition()) < 2.5 * 2.5))) {
+        LOG_NOTICE << "Reseting player shader";
+        resetPlayerShader();
+        setShader = false;
+    }
+
     if(move) {
         guy.setPosition(guy.getPosition() + normalize(targetPos - guy.getPosition()) * speed * deltaTime);
         if(glm::distance(guy.getPosition(), targetPos) < 0.01) {
