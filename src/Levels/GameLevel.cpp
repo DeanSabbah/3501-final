@@ -1,11 +1,11 @@
 #include "Levels/Level.h"
 
-GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), terrain(player) {
+GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel, "GameLevel"), terrain(player) {
     //setup();
 }
 
 void GameLevel::setup() {
-    ofLogNotice("GameLevel") << "Setting up GameLevel.";
+    LOG_NOTICE << "Setting up GameLevel.";
     ofHideCursor();
 
     gameOver = false;
@@ -40,6 +40,10 @@ void GameLevel::setup() {
     finalRoom->bindSignalGameover([this]() -> void { gameOverSlot(); });
     rooms.push_back(finalRoom);
 
+    for (auto r : rooms) {
+        r->setup(); // Do setup after room placement
+    }
+
     // TestRoom* test = new TestRoom(player, true,  glm::vec2(-15.0f, -30.0f));
     // test->rotate(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 1, 0)));    
     // rooms.push_back(test);
@@ -48,7 +52,14 @@ void GameLevel::setup() {
     skybox.load("textures/Skybox/PSX_NIGHTSKY.hdr", 512);
 
     terrain.setup();
-    terrain.setPosition({-17.5, -0.001, -10}); // Slightly bellow the floors
+    terrain.setPosition({-22.5, -0.001, -7.5}); // Slightly bellow the floors
+
+    // Sound setup
+    if(!rain.load("Sound/dragon-studio-heavenly-rain-sounds-loop-eq.mp3")) LOG_ERROR << "Rain sound failed to load";
+    else LOG_NOTICE << "Rain sound loaded";
+    rain.setLoop(true);
+    rain.setVolume(0.7);
+    rain.play();
 
     // Fbo setup
     ofFbo::Settings settings;
@@ -60,14 +71,12 @@ void GameLevel::setup() {
     sseFbo.allocate(settings);
     pixelFbo.allocate(settings);
 
-    if(!pixelShader.load("shaders/pixel")) ofLogError("GameLevel") << "Pixel shader failed to load";
-    else ofLogNotice("GameLevel") << "Pixel shader loaded";
+    if(!pixelShader.load("shaders/pixel")) LOG_ERROR << "Pixel shader failed to load";
+    else LOG_NOTICE << "Pixel shader loaded";
 
     makeQuad();
 
-    // silhouette = finalRoom->getSihlouette();
-
-    ofLogNotice("GameLevel") << "GameLevel setup complete.";
+    LOG_NOTICE << "GameLevel setup complete.";
 }
 
 void GameLevel::update(float deltaTime) {
@@ -169,7 +178,7 @@ void GameLevel::draw() {
 }
 
 void GameLevel::exit() {
-    ofLogVerbose("GameLevel") << "Exiting GameLevel and cleaning up resources.";
+    LOG_VERBOSE << "Exiting GameLevel and cleaning up resources.";
 
     for( auto room : rooms) {
         delete room;
@@ -183,10 +192,10 @@ void GameLevel::exit() {
 bool GameLevel::checkRoomCollision(const glm::vec3& other) {
     for (const Room* r : rooms) {
         const float reach = 0.5f * std::sqrt(r->getWidth() * r->getWidth() + r->getLength() * r->getLength()) + DEFAULT_DOOR_WIDTH;
-        const glm::vec3 center = r->getCenter();
+        const glm::vec3 center = r->getGlobalCenter();
         if (distance2(glm::vec2(other.x, other.z), glm::vec2(center.x, center.z)) < reach * reach && r->isColliding(other)) {
-            ofLogVerbose("GameLevel") << "Collision detected with room at position: " << r->getPosition().x << ", " << r->getPosition().z;
-            ofLogVerbose("GameLevel") << "Player position: " << other.x << ", " << other.z;
+            LOG_VERBOSE << "Collision detected with room at position: " << r->getPosition().x << ", " << r->getPosition().z;
+            LOG_VERBOSE << "Player position: " << other.x << ", " << other.z;
             return true;
         }
     }

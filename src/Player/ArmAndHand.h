@@ -5,8 +5,9 @@
 #include "Items/ofModelNode.h"
 #include "Particles/particleSystem.h"
 #include "utils/ofGameNode.h"
+#include "utils/ofLogModule.h"
 
-class ArmAndHand : public ofGameNode {
+class ArmAndHand : public ofGameNode, private ofLogModule {
 public:
     explicit ArmAndHand();
 

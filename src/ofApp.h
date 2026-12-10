@@ -9,10 +9,11 @@
 #include "Player/player.h"
 #include "GUI/pauseMenu.h"
 #include "utils/gameClock.h"
+#include "utils/ofLogModule.h"
 
 const int DEFAULT_FRAMERATE = 0;
 
-class ofApp : public ofBaseApp{
+class ofApp : public ofBaseApp, public ofLogModule {
 	public:
 		ofApp();
 

@@ -1,6 +1,6 @@
 #include "GUI/pauseMenu.h"
 
-PauseMenu::PauseMenu(std::function<void(int)> _selectLevel) : selectLevel(_selectLevel) {
+PauseMenu::PauseMenu(std::function<void(int)> _selectLevel) : selectLevel(_selectLevel), ofLogModule("PauseMenu") {
 	// setup();
 }
 
@@ -30,7 +30,7 @@ void PauseMenu::setup() {
 }
 
 void PauseMenu::exit() {
-	ofLogVerbose("PauseMenu") << "Exiting PauseMenu and cleaning up resources.";
+	LOG_VERBOSE << "Exiting PauseMenu and cleaning up resources.";
 
 	resume.removeListener(this, &PauseMenu::onResume);
 	mainMenu.removeListener(this, &PauseMenu::onMainMenu);
@@ -42,19 +42,19 @@ void PauseMenu::repositionMenu() {
 }
 
 void PauseMenu::onResume() {
-	ofLogNotice("PauseMenu") << "Resuming game.";
+	LOG_NOTICE << "Resuming game.";
 
 	selectLevel(-2);
 }
 
 void PauseMenu::onMainMenu() {
-	ofLogNotice("PauseMenu") << "Returning to main menu.";
+	LOG_NOTICE << "Returning to main menu.";
 	
 	selectLevel(0);
 }
 
 void PauseMenu::onQuit() {
-	ofLogNotice("PauseMenu") << "Quitting game.";
+	LOG_NOTICE << "Quitting game.";
 
 	selectLevel(-1);
 }

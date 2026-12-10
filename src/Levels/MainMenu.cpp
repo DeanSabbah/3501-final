@@ -1,6 +1,6 @@
 #include "Levels/Level.h"
 
-MainMenu::MainMenu(Player& _player, std::function<void(int)> _selectLevel) : MenuLevel(_player, _selectLevel) {
+MainMenu::MainMenu(Player& _player, std::function<void(int)> _selectLevel) : MenuLevel(_player, _selectLevel, "MainMenu") {
 	//setup();
 }
 
@@ -60,11 +60,11 @@ void MainMenu::repositionMenu() {
 }
 
 void MainMenu::playPressed() {
-	ofLogNotice("MainMenu") << "Play pressed";
+	LOG_NOTICE << "Play pressed";
 	selectLevel(1);
 }
 
 void MainMenu::quitPressed() {
-	ofLogNotice("MainMenu") << "Quit pressed";
+	LOG_NOTICE << "Quit pressed";
 	selectLevel(-1);
 }

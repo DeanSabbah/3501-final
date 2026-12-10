@@ -1,13 +1,11 @@
 #include "Building/room.h"
 
-GrandHall::GrandHall(const Player& player, float width, float length, glm::vec2 position) : EventRoom(player, false, width, length, position) {
-    setup();
-}
+GrandHall::GrandHall(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, false, width, length, position, "GrandHall") {}
 
-GrandHall::GrandHall(const Player& player, glm::vec2 position) : GrandHall(player, 25.0f, 30.0f, position){}
+GrandHall::GrandHall(const Player& player, const glm::vec2& position) : GrandHall(player, 25.0f, 30.0f, position){}
 
 void GrandHall::setup() {
-    ofLogNotice("GrandHall") << "Setting up GrandHall";
+    LOG_NOTICE << "Setting up GrandHall";
     height = 10.0f; // Taller than the other rooms. Set before generateQuads so the walls use it
     silhouette = new Silhouette(player);
     silhouette->setParent(*this);
@@ -39,29 +37,29 @@ void GrandHall::setup() {
     addObject(mainDoor);
 
     if(lightSwitch.load("data/Sound/GrandHall/soundreality-switch-trimmed.mp3")) {
-        ofLogNotice("GrandHall") << "Light switch sound loaded";
-    } else ofLogError("GrandHall") << "Loading light switch sound failed";
+        LOG_NOTICE << "Light switch sound loaded";
+    } else LOG_ERROR << "Loading light switch sound failed";
     if(whoosh.load("data/Sound/GrandHall/dragon-studio-simple-whoosh-trimmed.mp3")) {
-        ofLogNotice("GrandHall") << "Whoosh sound loaded";
+        LOG_NOTICE << "Whoosh sound loaded";
         whoosh.setVolume(0.6);
-    } else ofLogError("GrandHall") << "Loading whoosh sound failed";
+    } else LOG_ERROR << "Loading whoosh sound failed";
     if(hum.load("data/Sound/GrandHall/freesound_community-light_hum102-88709.mp3")) {
-        ofLogNotice("GrandHall") << "Light hum sound loaded";
+        LOG_NOTICE << "Light hum sound loaded";
         hum.setVolume(0.02);
         hum.setLoop(true);
-    } else ofLogError("GrandHall") << "Loading light hum sound failed";
+    } else LOG_ERROR << "Loading light hum sound failed";
 
     generateQuads();
 
     eventLen = 3.0f;
 
     if(!lightShader.load("shaders/Rooms/Hallway/light")) {
-        ofLogError("GrandHall") << "Failed to load light shader";
-    } else ofLogNotice("GrandHall") << "Light Shader loaded";
+        LOG_ERROR << "Failed to load light shader";
+    } else LOG_NOTICE << "Light Shader loaded";
 
     if(!sse.load("shaders/Rooms/GrandHall/sse")) {
-        ofLogError("GrandHall") << "Failed to load sse shader";
-    } else ofLogNotice("GrandHall") << "Sse Shader loaded";
+        LOG_ERROR << "Failed to load sse shader";
+    } else LOG_NOTICE << "Sse Shader loaded";
 }
 
 void GrandHall::update(float deltaTime) {
@@ -78,7 +76,7 @@ void GrandHall::setLightUniforms() const {
     Room::setLightUniforms();
 
     if(eventTriggered)
-        lightShader.setUniform3f("lightPos", getCenter() + glm::vec3(0, height, 0));
+        lightShader.setUniform3f("lightPos", getGlobalCenter() + glm::vec3(0, height, 0));
     else
         lightShader.setUniform3f("lightPos", player.getGlobalPosition());
     lightShader.setUniform1f("lightStrength", (eventState == 2) * 10);
@@ -114,8 +112,8 @@ void GrandHall::event() {
             mainDoor->lock();
 
             if(!lightShader.load("shaders/Rooms/GrandHall/light")) {
-                ofLogError("GrandHall") << "Loading new light shader failed";
-            } else ofLogNotice("GrandHall") << "New light shader loaded";
+                LOG_ERROR << "Loading new light shader failed";
+            } else LOG_NOTICE << "New light shader loaded";
             
             SoundManager::stopAll();
             whoosh.play();

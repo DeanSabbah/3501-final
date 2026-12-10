@@ -3,9 +3,11 @@
 #include "Player/MyCustomCamera.h"
 #include "Player/ArmAndHand.h"
 #include "utils/gameSound.h"
+#include "utils/gameClock.h"
+#include "utils/ofLogModule.h"
 #include "Items/actionItem.h"
 
-class Player : public MyCustomCamera {
+class Player : public MyCustomCamera, private ofLogModule {
 public:
 	Player();
 	~Player() = default;

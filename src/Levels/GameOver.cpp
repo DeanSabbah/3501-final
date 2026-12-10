@@ -1,6 +1,6 @@
 #include "Levels/Level.h"
 
-GameOver::GameOver(Player& _player, std::function<void(int)> _selectLevel) : MenuLevel(_player, _selectLevel) {
+GameOver::GameOver(Player& _player, std::function<void(int)> _selectLevel) : MenuLevel(_player, _selectLevel, "GameOver") {
 	//setup();
 }
 
@@ -40,7 +40,7 @@ void GameOver::draw() {
 }
 
 void GameOver::exit() {
-	ofLogVerbose("GameOver") << "Exiting GameOver and cleaning up resources.";
+	LOG_VERBOSE << "Exiting GameOver and cleaning up resources.";
 
 	toMenu.removeListener(this, &GameOver::menuPressed);
 }
@@ -50,7 +50,7 @@ void GameOver::repositionMenu() {
 }
 
 void GameOver::menuPressed() {
-	ofLogNotice("GameOver") << "Returning to main menu.";
+	LOG_NOTICE << "Returning to main menu.";
 
 	selectLevel(0);
 }

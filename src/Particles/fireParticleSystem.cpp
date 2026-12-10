@@ -1,13 +1,13 @@
 #include "Particles/particleSystem.h"
 
-FireParticleSystem::FireParticleSystem() : ParticleSystem(100, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle") {
+FireParticleSystem::FireParticleSystem() : ParticleSystem(100, 2, 0.2f, "textures/Particles/fire/firesheet4x4.jpg", "shaders/fire/particle", "FireParticleSystem") {
     blendMode = OF_BLENDMODE_ADD;
 }
 
 void FireParticleSystem::setup() {
-    ofLogNotice("FireParticleSystem") << "Setting up fire particle system.";
+    LOG_NOTICE << "Setting up fire particle system.";
     ParticleSystem::setup();
-    ofLogNotice("FireParticleSystem") << "Fire particle system setup complete.";
+    LOG_NOTICE << "Fire particle system setup complete.";
 }
 
 void FireParticleSystem::generateParticles() {

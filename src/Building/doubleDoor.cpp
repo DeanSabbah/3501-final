@@ -1,6 +1,6 @@
 #include "Building/door.h"
 
-DoubleDoor::DoubleDoor(float _height, float _width) : Door(_height, _width) {
+DoubleDoor::DoubleDoor(float _height, float _width) : Door(_height, _width, "DoubleDoor") {
     generateDoorMesh();
     setup();
 }
@@ -98,7 +98,7 @@ bool DoubleDoor::isColliding(const glm::vec3& other) const {
         const glm::vec3 closestPoint = hinge + t * leafVec;
 
         if (glm::length2(otherPos - closestPoint) <= 0.1f) {
-            ofLogVerbose("DoubleDoor") << "Colliding with " << (right ? "right" : "left") << " leaf";
+            LOG_VERBOSE << "Colliding with " << (right ? "right" : "left") << " leaf";
             return true;
         }
     }

@@ -4,15 +4,16 @@
 
 #include "utils/ofGameNode.h"
 #include "utils/gameClock.h"
+#include "utils/ofLogModule.h"
 #include "Player/player.h"
 
 // Circular terrain made of roughly equilateral triangles (edges ~edgeLength long).
 // Vertices get a random height in [minHeight, maxHeight], except those within flatRadius
 // of the centre, which stay level with the ground (y = 0).
-class Terrain : public ofGameNode {
+class Terrain : public ofGameNode, private ofLogModule {
     public:
-        Terrain(const Player& player, float _radius = 100.0f, float _minHeight = -0.25f, float _maxHeight = 0.25f,
-                float _flatRadius = 35.0f, float _edgeLength = 3.0f);
+        Terrain(const Player& player, float _radius = 100.0f, float _minHeight = -0.5f, float _maxHeight = 1.0f,
+                float _flatRadius = 32.5f, float _edgeLength = 3.0f);
 
         void setup();
 

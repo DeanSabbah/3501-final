@@ -6,15 +6,17 @@
 #include "Player/player.h"
 #include "Building/room.h"
 #include "Terrain/terrain.h"
+#include "utils/gameSound.h"
+#include "utils/ofLogModule.h"
 
-class Level {
+class Level : protected ofLogModule {
 public:
-	Level(Player& _player, std::function<void(int)> _selectLevel) : player(_player), selectLevel(_selectLevel) {
+	Level(Player& _player, std::function<void(int)> _selectLevel, const string& levelName ) : ofLogModule(levelName), player(_player), selectLevel(_selectLevel) {
 		fontSettings = ofTrueTypeFontSettings("Fonts/RubikDistressed-Regular.ttf", 16 * ofGetWidth()/1280); // Should scale with different resolutions
 		
 		if(font.load(fontSettings)) {
-			ofLogNotice("Level") << "Font loaded";
-		} else ofLogError("Level") << "Loading font failed";
+			LOG_NOTICE << "Font loaded";
+		} else LOG_ERROR << "Loading font failed";
 	}
 
 	virtual ~Level() = default;
@@ -40,7 +42,7 @@ protected:
 
 class MenuLevel : public Level {
 public:
-	MenuLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel){}
+	MenuLevel(Player& _player, std::function<void(int)> _selectLevel, const string& levelName) : Level(_player, _selectLevel, levelName){}
 	
 	virtual void setup() = 0;
 	virtual void update(float deltaTime) = 0;
@@ -115,6 +117,8 @@ private:
 	ofMaterial skyboxMat;
 
 	Terrain terrain;
+
+	GameSound rain;
 
 	ofFbo pixelFbo;
 	ofFbo sseFbo;

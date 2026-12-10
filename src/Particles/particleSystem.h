@@ -4,13 +4,12 @@
 
 #include "utils/ofGameNode.h"
 #include "utils/gameClock.h"
+#include "utils/ofLogModule.h"
 
-class ParticleSystem : public ofGameNode {
+class ParticleSystem : public ofGameNode, protected ofLogModule {
 public:
-    ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath);
+    ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath, const string& systemName);
     
-    ParticleSystem(const ParticleSystem&);
-
     ~ParticleSystem() = default;
     
     void setup();

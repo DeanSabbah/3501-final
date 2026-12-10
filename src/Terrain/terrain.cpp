@@ -1,20 +1,20 @@
 #include "Terrain/terrain.h"
 
 Terrain::Terrain(const Player& _player, float _radius, float _minHeight, float _maxHeight, float _flatRadius, float _edgeLength)
-    : radius(_radius), minHeight(_minHeight), maxHeight(_maxHeight), flatRadius(_flatRadius), edgeLength(_edgeLength), player(_player) {}
+    : ofLogModule("Terrain"), radius(_radius), minHeight(_minHeight), maxHeight(_maxHeight), flatRadius(_flatRadius), edgeLength(_edgeLength), player(_player) {}
 
 void Terrain::setup() {
-    ofLogNotice("Terrain") << "Generating terrain with radius " << radius;
+    LOG_NOTICE << "Generating terrain with radius " << radius;
     generateMesh();
-    ofLogNotice("Terrain") << "Terrain generated: " << mesh.getNumVertices() << " vertices, " << mesh.getNumIndices() / 3 << " triangles";
+    LOG_NOTICE << "Terrain generated: " << mesh.getNumVertices() << " vertices, " << mesh.getNumIndices() / 3 << " triangles";
 
-    if(!shader.load("shaders/terrain/light")) ofLogError("Terrain") << "Light shader failed to load";
-    else ofLogNotice("Terrain") << "Light shader loaded";
+    if(!shader.load("shaders/terrain/light")) LOG_ERROR << "Light shader failed to load";
+    else LOG_NOTICE << "Light shader loaded";
 
     ofDisableArbTex(); // Normalised 0-1 coordinates and a sampler2D-compatible texture
-    if(!ofLoadImage(texture, "textures/terrain/PSX_Seamless_ForestWildGround_128px.png")) ofLogError("Terrain") << "Texture failed to load";
+    if(!ofLoadImage(texture, "textures/terrain/PSX_Seamless_ForestWildGround_128px.png")) LOG_ERROR << "Texture failed to load";
     else {
-        ofLogNotice("Terrain") << "Texture loaded";
+        LOG_NOTICE << "Texture loaded";
         texture.setTextureWrap(GL_REPEAT, GL_REPEAT); // Texture coordinates go well past 1, so tile the texture
     }
 }

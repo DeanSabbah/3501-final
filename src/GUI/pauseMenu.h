@@ -2,10 +2,11 @@
 
 #include <ofMain.h>
 #include <ofxGui.h>
-#include "GUI/fullButton.h"
-#include <functional>
 
-class PauseMenu : public ofxGuiGroup {
+#include "GUI/fullButton.h"
+#include "utils/ofLogModule.h"
+
+class PauseMenu : public ofxGuiGroup, private ofLogModule {
 public:
 	PauseMenu(std::function<void(int)> _selectLevel);
 

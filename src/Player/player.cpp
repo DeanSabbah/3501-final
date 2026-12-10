@@ -1,8 +1,6 @@
 #include "Player/player.h"
-#include "ofVectorMath.h"
-#include "utils/gameClock.h"
 
-Player::Player() : armAndHand() {
+Player::Player() : ofLogModule("Player") {
 	setNearClip(0.1f);
 	setFarClip(10000.0f);
 	position = glm::vec3(0, 2, 0); // Set to origin, with default height
@@ -14,21 +12,21 @@ Player::Player() : armAndHand() {
 
 	// Foot Steps
 	if(!footstepSounds[0].load("Sound/Player/RightFoot.mp3")) {
-		ofLogError("Player") << "Failed to load right footstep sound";
+		LOG_ERROR << "Failed to load right footstep sound";
 	} else {
-		ofLogVerbose("Player") << "Right footstep sound loaded successfully";
+		LOG_VERBOSE << "Right footstep sound loaded successfully";
 	}
 	if(!footstepSounds[1].load("Sound/Player/LeftFoot.mp3")) {
-		ofLogError("Player") << "Failed to load left footstep sound";
+		LOG_ERROR << "Failed to load left footstep sound";
 	} else {
-		ofLogVerbose("Player") << "Left footstep sound loaded successfully";
+		LOG_VERBOSE << "Left footstep sound loaded successfully";
 	}
 
 	// Shader
 	if(!lightShader.load("shaders/Player/light")) {
-        ofLogError("Player") << "Failed to load light shader";
+        LOG_ERROR << "Failed to load light shader";
     } else {
-        ofLogNotice("Player") << "Light Shader loaded";
+        LOG_NOTICE << "Light Shader loaded";
     }
 	
 	armAndHand.setParent(*this);
@@ -131,9 +129,9 @@ void Player::reset() {
 
 	// Shader
 	if(!lightShader.load("shaders/Player/light")) {
-        ofLogError("Player") << "Failed to load light shader";
+        LOG_ERROR << "Failed to load light shader";
     } else {
-        ofLogNotice("Player") << "Light Shader loaded";
+        LOG_NOTICE << "Light Shader loaded";
     }
 	
 	armAndHand.setParent(*this);

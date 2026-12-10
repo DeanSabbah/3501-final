@@ -1,40 +1,40 @@
 #include "Particles/particleSystem.h"
 
-ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const float _particleSize, const string& texturePath, const string& shaderPath) : numParticles(_numParticles), phase(_phase), particleSize(_particleSize) {
+ParticleSystem::ParticleSystem(const int _numParticles, const float _phase, const float _particleSize, const string& texturePath, const string& shaderPath, const string& systemName) : numParticles(_numParticles), phase(_phase), particleSize(_particleSize), ofLogModule(systemName) {
     ofDisableArbTex();
     if(!tex.load(texturePath)) {
-        ofLogError("ParticleSystem") << "Failed to load texture: " << texturePath;
+        LOG_ERROR << "Failed to load texture: " << texturePath;
     } else {
-        ofLogNotice("ParticleSystem") << "Texture loaded successfully: " << texturePath;
+        LOG_NOTICE << "Texture loaded successfully: " << texturePath;
     }
     // Just make shader that does nothing if one of them isn't needed
     if (!shader.load(shaderPath + ".vert", shaderPath + ".frag", shaderPath + ".geom")) {
-        ofLogError("ParticleSystem") << "Failed to load shader";
+        LOG_ERROR << "Failed to load shader";
     } else {
-        ofLogNotice("ParticleSystem") << "Shader loaded successfully";
+        LOG_NOTICE << "Shader loaded successfully";
     }
 }
 
 void ParticleSystem::setup() {
-    ofLogNotice("ParticleSystem") << "Setting up particle system with " << numParticles << " particles.";
+    LOG_NOTICE << "Setting up particle system with " << numParticles << " particles.";
 
     positions.resize(numParticles);
     normals.resize(numParticles);
     phases.resize(numParticles);
     ids.resize(numParticles);
 
-    ofLogVerbose("ParticleSystem") << "Generating particle data.";
+    LOG_VERBOSE << "Generating particle data.";
     generateParticles();
-    ofLogVerbose("ParticleSystem") << "Generated particle data.";
+    LOG_VERBOSE << "Generated particle data.";
 
-    ofLogVerbose("ParticleSystem") << "Setting up VBO with particle data.";
+    LOG_VERBOSE << "Setting up VBO with particle data.";
     vbo.setVertexData(positions.data(), numParticles, GL_STATIC_DRAW);
     vbo.setAttributeData(1, &normals[0].x, 3, numParticles, GL_STATIC_DRAW);
     vbo.setAttributeData(2, phases.data(), 1, numParticles, GL_STATIC_DRAW);
     vbo.setAttributeData(3, ids.data(), 1, numParticles, GL_STATIC_DRAW);
-    ofLogVerbose("ParticleSystem") << "VBO setup complete.";
+    LOG_VERBOSE << "VBO setup complete.";
 
-    ofLogNotice("ParticleSystem") << "Particle system setup complete.";
+    LOG_NOTICE << "Particle system setup complete.";
 }
 
 void ParticleSystem::draw() const {

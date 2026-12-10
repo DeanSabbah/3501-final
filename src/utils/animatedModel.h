@@ -5,6 +5,7 @@
 #include <assimp/postprocess.h>
 
 #include "Items/ofModelNode.h"
+#include "utils/ofLogModule.h"
 
 // An ofxAssimpModelLoader that can borrow animations from other files sharing the same skeleton
 // (e.g. several Mixamo exports of one character). Only the base model is uploaded to the GPU / drawn;
@@ -17,14 +18,16 @@
 //   int getUp   = oldMan.addAnimationsFrom("models/OldMan/Getting Up.fbx");
 //   oldMan.playOnly(sleep, OF_LOOP_NORMAL);
 //   ... each frame: oldMan.update(); oldMan.drawFaces();
-class AnimatedModel : public ofModelNode {
+class AnimatedModel : public ofModelNode, private ofLogModule {
 public:
     // Loads every animation in `path` and appends it to this model's animation list.
     // Returns the index of the first animation added (use with getAnimation / playOnly), or -1 on failure.
     // Call after load().
+    AnimatedModel() : ofLogModule("AnimatedModel") {}
+
     int addAnimationsFrom(const std::string& path) {
         if (!scene) {
-            ofLogError("AnimatedModel") << "addAnimationsFrom(): load() the base model first";
+            LOG_ERROR << "addAnimationsFrom(): load() the base model first";
             return -1;
         }
 
@@ -39,7 +42,7 @@ public:
             aiProcess_ConvertToLeftHanded | aiProcess_RemoveComponent);
 
         if (!animScene || animScene->mNumAnimations == 0) {
-            ofLogError("AnimatedModel") << "addAnimationsFrom(): no animations in " << path
+            LOG_ERROR << "addAnimationsFrom(): no animations in " << path
                                         << " (" << importer->GetErrorString() << ")";
             return -1;
         }

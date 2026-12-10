@@ -1,34 +1,5 @@
 #include "Building/door.h"
 
-// NOTE: Maybe doors should be closable even when locked (like school doors)
-void Door::setOpen(bool _open) {
-    if(!locked && open != _open) {
-        open = _open;
-        if(doorSwingSound.isPlaying()) {
-            float lastSwing = ofClamp(GameClock::time - swingTimer, 0.001, doorSwingSound.getDuration());
-            doorSwingSound.setPosition(1 -  lastSwing/doorSwingSound.getDuration());
-            if(open) {
-                soundQueue.pop_back();
-            } else soundQueue.push_back(&doorCloseSound);
-        } else {
-            soundQueue.push_back(&doorSwingSound);
-            if(_open) {
-               soundQueue.push_front(&doorOpenSound);
-            } else {
-                soundQueue.push_back(&doorCloseSound);
-            }
-        }
-        swingTimer = GameClock::time;
-    } else if(locked) {
-        if(GameClock::time - lastLockAttemptTime >= lockCooldown) {
-            soundQueue.push_back(&doorLockedSound);
-            lastLockAttemptTime = GameClock::time;
-        }
-    }
-}
-
-/* ----------------------------------- Single Door ----------------------------------- */
-
 SingleDoor::SingleDoor(float _height, float _width) : Door(_height, _width) {
     generateDoorMesh();
     setup();
@@ -113,7 +84,7 @@ bool SingleDoor::isColliding(const glm::vec3& other) const {
     glm::vec3 rightPos = getGlobalPosition() + getGlobalOrientation() * glm::vec3(width, 0, 0);
     glm::vec3 doorVec = rightPos - getGlobalPosition();
 
-    ofLogVerbose("Door") << "Door spans: " << getGlobalPosition().x << ", " << getGlobalPosition().z << " to " << (getGlobalPosition() + doorVec).x << ", " << (getGlobalPosition() + doorVec).z;
+    LOG_VERBOSE << "Door spans: " << getGlobalPosition().x << ", " << getGlobalPosition().z << " to " << (getGlobalPosition() + doorVec).x << ", " << (getGlobalPosition() + doorVec).z;
 
     float mag = glm::length(doorVec);
     doorVec = glm::normalize(doorVec);
@@ -125,6 +96,6 @@ bool SingleDoor::isColliding(const glm::vec3& other) const {
 
     bool isColliding = glm::length2(otherPos - closestPoint) <= 0.1;
     
-    ofLogVerbose("Door") << "Is colliding with door?  " << isColliding << " (length squared: " << glm::length2(otherPos - closestPoint) << ")";
+    LOG_VERBOSE << "Is colliding with door?  " << isColliding << " (length squared: " << glm::length2(otherPos - closestPoint) << ")";
     return isColliding;
 }

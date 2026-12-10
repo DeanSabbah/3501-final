@@ -2,7 +2,7 @@
 #include "ofApp.h"
 
 //--------------------------------------------------------------
-ofApp::ofApp() : player(){
+ofApp::ofApp() : ofLogModule("ofApp"), player(){
 	levels.clear();
 }
 
@@ -40,7 +40,7 @@ void ofApp::setup() {
 	ofEnableDepthTest();
 
 	ofSetFrameRate(framerate);
-    ofLogNotice("ofApp.setup") << "ofApp setup complete.";
+    LOG_NOTICE << "ofApp setup complete.";
 }
 
 //--------------------------------------------------------------
@@ -93,7 +93,7 @@ void ofApp::onLevelSelect(int index) {
         return;
     }
     if (index == -1) {
-        ofLogVerbose("ofApp.onLevelSelect") << "Quitting game.";
+        LOG_VERBOSE << "Quitting game.";
 
         ofExit();
         return;
@@ -103,11 +103,11 @@ void ofApp::onLevelSelect(int index) {
         ofLogError("ofApp.onLevelSelect") << "invalid index " << index;
         return;
     }
-    ofLogNotice("ofApp.onLevelSelect") << "Switching to level " << index;
+    LOG_NOTICE << "Switching to level " << index;
 	// Exit level if active
     GameClock::reset();
     if (currentLevel) {
-        ofLogVerbose("ofApp.onLevelSelect") << "Exiting current level.";
+        LOG_VERBOSE << "Exiting current level.";
         currentLevel->exit();
     }
 
@@ -118,7 +118,7 @@ void ofApp::onLevelSelect(int index) {
         player.resetMouse();
         currentLevel->setup();
     }
-    ofLogVerbose("ofApp.onLevelSelect") << "Level " << index << " setup complete.";
+    LOG_VERBOSE << "Level " << index << " setup complete.";
 }
 
 
@@ -210,7 +210,7 @@ void ofApp::dragEvent(ofDragInfo dragInfo) {
 }
 
 void ofApp::exit() {
-    ofLogVerbose("ofApp.exit") << "Exiting ofApp and cleaning up resources.";
+    LOG_VERBOSE << "Exiting ofApp and cleaning up resources.";
     if (currentLevel) {
         currentLevel->exit();
     }

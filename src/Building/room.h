@@ -10,6 +10,7 @@
 #include "utils/gridHelper.h"
 #include "utils/animatedModel.h"
 #include "utils/ofGameNode.h"
+#include "utils/ofLogModule.h"
 #include "Items/ofModelNode.h"
 
 const float DEFAULT_ROOM_HEIGHT = 4.0f; // All rooms will have the same height (except for the final room)
@@ -26,9 +27,9 @@ enum WallIndex {
 };
 
 // Base Room class.
-class Room : public ofGameNode{
+class Room : public ofGameNode, protected ofLogModule {
     public:
-        Room(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
+        Room(const Player& player, bool window, float width, float length, const glm::vec2& position, const string& roomName);
 
         ~Room();
 
@@ -47,8 +48,8 @@ class Room : public ofGameNode{
         virtual inline bool getVisited() const { return visited; }
 
         glm::vec3 toLocal(const glm::vec3& world) const;
-        glm::vec3 getCenter() const;
-        inline glm::vec3 getLocalCenter() const { return glm::vec3(width / 2.0f, 0.0f, length / 2.0f); }
+        inline glm::vec3 getCenter() const { return glm::vec3(width / 2.0f, 0.0f, length / 2.0f); }
+        glm::vec3 getGlobalCenter() const;
         
         virtual bool isColliding(const glm::vec3& other, glm::vec3* normal = nullptr) const;
         inline bool isDoorOpen() const { return mainDoor && mainDoor->isOpen(); }
@@ -108,8 +109,8 @@ class Room : public ofGameNode{
 // Entryway class. Spawn room
 class Entryway : public Room {
     public:
-        Entryway(const Player& _player, float _width, float _length, glm::vec2 _position);
-        Entryway(const Player& _player, glm::vec2 _position);
+        Entryway(const Player& player, float width, float length, const glm::vec2& position);
+        Entryway(const Player& player, const glm::vec2& position);
 
         ~Entryway() = default;
 
@@ -127,8 +128,8 @@ class Entryway : public Room {
 // Main hallway. Connects all the rooms
 class Hallway : public Room {
     public:
-        Hallway(const Player& player, float width, float length, glm::vec2 position);
-        Hallway(const Player& player, glm::vec2 position);
+        Hallway(const Player& player, float width, float length, const glm::vec2& position);
+        Hallway(const Player& player, const glm::vec2& position);
 
         ~Hallway() = default;
 
@@ -146,7 +147,7 @@ class Hallway : public Room {
 // Base EventRoom class.
 class EventRoom : public Room {
     public:
-        EventRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
+        EventRoom(const Player& player, bool window, float width, float length, const glm::vec2& position, const string& roomName);
     
         inline bool getTriggered() const { return eventTriggered; }
         inline bool getInprogress() const { return inProgress; }
@@ -165,8 +166,8 @@ class EventRoom : public Room {
 
 class GrandHall : public EventRoom {
     public:
-        GrandHall(const Player& player, float width, float length, glm::vec2 position);
-        GrandHall(const Player& player, glm::vec2 position);
+        GrandHall(const Player& player, float width, float length, const glm::vec2& position);
+        GrandHall(const Player& player, const glm::vec2& position);
 
         ~GrandHall() { delete silhouette; }
 
@@ -201,8 +202,8 @@ class GrandHall : public EventRoom {
 
 class OldMan : public EventRoom {
     public:
-        OldMan(const Player& player, float width, float length, glm::vec2 position);
-        OldMan(const Player& player, glm::vec2 position);
+        OldMan(const Player& player, float width, float length, const glm::vec2& position);
+        OldMan(const Player& player, const glm::vec2& position);
 
         virtual void setup() override;
 
@@ -222,8 +223,8 @@ class OldMan : public EventRoom {
 
 class BritishRoom : public EventRoom {
     public:
-        BritishRoom(const Player& player, float width, float length, glm::vec2 position);
-        BritishRoom(const Player& player, glm::vec2 position);
+        BritishRoom(const Player& player, float width, float length, const glm::vec2& position);
+        BritishRoom(const Player& player, const glm::vec2& position);
 
         virtual void setup() override;
 
@@ -247,8 +248,8 @@ class BritishRoom : public EventRoom {
         ofPlanePrimitive jackPlane;
         ofTexture jack;
 
-        const glm::vec3 targetPos = getLocalCenter() + glm::vec3(0, 0, -2.5);
-        const glm::vec3 playerTarget = getLocalCenter() + glm::vec3(0, 2, -6.5);
+        const glm::vec3 targetPos = getCenter() + glm::vec3(0, 0, -2.5);
+        const glm::vec3 playerTarget = getCenter() + glm::vec3(0, 2, -6.5);
 
         // To get around player being a const reference
         std::function<void(bool)> setPlayerFreeze;
@@ -264,8 +265,8 @@ The door will then unlock.
 */
 class LightningRoom : public EventRoom {
     public:
-        LightningRoom(const Player& player, float width, float length, glm::vec2 position);
-        LightningRoom(const Player& player, glm::vec2 position);
+        LightningRoom(const Player& player, float width, float length, const glm::vec2& position);
+        LightningRoom(const Player& player, const glm::vec2& position);
 
         virtual void setup() override;
 
@@ -281,19 +282,21 @@ class LightningRoom : public EventRoom {
         const float debuff = 25.0f; // TODO: tune this, probably
 
         // I'll add new models (probably), but I'll also reuse a bunch lol
-        ofModelNode slenderman, tableSet, radioCabinet;
+        ofModelNode tableSet, radioCabinet;
 
         ofShader stretchSse;
         ofShader lightningSse;
+
+        ofSoundPlayer thunder;
 };
 
 // Test room. Unused in release.
 class TestRoom : public EventRoom {
     public:
-        TestRoom(const Player& _player, bool window, float _width, float _length, glm::vec2 _position);
-        TestRoom(const Player& _player, float _width, float _length, glm::vec2 _position);
-        TestRoom(const Player& _player, bool window, glm::vec2 _position);
-        TestRoom(const Player& _player, glm::vec2 _position);
+        TestRoom(const Player& _player, bool window, float _width, float _length, const glm::vec2& _position);
+        TestRoom(const Player& _player, float _width, float _length, const glm::vec2& _position);
+        TestRoom(const Player& _player, bool window, const glm::vec2& _position);
+        TestRoom(const Player& _player, const glm::vec2& _position);
 
         ~TestRoom() = default;
 

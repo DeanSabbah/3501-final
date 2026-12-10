@@ -1,13 +1,11 @@
 #include "Building/room.h"
 
-Hallway::Hallway(const Player& _player, float _width, float _length, glm::vec2 _position) : Room(_player, false, _width, _length, _position) {
-    setup();
-}
+Hallway::Hallway(const Player& _player, float _width, float _length, const glm::vec2& _position) : Room(_player, false, _width, _length, _position, "Hallway") {}
 
-Hallway::Hallway(const Player& _player, glm::vec2 _position) : Hallway(_player, DEFAULT_ROOM_WIDTH * 0.5, DEFAULT_ROOM_LENGTH * 2, _position) {}
+Hallway::Hallway(const Player& _player, const glm::vec2& _position) : Hallway(_player, DEFAULT_ROOM_WIDTH * 0.5, DEFAULT_ROOM_LENGTH * 2, _position) {}
 
 void Hallway::setup() {
-    ofLogNotice("Hallway") << "Setting up Hallway at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
+    LOG_NOTICE << "Setting up Hallway at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
 
     ofDisableArbTex();
     ofLoadImage(wallTexture, "textures/Rooms/Hallway/Horror_Wall_06-512x512.png");
@@ -23,9 +21,9 @@ void Hallway::setup() {
     generateQuads();
 
     if(!lightShader.load("shaders/Rooms/Hallway/light")) {
-        ofLogError("Hallway") << "Failed to load light shader";
+        LOG_ERROR << "Failed to load light shader";
     } else {
-        ofLogNotice("Hallway") << "Light Shader loaded";
+        LOG_NOTICE << "Light Shader loaded";
     }
 
     // Main Hallway has no doors, doors are owned by rooms
@@ -35,7 +33,7 @@ void Hallway::setup() {
     }
     mainDoor = nullptr;
     doors = {};
-    ofLogVerbose("Hallway") << "Hallway done setting up";
+    LOG_VERBOSE << "Hallway done setting up";
 }
 
 void Hallway::draw() const {
@@ -85,13 +83,13 @@ void Hallway::generateQuads() {
         switch (i) {
             // Funilly enough, the front wall will be the only one without a doorway for this room
             case FRONT_WALL:
-                ofLogVerbose("Room") << "Front wall spans: 0, 0 to " << width << ", 0";
+                LOG_VERBOSE << "Front wall spans: 0, 0 to " << width << ", 0";
                 origin = glm::vec3(0, 0, 0);
                 dir    = glm::vec3(1, 0, 0);
                 span   = width;
                 break;
             case RIGHT_WALL:
-                ofLogVerbose("Room") << "Right wall spans: " << width << ", 0 to " << width << ", " << length;
+                LOG_VERBOSE << "Right wall spans: " << width << ", 0 to " << width << ", " << length;
                 origin = glm::vec3(width, 0, 0);
                 dir    = glm::vec3(0, 0, 1);
                 span   = length;
@@ -106,7 +104,7 @@ void Hallway::generateQuads() {
                 openings.push_back({cutStart + rightRoomSize/2 - DEFAULT_DOOR_WIDTH/2, cutStart + rightRoomSize/2 + DEFAULT_DOOR_WIDTH/2, 0, DEFAULT_DOOR_HEIGHT});
                 break;
             case BACK_WALL:
-                ofLogVerbose("Room") << "Back wall spans: 0, " << length << " to " << width << ", " << length;
+                LOG_VERBOSE << "Back wall spans: 0, " << length << " to " << width << ", " << length;
                 origin = glm::vec3(width, 0, length);
                 dir    = glm::vec3(-1, 0, 0);
                 span   = width;
@@ -114,7 +112,7 @@ void Hallway::generateQuads() {
                 openings.push_back({0.5, 4.5, 0, DEFAULT_DOOR_HEIGHT});
                 break;
             case LEFT_WALL:
-                ofLogVerbose("Room") << "Left wall spans: 0, " << length << " to 0, 0";
+                LOG_VERBOSE << "Left wall spans: 0, " << length << " to 0, 0";
                 origin = glm::vec3(0, 0, length);
                 dir    = glm::vec3(0, 0, -1);
                 span   = length;
@@ -140,7 +138,7 @@ void Hallway::generateQuads() {
 
        const glm::vec2 uvMax(span / tileSize, height / tileSize);
 
-        ofLogVerbose("Room") << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
+        LOG_VERBOSE << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
 
         GridHelper::addGrid(wallMesh, origin, dir, up, wallNormal, us, vs, uvMax, true, openings);
     }

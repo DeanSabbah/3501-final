@@ -5,60 +5,61 @@
 #include "utils/gameClock.h"
 #include "utils/gameSound.h"
 #include "utils/ofGameNode.h"
+#include "utils/ofLogModule.h"
 #include "Items/actionItem.h"
 
 const float MIN_DOOR_WIDTH = 2.0f, DEFAULT_DOOR_WIDTH = 2.0f;
 const float MIN_DOOR_HEIGHT = 3.0f, DEFAULT_DOOR_HEIGHT = 3.0f;
 
-class Door : public ofGameNode, public ActionItem {
+class Door : public ofGameNode, public ActionItem, protected ofLogModule {
     public:
-        Door(float _height, float _width) : height(_height), width(_width){}
+        Door(float _height, float _width, const string& doorName = "SingleDoor") : ofLogModule(doorName), height(_height), width(_width){}
         
         virtual void setup() {
-            ofLogNotice("Door") << "Setting up door at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
+            LOG_NOTICE << "Setting up door at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
 
             if(!doorTexture.load("textures/Rooms/door_tex.jpeg")) {
-                ofLogError("Door") << "Failed to load door texture";
+                LOG_ERROR << "Failed to load door texture";
             } else {
-                ofLogVerbose("Door") << "Door texture loaded successfully";
+                LOG_VERBOSE << "Door texture loaded successfully";
             }
 
             if(!doorOpenSound.load("Sound/Door/freesound_community-doorlatch-83073.mp3")) {
-                ofLogError("Door") << "Failed to load door open sound";
+                LOG_ERROR << "Failed to load door open sound";
             } else {
-                ofLogVerbose("Door") << "Door open sound loaded successfully";
+                LOG_VERBOSE << "Door open sound loaded successfully";
                 doorOpenSound.setSpeed(2.0f);
             }
             if(!doorCloseSound.load("Sound/Door/dragon-studio-door-close-effect-382710.mp3")) {
-                ofLogError("Door") << "Failed to load door close sound";
+                LOG_ERROR << "Failed to load door close sound";
             } else {
-                ofLogVerbose("Door") << "Door close sound loaded successfully";
+                LOG_VERBOSE << "Door close sound loaded successfully";
                 doorCloseSound.setVolume(0.75f);
             }
             if(!doorSwingSound.load("Sound/Door/universfield-creaking-door-03-487855.mp3")) {
-                ofLogError("Door") << "Failed to load door swing sound";
+                LOG_ERROR << "Failed to load door swing sound";
             } else {
-                ofLogVerbose("Door") << "Door swing sound loaded successfully";
+                LOG_VERBOSE << "Door swing sound loaded successfully";
                 doorSwingSound.setVolume(0.6f);
                 doorSwingSound.setSpeed(doorSwingSound.getDuration() / swingSpeed);
             }
             if(!doorLockedSound.load("Sound/Door/freesound_community-trying-to-open-a-locked-door-trimmed.mp3")) {
-                ofLogError("Door") << "Failed to load door locked sound";
+                LOG_ERROR << "Failed to load door locked sound";
             } else {
-                ofLogVerbose("Door") << "Door locked sound loaded successfully";
+                LOG_VERBOSE << "Door locked sound loaded successfully";
                 doorLockedSound.setVolume(0.3f);
             }
             if(!lockSound.load("Sound/Door/audiopapkin-turning-key-in-the-door-lock-trimmed.mp3")) {
-                ofLogError("Door") << "Failed to load lock sound";
+                LOG_ERROR << "Failed to load lock sound";
             } else {
-                ofLogVerbose("Door") << "Lock sound loaded successfully";
+                LOG_VERBOSE << "Lock sound loaded successfully";
                 doorLockedSound.setVolume(0.2f);
             }
 
             actionString = "open door";
             action = [this]() -> void { toggleOpen(); };
 
-            ofLogVerbose("Door") << "Door setup complete";
+            LOG_VERBOSE << "Door setup complete";
         }
 
         virtual void draw() const = 0;
@@ -73,7 +74,32 @@ class Door : public ofGameNode, public ActionItem {
             return parentM * glm::vec4(getPosition() + glm::vec3(width / 2.0f, 0.0f, 0.0f), 1.0f);
         }
 
-        void setOpen(bool open);
+        // NOTE: Maybe doors should be closable even when locked (like school doors)
+        void setOpen(bool _open) {
+            if(!locked && open != _open) {
+                open = _open;
+                if(doorSwingSound.isPlaying()) {
+                    float lastSwing = ofClamp(GameClock::time - swingTimer, 0.001, doorSwingSound.getDuration());
+                    doorSwingSound.setPosition(1 -  lastSwing/doorSwingSound.getDuration());
+                    if(open) {
+                        soundQueue.pop_back();
+                    } else soundQueue.push_back(&doorCloseSound);
+                } else {
+                    soundQueue.push_back(&doorSwingSound);
+                    if(_open) {
+                    soundQueue.push_front(&doorOpenSound);
+                    } else {
+                        soundQueue.push_back(&doorCloseSound);
+                    }
+                }
+                swingTimer = GameClock::time;
+            } else if(locked) {
+                if(GameClock::time - lastLockAttemptTime >= lockCooldown) {
+                    soundQueue.push_back(&doorLockedSound);
+                    lastLockAttemptTime = GameClock::time;
+                }
+            }
+        }
         inline void toggleOpen() { setOpen(!open); actionString = open? "close door" : "open door"; }
         
         inline void lock() {

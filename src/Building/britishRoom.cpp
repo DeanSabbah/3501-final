@@ -1,12 +1,10 @@
 #include "Building/room.h"
 
-BritishRoom::BritishRoom(const Player& player, float width, float length, glm::vec2 position) : EventRoom(player, true, width, length, position) {
-    setup();
-}
-BritishRoom::BritishRoom(const Player& player, glm::vec2 position) : BritishRoom(player, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, position){}
+BritishRoom::BritishRoom(const Player& player, float width, float length, const glm::vec2&position) : EventRoom(player, true, width, length, position, "BritishRoom") {}
+BritishRoom::BritishRoom(const Player& player, const glm::vec2& position) : BritishRoom(player, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, position){}
 
 void BritishRoom::setup() {
-    ofLogNotice("BritishRoom") << "Setting up room";
+    LOG_NOTICE << "Setting up room";
 
     ofDisableArbTex();
     ofLoadImage(wallTexture, "textures/Rooms/British/medallion-stripe-wallpaper-169-mm-architextures.jpg");
@@ -23,63 +21,66 @@ void BritishRoom::setup() {
     generateQuads();
 
     if(!lightShader.load("shaders/Rooms/British/light")) {
-        ofLogError("BritishRoom") << "Failed to load light shader";
+        LOG_ERROR << "Failed to load light shader";
     } else {
-        ofLogNotice("BritishRoom") << "Light Shader loaded";
+        LOG_NOTICE << "Light Shader loaded";
     }
 
     glm::quat zTurn = glm::angleAxis(glm::radians(90.0f), glm::vec3(0, 0, 1));
     glm::quat yTurn = glm::angleAxis(glm::radians(90.0f),  glm::vec3(0, 1, 0));
-    glm::quat xTurn = glm::angleAxis(glm::radians(90.0f),  glm::vec3(1, 0, 0));
     
     if(!guy.load("models/British/brit.glb")) {
-        ofLogError("BritishRoom") << "Loading guy model failed";
+        LOG_ERROR << "Loading guy model failed";
     } else {
-        ofLogNotice("BritishRoom") << "Guy model loaded";
-        ofLogNotice("BritishRoom") << "Guy model animation count: " << guy.getAnimationCount();
+        LOG_NOTICE << "Guy model loaded";
+        LOG_NOTICE << "Guy model animation count: " << guy.getAnimationCount();
         guy.setScaleNormalization(false);
         guy.disableMaterials();
     }
     guy.setParent(*this);
-    guy.setPosition(getLocalCenter() + glm::vec3(-2.5, 0, -3));
+    guy.setPosition(getCenter() + glm::vec3(-5, 0, -3));
     guy.setRotation(0, 180, 0, 0, 1);
     guy.setScale(1.4, 1.4, 1.4);
     addObject(&guy);
 
     if(!radio.load("models/British/radio on cabinet.glb")) {
-        ofLogError("BritishRoom") << "Loading radio model failed";
+        LOG_ERROR << "Loading radio model failed";
     } else {
-        ofLogNotice("BritishRoom") << "Radio model loaded";
+        LOG_NOTICE << "Radio model loaded";
         radio.setScaleNormalization(false);
         radio.disableMaterials();
     }
     radio.setParent(*this);
     radio.setPosition({1, 0, 5});
-    radio.setOrientation(xTurn * yTurn * yTurn * zTurn);
+    radio.setRotation(0, 90, 1, 0, 0);
+    radio.setOrientation(glm::angleAxis(glm::radians(-90.0f),  glm::vec3(0, 1, 0)));
     addObject(&radio);
 
+    initialDistance = glm::distance(player.getPosition(), radio.getGlobalPosition());
+
     if(!table.load("models/British/Full table set.glb")) {
-        ofLogError("BritishRoom") << "Loading table set model failed";
+        LOG_ERROR << "Loading table set model failed";
     } else {
-        ofLogNotice("BritishRoom") << "Table set model loaded";
+        LOG_NOTICE << "Table set model loaded";
         table.setScaleNormalization(false);
         table.disableMaterials();
     }
     table.setParent(*this);
-    table.setPosition(getLocalCenter() + glm::vec3(0, 0.01, 0));
-    table.setOrientation(xTurn * xTurn * yTurn);
+    table.setPosition(getCenter() + glm::vec3(0, 0.01, 0));
+    table.setRotation(0, 180, 0, 0, 1);
+    table.setOrientation(yTurn);
     table.setScale(0.018); // Dude's tableware is for titans 😭
     addObject(&table);
 
     if(!light.load("models/British/ceiling_light.glb")) {
-        ofLogError("BritishRoom") << "Loading table set model failed";
+        LOG_ERROR << "Loading table set model failed";
     } else {
-        ofLogNotice("BritishRoom") << "Ceiling light model loaded";
+        LOG_NOTICE << "Ceiling light model loaded";
         light.setScaleNormalization(false);
     }
 
     light.setParent(*this);
-    light.setPosition(getLocalCenter() + glm::vec3(0, DEFAULT_ROOM_HEIGHT - 0.25, 0));
+    light.setPosition(getCenter() + glm::vec3(0, DEFAULT_ROOM_HEIGHT - 0.25, 0));
     light.setOrientation(zTurn * zTurn);
     light.setScale(0.01);
     addObject(&light);
@@ -87,32 +88,32 @@ void BritishRoom::setup() {
     jackPlane.setParent(*this);
     jackPlane.setHeight(2);
     jackPlane.setWidth(3.26);
-    jackPlane.setPosition(getLocalCenter() + glm::vec3(4.999, 2, 0));
+    jackPlane.setPosition(getCenter() + glm::vec3(4.999, 2, 0));
     jackPlane.setOrientation(yTurn);
 
     if(!music.load("Sound/British/music.ogx")) {
-        ofLogError("BritishRoom") << "Loading music sound failed";
+        LOG_ERROR << "Loading music sound failed";
     } else {
-        ofLogNotice("BritishRoom") << "Music sound loaded";
+        LOG_NOTICE << "Music sound loaded";
         music.setLoop(true);
         music.play();
     }
     if(!mind.load("Sound/British/mind.mp3")) {
-        ofLogError("BritishRoom") << "Loading music sound failed";
+        LOG_ERROR << "Loading music sound failed";
     } else {
-        ofLogNotice("BritishRoom") << "Mind sound loaded";
+        LOG_NOTICE << "Mind sound loaded";
     }
     if(!wanker.load("Sound/British/wanker.mp3")) {
-        ofLogError("BritishRoom") << "Loading music sound failed";
+        LOG_ERROR << "Loading music sound failed";
     } else {
-        ofLogNotice("BritishRoom") << "Wanker sound loaded";
+        LOG_NOTICE << "Wanker sound loaded";
     }
 }
 
 void BritishRoom::update(float deltaTime) {
     Room::update(deltaTime);
     // Music gets louder as the player gets closer to the dude (+5 to account for room size)
-    music.setVolume((muffled() ? 0.1 : 0.7) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), radio.getGlobalPosition()), 0.001, 1));
+    music.setVolume((muffled() ? 0.015 : 0.25) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), radio.getGlobalPosition()), 0.001, 1));
 
     if(move) {
         guy.setPosition(guy.getPosition() + normalize(targetPos - guy.getPosition()) * speed * deltaTime);
@@ -130,8 +131,6 @@ void BritishRoom::draw() const {
     lightShader.begin();
     setLightUniforms();
 
-    // Draw before Room::draw(): the ceiling light model uses materials, and binding an ofMaterial
-    // swaps out lightShader for the material's shader, so anything drawn after it loses our shader.
     jack.bind();
     jackPlane.draw();
     jack.unbind();
@@ -153,17 +152,17 @@ void BritishRoom::setLightUniforms() const {
 void BritishRoom::event() {
     switch(eventState) {
         case 0:
-            ofLogNotice("BritishRoom") << "Event triggered";
+            LOG_NOTICE << "Event triggered";
             eventTriggered = true;
             inProgress = true;
 
-            ofLogVerbose("BritishRoom") << "Starting walking animation";
+            LOG_VERBOSE << "Starting walking animation";
             guy.getAnimation(3).setLoopState(OF_LOOP_NORMAL);
             guy.getAnimation(3).play();
             guy.lookAt(getGlobalTransformMatrix() * glm::vec4(targetPos, 1.0f));
             move = true;
 
-            ofLogVerbose("BritishRoom") << "Freezing player movement";
+            LOG_VERBOSE << "Freezing player movement";
             setPlayerFreeze(true);
 
             eventState++;
@@ -193,7 +192,7 @@ void BritishRoom::event() {
             glm::vec3 pos = player.getPosition() + (target - player.getPosition()) * speed * GameClock::delta;
             movePlayer(pos);
             if(glm::distance(player.getPosition(), target) < 0.1) {
-                ofLogNotice("BritishRoom") << "Event complete";
+                LOG_NOTICE << "Event complete";
 
                 wanker.play();
                 mainDoor->setOpen(false);

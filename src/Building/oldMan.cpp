@@ -2,14 +2,12 @@
 
 // Animations are a little jank... oh well
 
-OldMan::OldMan(const Player& player, float width, float length, glm::vec2 position) : EventRoom(player, true, width, length, position) {
-    setup();
-}
+OldMan::OldMan(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, true, width, length, position, "OldManRoom") {}
 // Will be on the same side as entry way, so need to take into account it's size
-OldMan::OldMan(const Player& player, glm::vec2 position) : OldMan(player, DEFAULT_ROOM_WIDTH - 2.5, DEFAULT_ROOM_LENGTH, position){}
+OldMan::OldMan(const Player& player, const glm::vec2& position) : OldMan(player, DEFAULT_ROOM_WIDTH - 2.5, DEFAULT_ROOM_LENGTH, position){}
 
 void OldMan::setup() {
-    ofLogNotice("OldManRoom") << "Setting up room";
+    LOG_NOTICE << "Setting up room";
 
     ofDisableArbTex();
     ofLoadImage(wallTexture, "textures/Rooms/OldMan/rebel-walls-marmaris-peacock-500-mm-architextures.jpg");
@@ -25,15 +23,15 @@ void OldMan::setup() {
     generateQuads();
 
     if(!lightShader.load("shaders/Rooms/Hallway/light")) {
-        ofLogError("Hallway") << "Failed to load light shader";
+        LOG_ERROR << "Failed to load light shader";
     } else {
-        ofLogNotice("Hallway") << "Light Shader loaded";
+        LOG_NOTICE << "Light Shader loaded";
     }
 
     if(!guy.load("models/OldMan/Sleeping Idle.fbx")) {
-        ofLogError("OldManRoom") << "Loading guy model failed";
+        LOG_ERROR << "Loading guy model failed";
     } else {
-        ofLogNotice("OldManRoom") << "Guy model loaded";
+        LOG_NOTICE << "Guy model loaded";
         guy.setScaleNormalization(false);
         guy.addAnimationsFrom("models/OldMan/Getting Up.fbx");
         guy.addAnimationsFrom("models/OldMan/Old Man Idle.fbx");
@@ -50,9 +48,9 @@ void OldMan::setup() {
     initialDistance = glm::distance(player.getPosition(), guy.getGlobalPosition());
 
     if(!bed.load("models/OldMan/psx_bed.glb")) {
-        ofLogError("OldManRoom") << "Loading bed model failed";
+        LOG_ERROR << "Loading bed model failed";
     } else {
-        ofLogNotice("OldManRoom") << "Bed model loaded";
+        LOG_NOTICE << "Bed model loaded";
         bed.setScaleNormalization(false);
         bed.disableMaterials();
     }
@@ -64,23 +62,23 @@ void OldMan::setup() {
     addObject(&bed);
 
     if(!snoring.load("Sound/OldMan/nusretalbayrak-snoring-trimmed.mp3")) {
-        ofLogError("OldManRoom") << "Loading snoring sound failed";
+        LOG_ERROR << "Loading snoring sound failed";
     } else {
-        ofLogNotice("OldManRoom") << "Snoring sound loaded";
+        LOG_NOTICE << "Snoring sound loaded";
         snoring.setLoop(true);
         snoring.play();
     }
 
     if(!pleading.load("Sound/OldMan/pleading.mp3")) {
-        ofLogError("OldManRoom") << "Loading pleading sound failed";
+        LOG_ERROR << "Loading pleading sound failed";
     } else {
-        ofLogNotice("OldManRoom") << "Pleading sound loaded";
+        LOG_NOTICE << "Pleading sound loaded";
     }
 
     if(!yelling.load("Sound/OldMan/yelling.mp3")) {
-        ofLogError("OldManRoom") << "Loading yelling sound failed";
+        LOG_ERROR << "Loading yelling sound failed";
     } else {
-        ofLogNotice("OldManRoom") << "Yelling sound loaded";
+        LOG_NOTICE << "Yelling sound loaded";
         yelling.setLoop(true);
     }
 }

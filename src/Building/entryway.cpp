@@ -1,14 +1,12 @@
 #include "Building/room.h"
 
-Entryway::Entryway(const Player& _player, float _width, float _length, glm::vec2 _position) : Room(_player, false, _width, _length, _position) {
-    setup();
-}
+Entryway::Entryway(const Player& _player, float _width, float _length, const glm::vec2& _position) : Room(_player, false, _width, _length, _position, "Entryway") {}
 
-Entryway::Entryway(const Player& _player, glm::vec2 _position) : Entryway(_player, DEFAULT_ROOM_WIDTH * 0.5, DEFAULT_ROOM_LENGTH, _position) {}
+Entryway::Entryway(const Player& _player, const glm::vec2& _position) : Entryway(_player, DEFAULT_ROOM_WIDTH * 0.5, DEFAULT_ROOM_LENGTH, _position) {}
 
 
 void Entryway::setup() {
-    ofLogNotice("Entryway") << "Setting up Entryway at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
+    LOG_NOTICE << "Setting up Entryway at position: " << getPosition().x << ", " << getPosition().y << ", " << getPosition().z;
 
     ofDisableArbTex();
     ofLoadImage(wallTexture, "textures/Rooms/Hallway/Horror_Wall_06-512x512.png");
@@ -35,12 +33,12 @@ void Entryway::setup() {
     generateQuads();
 
     if(!lightShader.load("shaders/Rooms/Hallway/light")) {
-        ofLogError("Entryway") << "Failed to load light shader";
+        LOG_ERROR << "Failed to load light shader";
     } else {
-        ofLogNotice("Entryway") << "Light Shader loaded";
+        LOG_NOTICE << "Light Shader loaded";
     }
 
-    ofLogVerbose("Entryway") << "Entryway done setting up";
+    LOG_VERBOSE << "Entryway done setting up";
 }
 
 void Entryway::draw() const {
@@ -86,7 +84,7 @@ void Entryway::generateQuads() {
 
         switch (i) {
             case FRONT_WALL:
-                ofLogVerbose("Room") << "Front wall spans: 0, 0 to " << width << ", 0";
+                LOG_VERBOSE << "Front wall spans: 0, 0 to " << width << ", 0";
                 origin = glm::vec3(0, 0, 0);
                 dir    = glm::vec3(1, 0, 0);
                 span   = width;
@@ -97,13 +95,13 @@ void Entryway::generateQuads() {
                 }
                 break;
             case RIGHT_WALL:
-                ofLogVerbose("Room") << "Right wall spans: " << width << ", 0 to " << width << ", " << length;
+                LOG_VERBOSE << "Right wall spans: " << width << ", 0 to " << width << ", " << length;
                 origin = glm::vec3(width, 0, 0);
                 dir    = glm::vec3(0, 0, 1);
                 span   = length;
                 break;
             case BACK_WALL:
-                ofLogVerbose("Room") << "Back wall spans: 0, " << length << " to " << width << ", " << length;
+                LOG_VERBOSE << "Back wall spans: 0, " << length << " to " << width << ", " << length;
                 origin = glm::vec3(width, 0, length);
                 dir    = glm::vec3(-1, 0, 0);
                 span   = width;
@@ -114,7 +112,7 @@ void Entryway::generateQuads() {
                 }
                 break;
             case LEFT_WALL:
-                ofLogVerbose("Room") << "Left wall spans: 0, " << length << " to 0, 0";
+                LOG_VERBOSE << "Left wall spans: 0, " << length << " to 0, 0";
                 origin = glm::vec3(0, 0, length);
                 dir    = glm::vec3(0, 0, -1);
                 span   = length;
@@ -133,7 +131,7 @@ void Entryway::generateQuads() {
 
        const glm::vec2 uvMax(span / tileSize, height / tileSize);
 
-        ofLogVerbose("Room") << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
+        LOG_VERBOSE << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
 
         GridHelper::addGrid(wallMesh, origin, dir, up, wallNormal, us, vs, uvMax, true, openings);
     }

@@ -1,6 +1,6 @@
 #include "Player/ArmAndHand.h"
 
-ArmAndHand::ArmAndHand() : fire() {}
+ArmAndHand::ArmAndHand() : ofLogModule("ArmAndHand") {}
 
 void ArmAndHand::setup() {
     // Init Arm and Hand
@@ -12,17 +12,17 @@ void ArmAndHand::setup() {
     // Init Lantern
     ofDisableArbTex();
     if(lantern.load("models/Lantern/scene.gltf")) {
-		ofLogNotice("ArmAndHand") << "Lantern model loaded successfully.";
+		LOG_NOTICE << "Lantern model loaded successfully.";
 	lantern.disableMaterials();
 	lantern.setScaleNormalization(false);
 	} else {
-		ofLogError("ArmAndHand") << "Failed to load lantern model.";
+		LOG_ERROR << "Failed to load lantern model.";
 	}
     lantern.setParent(*this);
 	lantern.setRotation(0, 180, 0, 0, 1); // cancels the loader's built-in 180° Z flip
 
-    // Shift the mesh (via the loader's own transform) so the top of the handle sits at the
-    // node origin. The node then pivots around the handle instead of the glTF's scene origin.
+    // Unforseen benefit of making a modelNode wrapper is that I can change the model's pivot point
+    // by moving the actual model's position while using the node's for drawing and stuff
     glm::vec3 mn = lantern.getSceneMin();
     glm::vec3 mx = lantern.getSceneMax();
     glm::vec3 handleTop((mn.x + mx.x) * 0.5f, mx.y, (mn.z + mx.z) * 0.5f);

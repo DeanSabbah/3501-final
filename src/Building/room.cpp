@@ -2,7 +2,7 @@
 
 std::function<void (ActionItem*, const glm::vec3&)> Room::testAction;
 
-Room::Room(const Player& _player, bool _window, float _width, float _length, glm::vec2 _position) : position(_position), width(_width), length(_length), window(_window), player(_player) {
+Room::Room(const Player& _player, bool _window, float _width, float _length, const glm::vec2& _position, const string& roomName) : ofLogModule(roomName), position(_position), width(_width), length(_length), window(_window), player(_player) {
     setup();
 }
 
@@ -14,7 +14,7 @@ Room::~Room() {
 }
 
 void Room::setup() {
-    ofLogNotice("Room") << "Creating room at position: " << position.x << ", " << position.y;
+    LOG_NOTICE << "Creating room at position: " << position.x << ", " << position.y;
     
     // NOTE: If we want no door or a double door, we will need to delete this door object :(
     mainDoor = new SingleDoor();
@@ -60,7 +60,7 @@ void Room::generateQuads() {
 
         switch (i) {
             case FRONT_WALL:
-                ofLogVerbose("Room") << "Front wall spans: 0, 0 to " << width << ", 0";
+                LOG_VERBOSE << "Front wall spans: 0, 0 to " << width << ", 0";
                 origin = glm::vec3(0, 0, 0);
                 dir    = glm::vec3(1, 0, 0);
                 span   = width;
@@ -71,13 +71,13 @@ void Room::generateQuads() {
                 }
                 break;
             case RIGHT_WALL:
-                ofLogVerbose("Room") << "Right wall spans: " << width << ", 0 to " << width << ", " << length;
+                LOG_VERBOSE << "Right wall spans: " << width << ", 0 to " << width << ", " << length;
                 origin = glm::vec3(width, 0, 0);
                 dir    = glm::vec3(0, 0, 1);
                 span   = length;
                 break;
             case BACK_WALL:
-                ofLogVerbose("Room") << "Back wall spans: 0, " << length << " to " << width << ", " << length;
+                LOG_VERBOSE << "Back wall spans: 0, " << length << " to " << width << ", " << length;
                 origin = glm::vec3(width, 0, length);
                 dir    = glm::vec3(-1, 0, 0);
                 span   = width;
@@ -89,7 +89,7 @@ void Room::generateQuads() {
                 }
                 break;
             case LEFT_WALL:
-                ofLogVerbose("Room") << "Left wall spans: 0, " << length << " to 0, 0";
+                LOG_VERBOSE << "Left wall spans: 0, " << length << " to 0, 0";
                 origin = glm::vec3(0, 0, length);
                 dir    = glm::vec3(0, 0, -1);
                 span   = length;
@@ -109,7 +109,7 @@ void Room::generateQuads() {
 
         const glm::vec2 uvMax(span / tileSize, height / tileSize);
 
-        ofLogVerbose("Room") << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
+        LOG_VERBOSE << "Wall " << i << " grid: " << us.size() << " x " << vs.size();
 
         GridHelper::addGrid(wallMesh, origin, dir, up, wallNormal, us, vs, uvMax, true, openings);
     }
@@ -156,8 +156,8 @@ glm::vec3 Room::toLocal(const glm::vec3& world) const {
     return glm::vec3(glm::inverse(getGlobalTransformMatrix()) * glm::vec4(world, 1.0f));
 }
 
-glm::vec3 Room::getCenter() const {
-    return glm::vec3(getGlobalTransformMatrix() * glm::vec4(width / 2.0f, 0.0f, length / 2.0f, 1.0f));
+glm::vec3 Room::getGlobalCenter() const {
+    return glm::vec3(getGlobalTransformMatrix() * glm::vec4(getCenter(), 1.0f));
 }
 
 bool Room::isInside(const ofNode& other) const {
@@ -206,7 +206,7 @@ bool Room::isColliding(const glm::vec3& other, glm::vec3* normal) const {
                    mainDoor->isColliding(other);
     }
 
-    ofLogVerbose("Room") << "Collision check:"
+    LOG_VERBOSE << "Collision check:"
                         << "\n    nearLeftWall=" << nearLeftWall
                         << "\n    nearRightWall=" << nearRightWall
                         << "\n    nearBackWall=" << nearBackWall

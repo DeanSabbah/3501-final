@@ -1,20 +1,20 @@
 #include "Particles/particleSystem.h"
 
-Silhouette::Silhouette(const ofCamera& player) : ParticleSystem(1000, 3, 1, "textures/Particles/silhouette/smoke.png", "shaders/silhouette/particle"), player(player) {}
+Silhouette::Silhouette(const ofCamera& player) : ParticleSystem(1000, 3, 1, "textures/Particles/silhouette/smoke.png", "shaders/silhouette/particle", "SilhouetteParticleSystem"), player(player) {}
 
 void Silhouette::setup() {
-    ofLogNotice("Silhouette") << "Setting up silhouette particle system.";
+    LOG_NOTICE << "Setting up silhouette particle system.";
     ParticleSystem::setup();
-    ofLogNotice("Silhouette") << "Silhouette particle system setup complete.";
+    LOG_NOTICE << "Silhouette particle system setup complete.";
     if(!ofLoadImage(face, "textures/silhouette/face.png")) {
-        ofLogError("Silhouette") << "Failed to load face texture";
+        LOG_ERROR << "Failed to load face texture";
     } else {
-        ofLogNotice("Silhouette") << "Face texture loaded successfully";
+        LOG_NOTICE << "Face texture loaded successfully";
     }
     if(!faceShader.load("shaders/silhouette/face.vert", "shaders/silhouette/face.frag")) {
-        ofLogError("Silhouette") << "Failed to load face shader";
+        LOG_ERROR << "Failed to load face shader";
     } else {
-        ofLogNotice("Silhouette") << "Face shader loaded successfully";
+        LOG_NOTICE << "Face shader loaded successfully";
     }
     setScale(1.5f);
     setPosition(getPosition() + glm::vec3(0, 3 * getScale().x, 0));
