@@ -26,9 +26,6 @@ void BritishRoom::setup() {
         LOG_NOTICE << "Light Shader loaded";
     }
 
-    glm::quat zTurn = glm::angleAxis(glm::radians(90.0f), glm::vec3(0, 0, 1));
-    glm::quat yTurn = glm::angleAxis(glm::radians(90.0f),  glm::vec3(0, 1, 0));
-    
     if(!guy.load("models/British/brit.glb")) {
         LOG_ERROR << "Loading guy model failed";
     } else {
@@ -68,7 +65,7 @@ void BritishRoom::setup() {
     table.setParent(*this);
     table.setPosition(getCenter() + glm::vec3(0, 0.01, 0));
     table.setRotation(0, 180, 0, 0, 1);
-    table.setOrientation(yTurn);
+    table.setOrientation(glm::angleAxis(glm::radians(90.0f),  glm::vec3(0, 1, 0)));
     table.setScale(0.018); // Dude's tableware is for titans 😭
     addObject(&table);
 
@@ -81,7 +78,7 @@ void BritishRoom::setup() {
 
     light.setParent(*this);
     light.setPosition(getCenter() + glm::vec3(0, DEFAULT_ROOM_HEIGHT - 0.25, 0));
-    light.setOrientation(zTurn * zTurn);
+    light.setRotation(0, 180, 0, 0, 1); // Turn rightside up
     light.setScale(0.01);
     addObject(&light);
 
@@ -89,7 +86,7 @@ void BritishRoom::setup() {
     jackPlane.setHeight(2);
     jackPlane.setWidth(3.26);
     jackPlane.setPosition(getCenter() + glm::vec3(4.999, 2, 0));
-    jackPlane.setOrientation(yTurn);
+    jackPlane.setOrientation(glm::angleAxis(glm::radians(90.0f),  glm::vec3(0, 1, 0)));
 
     if(!music.load("Sound/British/music.ogx")) {
         LOG_ERROR << "Loading music sound failed";

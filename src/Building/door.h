@@ -99,8 +99,9 @@ class Door : public ofGameNode, public ActionItem {
                     lastLockAttemptTime = GameClock::time;
                 }
             }
+            actionString = open? "close door" : "open door";
         }
-        inline void toggleOpen() { setOpen(!open); actionString = open? "close door" : "open door"; }
+        inline void toggleOpen() { setOpen(!open); }
         
         inline void lock() {
             if(locked) return;
