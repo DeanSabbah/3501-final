@@ -1,9 +1,9 @@
 #include "Building/room.h"
 
-EventRoom::EventRoom(const Player& _player, bool window, float _width, float _length, const glm::vec2& _position, const string& roomName) : Room(_player, window, _width, _length, _position, roomName) {}
+EventRoom::EventRoom(const Player& _player, bool window, float _width, float _length, const glm::vec2& _position) : Room(_player, window, _width, _length, _position) {}
 
 // Test Room
-TestRoom::TestRoom(const Player& _player, bool window, float _width, float _length, const glm::vec2& _position) : EventRoom(_player, window, _width, _length, _position, "TestRoom") {}
+TestRoom::TestRoom(const Player& _player, bool window, float _width, float _length, const glm::vec2& _position) : EventRoom(_player, window, _width, _length, _position) {}
 TestRoom::TestRoom(const Player& _player, float _width, float _length, const glm::vec2& _position) : TestRoom(_player, false, _width, _length, _position) {}
 TestRoom::TestRoom(const Player& _player, bool window, const glm::vec2& _position) : TestRoom(_player, window, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, _position) {}
 TestRoom::TestRoom(const Player& _player, const glm::vec2& _position) : TestRoom(_player, false, DEFAULT_ROOM_WIDTH, DEFAULT_ROOM_LENGTH, _position) {}

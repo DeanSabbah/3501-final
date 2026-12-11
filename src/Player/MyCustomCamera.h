@@ -19,6 +19,9 @@ public:
     void roll(float a);
     void yaw(float a);
 
+    // Points the camera along dir (world space) by setting yaw/pitch, so mouse look continues smoothly from it
+    void lookAlong(const glm::vec3& dir);
+
     // Resets the cached position/orientation/angles (not just the ofNode transform)
     void resetPose(const glm::vec3& pos);
     

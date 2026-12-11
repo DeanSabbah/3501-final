@@ -1,6 +1,6 @@
 #include "Levels/Level.h"
 
-GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel, "GameLevel"), terrain(player) {
+GameLevel::GameLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel), terrain(player) {
     //setup();
 }
 
@@ -16,6 +16,12 @@ void GameLevel::setup() {
     interestRooms = 0;
 
     Room::bindTestAction([this](ActionItem* a, const glm::vec3 pos) -> void { player.setAction(a, pos); });
+    Room::bindSetShader([this](const ofShader& shader) -> void { player.setShader(shader); });
+    Room::bindResetShader([this]() -> void { player.resetShader(); });
+    Room::bindExtiguishFire([this](const glm::vec3& pos) -> void { player.extinguishFire(pos); });
+    Room::bindLightFire([this]() -> void { player.lightFlame(); });
+    Room::bindSseShader([this](const ofShader* shader, std::function<void()> func) -> void { sseShader = shader; setSseUniforms = func;});
+
     rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -7.5f)));
     
     Hallway* hall = new Hallway(player, {2.5, -12.5001});
@@ -33,7 +39,14 @@ void GameLevel::setup() {
     rooms.push_back(brit);
     interestRooms++;
 
-    finalRoom = new GrandHall(player, glm::vec2(-17.5001f, -22.5f));
+    LightningRoom* lightRoom = new LightningRoom(player, {-7.5001, -12.5002});
+    lightRoom->rotate(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 1, 0)));
+    lightRoom->bindUpdateDebuff([this](float debuff) -> void { player.setDebuff(debuff); });
+    lightRoom->bindPlayerNudge([this](const glm::vec3& dir) -> void { player.lookAlong(dir); });
+    rooms.push_back(lightRoom);
+    interestRooms++;
+
+    finalRoom = new GrandHall(player, glm::vec2(-17.5002f, -22.5f));
     finalRoom->rotate(glm::angleAxis(glm::radians((float)-90.0), glm::vec3(0, 1, 0)));
     finalRoom->bindJover([this]() -> void { player.itsJover(); });
     finalRoom->bindUpdateDebuff([this](float debuff) -> void { player.setDebuff(debuff); });
@@ -113,10 +126,7 @@ void GameLevel::draw() {
     }
 
     // Player
-    if(!finalRoom->getTriggered()) {
-        player.draw();
-        // player.getFire().draw();
-    }
+    player.draw();
 
     player.end();
     sseFbo.end();
@@ -128,27 +138,18 @@ void GameLevel::draw() {
     ofClear(0, 0, 0, 255);
 
     // TODO: Make dynamic. Needs to be able to handle different sse
-    if(finalRoom->getTriggered()) {
-        ofShader& sse = finalRoom->getSse();
-        sse.begin();
-        sse.setUniformMatrix4f("cameraViewProjection", player.getModelViewProjectionMatrix());
-        sse.setUniform3f("silhouettePos", finalRoom->getSihlouette()->getGlobalPosition());
-        sse.setUniform3f("cameraPos", player.getGlobalPosition());
-        sse.setUniform1f("maxDistance", 15.0f);
-        sse.setUniform1f("aspect", ofGetWidth() / (float)ofGetHeight());
-        sse.setUniform1f("time", ofGetElapsedTimef());
-        sse.setUniform1f("maxZoom", 0.35f);
-        sse.setUniform1f("maxStretch", 0.6f);
-        sse.setUniform1f("maxBlur", 0.1f);
+    // const ofShader* activeSse = nullptr;
+
+    if(sseShader) {
+        sseShader->begin();
+        setSseUniforms();
     }
 
     sseFbo.getTexture().bind();
     quad.draw();
     sseFbo.getTexture().unbind();
 
-    if(finalRoom->getTriggered()) {
-        finalRoom->getSse().end();
-    }
+    if(sseShader) sseShader->end();
     pixelFbo.end();
 
     // Pass 2: pixelate the result to the screen
@@ -164,9 +165,6 @@ void GameLevel::draw() {
         ofDisableDepthTest();
         ofPushStyle();
         ofSetColor(fontColor);
-
-        // ofDrawBitmapString((player.getDoorState() ? "Press E to open door" : "Press E to close door"),
-                        // ofGetWidth()/2.0f - 50.0f * ofGetWidth()/1280.0f, ofGetHeight()/2.0f + ofGetHeight() * 0.2f);
 
         string actionMessage = "Press E to " + player.action->getActionString();
 

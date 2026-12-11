@@ -13,7 +13,7 @@
 
 const int DEFAULT_FRAMERATE = 0;
 
-class ofApp : public ofBaseApp, public ofLogModule {
+class ofApp : public ofBaseApp {
 	public:
 		ofApp();
 
@@ -37,6 +37,7 @@ class ofApp : public ofBaseApp, public ofLogModule {
 
 		void exit();
 	private:
+		LOG_MODULE("ofApp")
 		int framerate = DEFAULT_FRAMERATE;
 
 		std::vector<Level*> levels;

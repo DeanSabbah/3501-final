@@ -33,6 +33,17 @@ void MyCustomCamera::yaw(float amt) {
     updateOrientation();
 }
 
+// forward = Ry(yaw) * Rx(pitch) * (0, 0, -1) = (-cos p * sin y, sin p, -cos p * cos y), inverted here
+void MyCustomCamera::lookAlong(const glm::vec3& dir) {
+    if (glm::length2(dir) < 1e-8f) return;
+    glm::vec3 d = glm::normalize(dir);
+
+    yawAngle = std::atan2(-d.x, -d.z);
+    pitchAngle = glm::clamp(std::asin(glm::clamp(d.y, -1.0f, 1.0f)), -MAX_PITCH_DIFF, MAX_PITCH_DIFF);
+
+    updateOrientation();
+}
+
 void MyCustomCamera::resetPose(const glm::vec3& pos) {
     resetTransform();
     pitchAngle = 0.0f;

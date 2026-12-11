@@ -18,13 +18,11 @@
 //   int getUp   = oldMan.addAnimationsFrom("models/OldMan/Getting Up.fbx");
 //   oldMan.playOnly(sleep, OF_LOOP_NORMAL);
 //   ... each frame: oldMan.update(); oldMan.drawFaces();
-class AnimatedModel : public ofModelNode, private ofLogModule {
+class AnimatedModel : public ofModelNode {
 public:
     // Loads every animation in `path` and appends it to this model's animation list.
     // Returns the index of the first animation added (use with getAnimation / playOnly), or -1 on failure.
     // Call after load().
-    AnimatedModel() : ofLogModule("AnimatedModel") {}
-
     int addAnimationsFrom(const std::string& path) {
         if (!scene) {
             LOG_ERROR << "addAnimationsFrom(): load() the base model first";
@@ -66,5 +64,6 @@ public:
     }
 
 private:
+    LOG_MODULE("AnimatedModel")
     std::vector<std::unique_ptr<Assimp::Importer>> animSources;
 };

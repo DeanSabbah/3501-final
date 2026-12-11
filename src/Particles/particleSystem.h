@@ -6,9 +6,9 @@
 #include "utils/gameClock.h"
 #include "utils/ofLogModule.h"
 
-class ParticleSystem : public ofGameNode, protected ofLogModule {
+class ParticleSystem : public ofGameNode {
 public:
-    ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath, const string& systemName);
+    ParticleSystem(const int numParticles, const float phase, const float particleSize, const string& texturePath, const string& shaderPath);
     
     ~ParticleSystem() = default;
     
@@ -18,6 +18,7 @@ public:
 
     // inline glm::mat4 getTransform() const { return transform; }
 protected:
+    LOG_MODULE("ParticleSystem")
     const int numParticles;
     const float phase;
     const float particleSize;
@@ -51,6 +52,7 @@ public:
     void update(float deltaTime) override;
     void draw() const override;
 private:
+    LOG_MODULE_OVERRIDE("FireParticleSystem")
     void generateParticles() override;
     void setUniforms() const;
 };
@@ -67,7 +69,10 @@ public:
 
     inline void toggleActive() { active = !active; }
     inline bool isActive() const { return active; }
+
+    inline void setTarget(const glm::vec3& pos) { target = pos; hasTarget = true; }
 private:
+    LOG_MODULE_OVERRIDE("SilhouetteParticleSystem")
     ofTexture face;
     ofShader faceShader;
     ofPlanePrimitive facePlane;
@@ -77,5 +82,11 @@ private:
     float speed = 1.5f; // Dude is slow af
     bool active = false; // Whether the silhouette is currently active and should be drawn
 
+    // For lightning room
+    glm::vec3 target = {0, 0, 0};
+    bool hasTarget = false;
+
     const ofCamera& player;
 };
+
+// TODO: Make rain particle system

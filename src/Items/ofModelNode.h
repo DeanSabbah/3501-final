@@ -5,7 +5,7 @@
 
 class ofModelNode : public ofxAssimpModelLoader, public ofGameNode {
     public:
-        void update(float deltaTime);
+        void update(float deltaTime) override;
         void draw() const override;
 
         // Position

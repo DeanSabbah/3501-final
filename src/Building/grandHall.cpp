@@ -1,6 +1,6 @@
 #include "Building/room.h"
 
-GrandHall::GrandHall(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, false, width, length, position, "GrandHall") {}
+GrandHall::GrandHall(const Player& player, float width, float length, const glm::vec2& position) : EventRoom(player, false, width, length, position) {}
 
 GrandHall::GrandHall(const Player& player, const glm::vec2& position) : GrandHall(player, 25.0f, 30.0f, position){}
 
@@ -83,15 +83,23 @@ void GrandHall::setLightUniforms() const {
     lightShader.setUniform1i("useTexture", 1); 
 }
 
+void GrandHall::setSseUniforms() {
+    sse.setUniformMatrix4f("cameraViewProjection", player.getModelViewProjectionMatrix());
+    sse.setUniform3f("silhouettePos", silhouette->getGlobalPosition());
+    sse.setUniform3f("cameraPos", player.getGlobalPosition());
+    sse.setUniform1f("maxDistance", 15.0f);
+    sse.setUniform1f("aspect", ofGetWidth() / (float)ofGetHeight());
+    sse.setUniform1f("time", ofGetElapsedTimef());
+    sse.setUniform1f("maxZoom", 0.35f);
+    sse.setUniform1f("maxStretch", 0.6f);
+    sse.setUniform1f("maxBlur", 0.1f);
+}
+
 void GrandHall::draw() const {
     lightShader.begin();
     setLightUniforms();
 
     Room::draw();
-
-    if(eventState == 2) {
-        player.draw(&lightShader);
-    }
 
     lightShader.end();
 
@@ -115,13 +123,19 @@ void GrandHall::event() {
                 LOG_ERROR << "Loading new light shader failed";
             } else LOG_NOTICE << "New light shader loaded";
             
+            setPlayerShader(lightShader);
+            extinguishFire(getGlobalCenter() + glm::vec3(0, height, 0));
+
             SoundManager::stopAll();
             whoosh.play();
 
             eventState++;
             break;
         case 1:
-            if(!(GameClock::time - eventTime > eventLen)) return;
+            if(!(GameClock::time - eventTime > eventLen)) return; // Add suspense
+
+            setSseShader(&sse, [this]() -> void { setSseUniforms(); });
+
             eventTime = std::numeric_limits<float>::max();
 
             silhouette->toggleActive();
@@ -135,6 +149,11 @@ void GrandHall::event() {
             
             signalGameOver();
             inProgress = false;
+
+            resetPlayerShader();
+            lightFire();
+
+            setSseShader(nullptr, [this]() -> void {}); // Reset sse shader
 
             eventState++;
             break;

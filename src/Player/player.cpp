@@ -1,6 +1,6 @@
 #include "Player/player.h"
 
-Player::Player() : ofLogModule("Player") {
+Player::Player() {
 	setNearClip(0.1f);
 	setFarClip(10000.0f);
 	position = glm::vec3(0, 2, 0); // Set to origin, with default height
@@ -30,6 +30,7 @@ Player::Player() : ofLogModule("Player") {
     }
 	
 	armAndHand.setParent(*this);
+	baseShader = lightShader;
 	armAndHand.setShader(lightShader);
 	armAndHand.setup();
 }
@@ -80,23 +81,18 @@ void Player::update(float deltaTime) {
 	armAndHand.update(deltaTime);
 }
 
-void Player::draw(const ofShader* shader) const {
-	if(shader) {
-		armAndHand.draw(shader);
-		return;
-	}
-
+void Player::draw() const {
 	lightShader.begin();
 	lightShader.setUniform1f("t", GameClock::time);
 	lightShader.setUniform3f("lightColor", lightColor);
-	lightShader.setUniform3f("lightPos", getFire().getGlobalPosition());
+	lightShader.setUniform3f("lightPos",  drawFire ? getFire().getGlobalPosition() : lightSource);
 	lightShader.setUniform3f("viewPos", getGlobalPosition());
 
 	armAndHand.draw();
 
 	lightShader.end();
 
-	armAndHand.getFire().draw();
+	if(drawFire) armAndHand.getFire().draw();
 }
 
 void Player::mouseMoved(int x, int y) {
@@ -135,6 +131,7 @@ void Player::reset() {
     }
 	
 	armAndHand.setParent(*this);
+	baseShader = lightShader;
 	armAndHand.setShader(lightShader);
 	armAndHand.setup();
 

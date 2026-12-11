@@ -2,7 +2,7 @@
 #include "ofApp.h"
 
 //--------------------------------------------------------------
-ofApp::ofApp() : ofLogModule("ofApp"), player(){
+ofApp::ofApp() {
 	levels.clear();
 }
 
@@ -25,7 +25,7 @@ void ofApp::setup() {
         ofxGuiSetDefaultHeight(framerateFont.getLineHeight() + 3);
     }
     
-    framerateFont.load(OF_TTF_SANS, 6 * ofGetWidth()/1280);
+    framerateFont.load(OF_TTF_SANS, 5 * ofGetWidth()/1280);
 
 	levels.push_back(new MainMenu(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
     levels.push_back(new GameLevel(player, std::bind(&ofApp::onLevelSelect, this, std::placeholders::_1)));
