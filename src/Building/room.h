@@ -6,6 +6,7 @@
 #include "Player/player.h"
 #include "Particles/particleSystem.h"
 #include "utils/gameClock.h"
+#include "utils/globals.h"
 #include "utils/gameSound.h"
 #include "utils/gridHelper.h"
 #include "utils/animatedModel.h"
@@ -60,7 +61,8 @@ public:
     static inline void bindResetShader(std::function<void ()> func) { resetPlayerShader = func; }
     static inline void bindExtiguishFire(std::function<void (const glm::vec3&)> func) { extinguishFire = func; }
     static inline void bindLightFire(std::function<void ()> func) { lightFire = func; }
-protected:
+    static inline void bindSseShader(std::function<void (const ofShader*, std::function<void()>)> func) { setSseShader = func; }
+    protected:
     // Room properties
     const glm::vec2 position;// position of the bottom left corner of the room, always at y = 0
     float height = DEFAULT_ROOM_HEIGHT;
@@ -113,7 +115,8 @@ protected:
     static inline std::function<void ()> resetPlayerShader;
     static inline std::function<void (const glm::vec3&)> extinguishFire;
     static inline std::function<void ()> lightFire;
-private:
+    static inline std::function<void (const ofShader*, std::function<void()>)> setSseShader;
+    private:
     LOG_MODULE("Room")
 };
 
@@ -192,6 +195,7 @@ public:
     virtual void update(float deltaTime) override;
     virtual void draw() const override;
     virtual void setLightUniforms() const override;
+    void setSseUniforms();
 
     inline Silhouette* getSihlouette() { return silhouette; }
 
@@ -288,20 +292,51 @@ public:
     LightningRoom(const Player& player, float width, float length, const glm::vec2& position);
     LightningRoom(const Player& player, const glm::vec2& position);
 
+    ~LightningRoom();
+
     virtual void setup() override;
 
     virtual void update(float deltaTime) override;
     virtual void draw() const override;
 
+    inline const ofShader& getStrechShader() const { return stretchSse; }
+    inline const ofShader& getLightningShader() const { return lightningSse; }
+
+    inline bool isStretching() const { return stretchBlend > 0.0f; } // Stays true while the effect eases out
+    glm::vec3 getWindowGlobalPosition() const;
+    void setStretchUniforms() const;
+
+    inline void lightningStrike(const float time) { lightningTimer = time; strikeCount++; thunder.play(); }
+
     inline void bindPlayerNudge(std::function<void (const glm::vec3& direction)> func) { nudgePlayer = func; }
     inline void bindUpdateDebuff(std::function<void(float)> _updateDebuff) { updateDebuff =  _updateDebuff; }
 private:
+    enum States {
+        INITIAL = 0,
+        STRETCH = 1,
+        LIGHTNING = 2,
+        COMPLETE = 3
+    };
     LOG_MODULE_OVERRIDE("LightningRoom")
+    void event() override;
+
     std::function<void (const glm::vec3& direction)> nudgePlayer;
     std::function<void(float)> updateDebuff;
 
-    const float debuff = 25.0f; // TODO: tune this, probably
+    // Event values
+    const float debuff = 25.0f, nudgeStrength = 7.5f, stretchStrength = 5.0f;
+    const float modelSpacing = 5.0f, modelMoveMultiplier = 5.0f;
+    float moveDiff = 0;
+    float stretchBlend = 0.0f; // 0.1, eased in/out over time so the stretch never snaps
+    const float stretchInTime = 0.2f, stretchOutTime = 0.2f; // Seconds
 
+    const int strikes = 2; // There will be 2 strikes
+    int strikeCount = 0;
+    const float lightningLength = 1.2f;
+    const float lightningFade = 0.3f; // Last part of a strike, where the white fades back to normal
+    float lightningTimer = std::numeric_limits<float>::lowest(); // Long ago, so no strike is in progress at the start
+
+    // TODO: Add more models
     // I'll add new models (probably), but I'll also reuse a bunch lol
     ofModelNode tableSet, radioCabinet;
 
@@ -309,6 +344,8 @@ private:
     ofShader lightningSse;
 
     ofSoundPlayer thunder;
+
+    Silhouette* silhouette;
 };
 
 // Test room. Unused in release.

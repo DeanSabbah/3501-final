@@ -69,6 +69,8 @@ public:
 
     inline void toggleActive() { active = !active; }
     inline bool isActive() const { return active; }
+
+    inline void setTarget(const glm::vec3& pos) { target = pos; hasTarget = true; }
 private:
     LOG_MODULE_OVERRIDE("SilhouetteParticleSystem")
     ofTexture face;
@@ -80,5 +82,11 @@ private:
     float speed = 1.5f; // Dude is slow af
     bool active = false; // Whether the silhouette is currently active and should be drawn
 
+    // For lightning room
+    glm::vec3 target = {0, 0, 0};
+    bool hasTarget = false;
+
     const ofCamera& player;
 };
+
+// TODO: Make rain particle system
