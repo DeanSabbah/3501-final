@@ -28,7 +28,7 @@ void GameLevel::setup() {
     hall->rotate(glm::angleAxis(glm::radians(-90.0f), glm::vec3(0, 1, 0)));
     rooms.push_back(hall);
 
-    OldMan* oldRoom = new OldMan(player, {-17.5, -7.5});
+    OldMan* oldRoom = new OldMan(player, {-17.5002, -7.5});
     rooms.push_back(oldRoom);
     interestRooms++;
     
@@ -44,6 +44,10 @@ void GameLevel::setup() {
     lightRoom->bindUpdateDebuff([this](float debuff) -> void { player.setDebuff(debuff); });
     lightRoom->bindPlayerNudge([this](const glm::vec3& dir) -> void { player.lookAlong(dir); });
     rooms.push_back(lightRoom);
+    interestRooms++;
+
+    CryingRoom* cryRoom = new CryingRoom(player, {-10.0001, -7.5});
+    rooms.push_back(cryRoom);
     interestRooms++;
 
     finalRoom = new GrandHall(player, glm::vec2(-17.5002f, -22.5f));

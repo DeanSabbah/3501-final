@@ -355,8 +355,12 @@ public:
 private:
     LOG_MODULE_OVERRIDE("CryingRoom")
 
+    float initialDistance;
+
     // Bathroom themed
-    ofModelNode guy, deadGuy, tub, sink, toilet;
+    ofModelNode guy, deadTub, sink, toilet;
+
+    GameSound crying;
 };
 
 // Test room. Unused in release.
