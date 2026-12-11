@@ -74,7 +74,7 @@ void CryingRoom::setup() {
         toilet.setRotation(0, -90, 1, 0, 0);
     }
     toilet.setParent(*this);
-    toilet.setPosition(length - 3.0, 0.3, 1);
+    toilet.setPosition(length - 3.0, 0.3, 2.5);
     toilet.setOrientation(glm::angleAxis(glm::radians(-90.0f), glm::vec3(0, 1, 0)));
     roomObjects.push_back(&toilet);
     

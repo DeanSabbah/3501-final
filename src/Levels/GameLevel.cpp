@@ -141,9 +141,6 @@ void GameLevel::draw() {
     pixelFbo.begin();
     ofClear(0, 0, 0, 255);
 
-    // TODO: Make dynamic. Needs to be able to handle different sse
-    // const ofShader* activeSse = nullptr;
-
     if(sseShader) {
         sseShader->begin();
         setSseUniforms();
