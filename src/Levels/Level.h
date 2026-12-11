@@ -3,16 +3,18 @@
 #include <ofxGui.h>
 
 #include "GUI/fullButton.h"
+#include "GUI/toggle.h"
 #include "Player/player.h"
 #include "Building/room.h"
 #include "Terrain/terrain.h"
 #include "utils/gameSound.h"
 #include "utils/ofLogModule.h"
+#include "utils/globals.h"
 
 class Level {
 public:
 	Level(Player& _player, std::function<void(int)> _selectLevel) : player(_player), selectLevel(_selectLevel) {
-		fontSettings = ofTrueTypeFontSettings("Fonts/RubikDistressed-Regular.ttf", 16 * ofGetWidth()/1280); // Should scale with different resolutions
+		fontSettings = ofTrueTypeFontSettings("Fonts/RubikDistressed-Regular.ttf", 10 * ofGetWidth()/1280); // Should scale with different resolutions
 		
 		if(font.load(fontSettings)) {
 			LOG_NOTICE << "Font loaded";
@@ -44,7 +46,15 @@ private:
 
 class MenuLevel : public Level {
 public:
-	MenuLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel){}
+	MenuLevel(Player& _player, std::function<void(int)> _selectLevel) : Level(_player, _selectLevel){		
+		if(titleFont.load("Fonts/RubikDistressed-Regular.ttf", fontSettings.fontSize * 1.6)) {
+			LOG_NOTICE << "Title Font loaded";
+		} else LOG_ERROR << "Loading title font failed";
+
+		if(smallFont.load("Fonts/RubikDistressed-Regular.ttf", fontSettings.fontSize * 0.7)) {
+			LOG_NOTICE << "Small Font loaded";
+		} else LOG_ERROR << "Loading small font failed";
+	}
 	
 	void setup() override = 0;
 	void update(float deltaTime) override = 0;
@@ -54,6 +64,7 @@ public:
 
 	virtual void repositionMenu() = 0;
 protected:
+	ofTrueTypeFont titleFont, smallFont;
 	ofxGuiGroup menu;
 private:
 	LOG_MODULE_OVERRIDE("MenuLevel")
@@ -74,10 +85,12 @@ private:
 	LOG_MODULE_OVERRIDE("MainMenu")
 	FullButton play;
 	FullButton quit;
+	Toggle light;
 	//std::vector<ofxButton*> buttons;
 
 	void playPressed();
 	void quitPressed();
+	void lightToggled(bool& on);
 };
 
 class GameOver : public MenuLevel {
@@ -119,6 +132,8 @@ private:
 	int interestRooms; // Not including last room
 
 	GrandHall* finalRoom; // Special
+	// LightningRoom* lightRoom; // Has a screen space effect
+	const ofShader* sseShader = nullptr;
 
 	ofCubeMap skybox;
 	ofMaterial skyboxMat;
@@ -133,4 +148,7 @@ private:
 	ofMesh quad;
 
 	ofShader pixelShader;
+
+	// CallBacks
+	std::function<void()> setSseUniforms;
 };
