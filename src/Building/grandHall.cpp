@@ -83,6 +83,18 @@ void GrandHall::setLightUniforms() const {
     lightShader.setUniform1i("useTexture", 1); 
 }
 
+void GrandHall::setSseUniforms() {
+    sse.setUniformMatrix4f("cameraViewProjection", player.getModelViewProjectionMatrix());
+    sse.setUniform3f("silhouettePos", silhouette->getGlobalPosition());
+    sse.setUniform3f("cameraPos", player.getGlobalPosition());
+    sse.setUniform1f("maxDistance", 15.0f);
+    sse.setUniform1f("aspect", ofGetWidth() / (float)ofGetHeight());
+    sse.setUniform1f("time", ofGetElapsedTimef());
+    sse.setUniform1f("maxZoom", 0.35f);
+    sse.setUniform1f("maxStretch", 0.6f);
+    sse.setUniform1f("maxBlur", 0.1f);
+}
+
 void GrandHall::draw() const {
     lightShader.begin();
     setLightUniforms();
@@ -120,7 +132,10 @@ void GrandHall::event() {
             eventState++;
             break;
         case 1:
-            if(!(GameClock::time - eventTime > eventLen)) return;
+            if(!(GameClock::time - eventTime > eventLen)) return; // Add suspense
+
+            setSseShader(&sse, [this]() -> void { setSseUniforms(); });
+
             eventTime = std::numeric_limits<float>::max();
 
             silhouette->toggleActive();
@@ -137,6 +152,8 @@ void GrandHall::event() {
 
             resetPlayerShader();
             lightFire();
+
+            setSseShader(nullptr, [this]() -> void {}); // Reset sse shader
 
             eventState++;
             break;
