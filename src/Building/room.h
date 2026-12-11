@@ -183,6 +183,7 @@ private:
     LOG_MODULE_OVERRIDE("EventRoom")
 };
 
+// TODO: Add state enums to all rooms
 class GrandHall : public EventRoom {
 public:
     GrandHall(const Player& player, float width, float length, const glm::vec2& position);
@@ -280,13 +281,6 @@ private:
     std::function<void(glm::vec3&)> movePlayer;
 };
 
-/* Plan so I dont forget.
-When player enters the sse triggers and the door locks behind them. The sse will stretch out the room towards the back of the room,
-making it seem like the room is huge. The player's camera will be nudged back towards the end of the room.
-Random models will move across the z axis in the opposite direction the player is moving to give an illusion that the player is going quick.
-When the player reaches the end of the room the stretch sse will disable and lighting will strike twice, with slenderman (maybe make it the silhouette instead) appearing outside the window between strikes.
-The door will then unlock.
-*/
 class LightningRoom : public EventRoom {
 public:
     LightningRoom(const Player& player, float width, float length, const glm::vec2& position);
@@ -346,6 +340,23 @@ private:
     ofSoundPlayer thunder;
 
     Silhouette* silhouette;
+};
+
+// Not really an event room, but it will have 2 states
+class CryingRoom : public Room {
+public:
+    CryingRoom(const Player& player, float width, float length, const glm::vec2& position);
+    CryingRoom(const Player& player, const glm::vec2& position);
+    
+    virtual void setup() override;
+
+    virtual void update(float deltaTime) override;
+    virtual void draw() const override;
+private:
+    LOG_MODULE_OVERRIDE("CryingRoom")
+
+    // Bathroom themed
+    ofModelNode guy, deadGuy, tub, sink, toilet;
 };
 
 // Test room. Unused in release.
