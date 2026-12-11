@@ -36,12 +36,15 @@ void Silhouette::update(float deltaTime) {
     if(!active) return; // Don't update if not active
 
     // Get target
-    glm::vec3 target = player.getPosition();
+    target = hasTarget ? target : player.getPosition();
     target.y = getPosition().y; // Keep the silhouette at a fixed height
 
-    // Move the silhouette towards the player
-    setGlobalPosition(getGlobalPosition() + normalize(target - getGlobalPosition()) * speed * deltaTime);
-    setOrientation(glm::quatLookAt(normalize(target - getGlobalPosition()), glm::vec3(0, 1, 0)));
+    // Move the silhouette towards the target (normalizing a zero vector gives NaN, so stop once it's there)
+    glm::vec3 toTarget = target - getGlobalPosition();
+    if(glm::length2(toTarget) > 1e-4f) {
+        setGlobalPosition(getGlobalPosition() + normalize(toTarget) * speed * deltaTime);
+        setOrientation(glm::quatLookAt(normalize(toTarget), glm::vec3(0, 1, 0)));
+    }
 
     // Move the face with the silhouette
     facePlane.setPosition(getGlobalPosition() - glm::vec3(0.0f, 1.0f, 0.0f));
