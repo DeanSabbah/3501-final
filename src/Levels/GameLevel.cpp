@@ -22,15 +22,11 @@ void GameLevel::setup() {
     Room::bindLightFire([this]() -> void { player.lightFlame(); });
     Room::bindSseShader([this](const ofShader* shader, std::function<void()> func) -> void { sseShader = shader; setSseUniforms = func;});
 
-    rooms.push_back(new Entryway(player,  glm::vec2(-2.5f, -7.5f)));
+    rooms.push_back(new Entryway(player,  glm::vec2(-2.499f, -7.5f)));
     
     Hallway* hall = new Hallway(player, {2.5, -12.5001});
     hall->rotate(glm::angleAxis(glm::radians(-90.0f), glm::vec3(0, 1, 0)));
     rooms.push_back(hall);
-
-    OldMan* oldRoom = new OldMan(player, {-17.5002, -7.5});
-    rooms.push_back(oldRoom);
-    interestRooms++;
     
     BritishRoom* brit = new BritishRoom(player, {2.5, -12.5002});
     brit->rotate(glm::angleAxis(glm::radians(180.0f), glm::vec3(0, 1, 0)));
@@ -46,8 +42,12 @@ void GameLevel::setup() {
     rooms.push_back(lightRoom);
     interestRooms++;
 
-    CryingRoom* cryRoom = new CryingRoom(player, {-10.0001, -7.5});
+    CryingRoom* cryRoom = new CryingRoom(player, {-10, -7.5});
     rooms.push_back(cryRoom);
+    interestRooms++;
+
+    OldMan* oldRoom = new OldMan(player, {-17.5001, -7.5});
+    rooms.push_back(oldRoom);
     interestRooms++;
 
     finalRoom = new GrandHall(player, glm::vec2(-17.5002f, -22.5f));
@@ -67,6 +67,7 @@ void GameLevel::setup() {
 
     // skybox setup;
     skybox.load("textures/Skybox/PSX_NIGHTSKY.hdr", 512);
+    skybox.setExposure(0.4f);
 
     terrain.setup();
     terrain.setPosition({-22.5, -0.001, -7.5}); // Slightly bellow the floors
@@ -122,7 +123,6 @@ void GameLevel::draw() {
     
     terrain.draw();
 
-    skybox.drawIrradiance();
     skybox.drawCubeMap();
 
     for (Room* r : rooms) {

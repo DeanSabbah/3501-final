@@ -40,6 +40,7 @@ protected:
 
     static glm::vec3 sphere_sample(float radius);
     static glm::vec3 circle_sample(float radius, float height);
+    static glm::vec3 cube_sample(float size); // Size of a single edge
 };
 
 class FireParticleSystem : public ParticleSystem {
@@ -89,4 +90,16 @@ private:
     const ofCamera& player;
 };
 
-// TODO: Make rain particle system
+class RainParticles : public ParticleSystem {
+public:
+    RainParticles();
+
+    void setup();
+
+    void update(float deltaTime) override;
+    void draw() const override;
+private:
+    LOG_MODULE_OVERRIDE("FireParticleSystem")
+    void generateParticles() override;
+    void setUniforms() const;
+};

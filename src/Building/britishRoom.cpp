@@ -105,10 +105,14 @@ void BritishRoom::setup() {
     } else {
         LOG_NOTICE << "Wanker sound loaded";
     }
+
+    rain.setup();
+    rain.setPosition(getGlobalCenter() + glm::vec3(0, 4.5, -10.01)); // Put it right outside the room, not parenting because the orientation needs to stay the same for all of them
 }
 
 void BritishRoom::update(float deltaTime) {
     Room::update(deltaTime);
+    rain.update(deltaTime);
     // Music gets louder as the player gets closer to the dude (+5 to account for room size)
     music.setVolume((muffled() ? 0.015 : 0.25) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), radio.getGlobalPosition()), 0.001, 1));
 
@@ -145,6 +149,8 @@ void BritishRoom::draw() const {
     Room::draw();
 
     lightShader.end();
+
+    rain.draw();
 }
 
 // Called by Room::draw() too, so walls and doors get these before they're drawn

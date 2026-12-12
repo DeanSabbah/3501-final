@@ -128,7 +128,7 @@ void Room::setLightUniforms() const {
     lightShader.setUniform3f("lightPos", player.getFire().getGlobalPosition());
     lightShader.setUniform3f("viewPos", player.getGlobalPosition());
 	lightShader.setUniform3f("lightColor", lightColor);
-    lightShader.setUniform1f("lightRadius", 10.0f);
+    lightShader.setUniform1f("lightRadius", 12.5f);
 }
 
 void Room::draw() const {

@@ -27,12 +27,19 @@ class Terrain : public ofGameNode {
         const float radius, minHeight, maxHeight, flatRadius, edgeLength;
         const float tileSize = 3.0f; // World units covered by one repeat of the texture
 
+        const int numTrees = 500;
+
         ofMesh mesh;
 
         ofShader shader;
         ofTexture texture;
 
+        ofModelNode tree, tree2;
+        vector<ofModelNode*> trees = {&tree, &tree2};
+        vector<glm::mat4> treeTransforms; // Local to the terrain
+
         void generateMesh();
+        void placeTrees();
 
         // Adds a triangle wound counter-clockwise when seen from above, so its normal points up
         void addTriangle(ofIndexType a, ofIndexType b, ofIndexType c);

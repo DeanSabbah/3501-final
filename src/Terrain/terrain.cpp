@@ -17,6 +17,24 @@ void Terrain::setup() {
         LOG_NOTICE << "Texture loaded";
         texture.setTextureWrap(GL_REPEAT, GL_REPEAT); // Texture coordinates go well past 1, so tile the texture
     }
+
+    if(!tree.load("models/Terrain/tree.glb")) LOG_ERROR << "Tree model failed to load";
+    else {
+        LOG_NOTICE << "Tree model loaded";
+        tree.setScaleNormalization(false);
+        tree.disableMaterials();
+        tree.setRotation(0, 180, 0, 0, 1);
+    }
+
+    if(!tree2.load("models/Terrain/tree2.glb")) LOG_ERROR << "Tree2 model failed to load";
+    else {
+        LOG_NOTICE << "Tree2 model loaded";
+        tree2.setScaleNormalization(false);
+        tree2.disableMaterials();
+        tree2.setRotation(0, 180, 0, 0, 1);
+    }
+
+    placeTrees();
 }
 
 void Terrain::update(float deltaTime) {}
@@ -36,8 +54,31 @@ void Terrain::draw() const {
     mesh.draw();
     ofPopMatrix();
 
+    for (size_t i = 0; i < treeTransforms.size(); ++i) {
+        ofPushMatrix();
+        ofMultMatrix(getGlobalTransformMatrix() * treeTransforms[i]);
+        trees[i % 3 == 2]->draw();
+        ofPopMatrix();
+    }
     texture.unbind();
     shader.end();
+}
+
+void Terrain::placeTrees() {
+    treeTransforms.clear();
+
+    std::vector<glm::vec3> candidates;
+    for (const auto& v : mesh.getVertices()) {
+        if (glm::length(glm::vec2(v.x, v.z)) >= flatRadius + edgeLength) candidates.push_back(v);
+    }
+
+    ofShuffle(candidates);
+    const int count = std::min<int>(numTrees, candidates.size());
+
+    for (int i = 0; i < count; ++i) {
+        const glm::mat4 translation = glm::translate(glm::mat4(1.0f), candidates[i]);
+        treeTransforms.push_back(glm::rotate(translation, ofRandom(TWO_PI), glm::vec3(0, 1, 0)));
+    }
 }
 
 void Terrain::generateMesh() {

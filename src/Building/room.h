@@ -242,6 +242,8 @@ private:
 
     mutable AnimatedModel guy;
     mutable ofModelNode bed;
+
+    RainParticles rain;
 };
 
 class BritishRoom : public EventRoom {
@@ -275,6 +277,8 @@ private:
 
     const glm::vec3 targetPos = getCenter() + glm::vec3(0, 0, -2.5);
     const glm::vec3 playerTarget = getCenter() + glm::vec3(0, 2, -6.5);
+
+    RainParticles rain;
 
     // To get around player being a const reference
     std::function<void(bool)> setPlayerFreeze;
@@ -319,7 +323,7 @@ private:
 
     // Event values
     const float debuff = 25.0f, nudgeStrength = 7.5f, stretchStrength = 5.0f;
-    const float modelSpacing = 5.0f, modelMoveMultiplier = 5.0f;
+    const float modelSpacing = 2.5f, modelMoveMultiplier = 5.0f;
     float moveDiff = 0;
     float stretchBlend = 0.0f; // 0.1, eased in/out over time so the stretch never snaps
     const float stretchInTime = 0.2f, stretchOutTime = 0.2f; // Seconds
@@ -332,7 +336,7 @@ private:
 
     // TODO: Add more models
     // I'll add new models (probably), but I'll also reuse a bunch lol
-    ofModelNode tableSet, radioCabinet;
+    ofModelNode tableSet, radioCabinet, tub, toilet, bed;
 
     ofShader stretchSse;
     ofShader lightningSse;
@@ -340,6 +344,8 @@ private:
     ofSoundPlayer thunder;
 
     Silhouette* silhouette;
+
+    RainParticles rain;
 };
 
 // Not really an event room, but it will have 2 states
@@ -361,6 +367,8 @@ private:
     ofModelNode guy, deadTub, sink, toilet;
 
     GameSound crying;
+
+    RainParticles rain;
 };
 
 // Test room. Unused in release.

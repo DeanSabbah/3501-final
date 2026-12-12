@@ -80,3 +80,11 @@ glm::vec3 ParticleSystem::circle_sample(float radius, float height) {
 
     return p;
 }
+
+glm::vec3 ParticleSystem::cube_sample(float size) {
+    return glm::vec3(
+        ofRandom(-size / 2, size / 2),
+        ofRandom(-size / 2, size / 2),
+        ofRandom(-size / 2, size / 2)
+    );
+}

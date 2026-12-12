@@ -87,6 +87,9 @@ void CryingRoom::setup() {
         crying.setLoop(true);
         crying.play();
     }
+
+    rain.setup();
+    rain.setPosition(getGlobalCenter() + glm::vec3(0, 4.5, 10.01)); // Put it right outside the room, not parenting because the orientation needs to stay the same for all of them
 }
 
 void CryingRoom::update(float deltaTime) {
@@ -109,7 +112,7 @@ void CryingRoom::update(float deltaTime) {
 
     Room::update(deltaTime);
     // Crying gets louder as the player gets closer to the dude (+5 to account for room size)
-    crying.setVolume((muffled() ? 0.3 : 1.0) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), guy.getGlobalPosition()), 0.001, 1));
+    crying.setVolume((muffled() ? 0.1 : 1.0) * ofClamp((initialDistance + 5) * 2 / glm::distance2(player.getPosition(), guy.getGlobalPosition()), 0.001, 1));
 }
 
 void CryingRoom::draw() const {
@@ -119,4 +122,6 @@ void CryingRoom::draw() const {
     Room::draw();
 
     lightShader.end();
+
+    rain.draw();
 }

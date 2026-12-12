@@ -70,6 +70,33 @@ void LightningRoom::setup() {
 
     // TODO: Add more models
 
+    if(!tub.load("models/Crying/bodyBath.glb")) {
+        LOG_ERROR << "Loading table set model failed";
+    } else {
+        LOG_NOTICE << "Table set model loaded";
+        tub.setScaleNormalization(false);
+        tub.disableMaterials();
+        tub.setRotation(0, 180, 0, 0, 1);
+    }
+    tub.setParent(*this);
+    tub.setPosition(glm::vec3(1, 0.1, length + 3 * modelSpacing));
+    tub.setScale(0.5);
+    addObject(&tub);
+
+    if(!toilet.load("models/Crying/toilet.glb")) {
+        LOG_ERROR << "Loading table set model failed";
+    } else {
+        LOG_NOTICE << "Table set model loaded";
+        toilet.setScaleNormalization(false);
+        toilet.disableMaterials();
+    }
+    toilet.setParent(*this);
+    toilet.setPosition(glm::vec3(9, 0.01, length + 4 * modelSpacing));
+    toilet.setRotation(0, -90, 1, 0, 0);
+    toilet.setOrientation(glm::angleAxis(glm::radians(-90.0f), glm::vec3(0, 1, 0)));
+    addObject(&toilet);
+
+
     if(!thunder.load("Sound/Lightning/soundmarker33-thunder-clap-trimmed.mp3")) LOG_ERROR << "Thunder sound failed to load";
     else LOG_NOTICE << "Thunder sound loaded";
     thunder.setMultiPlay(true);
@@ -81,6 +108,9 @@ void LightningRoom::setup() {
     silhouette->setPosition(getCenter() + glm::vec3(0, 2.5, length/2 + 2));
     silhouette->setTarget(silhouette->getGlobalPosition()); // NOTE: This might need to be in world space, we'll see
 
+
+    rain.setup();
+    rain.setPosition(getGlobalCenter() + glm::vec3(-2.5, 4.5, -10.01)); // Put it right outside the room, not parenting because the orientation needs to stay the same for all of them
     LOG_VERBOSE << "Setup complete";
 }
 
@@ -128,7 +158,7 @@ void LightningRoom::draw() const {
             setLightUniforms();
             // Objects are parented to the room, so their draw() already applies the room's transform.
             // Only add the offset here: room-local z turned into a world direction (w = 0 ignores the room's translation)
-            glm::vec3 worldOffset = glm::vec3(getGlobalTransformMatrix() * glm::vec4(0, 0, -fmod(moveDiff, (length + modelSpacing)/modelMoveMultiplier) * modelMoveMultiplier, 0));
+            glm::vec3 worldOffset = glm::vec3(getGlobalTransformMatrix() * glm::vec4(0, 0, -fmod(moveDiff * modelMoveMultiplier, length + modelSpacing), 0));
             ofPushMatrix();
             ofTranslate(worldOffset);
             for(auto o : roomObjects) o->draw();
@@ -140,6 +170,8 @@ void LightningRoom::draw() const {
         break;
         default: break;
     }
+
+    rain.draw();
 }
 
 glm::vec3 LightningRoom::getWindowGlobalPosition() const {

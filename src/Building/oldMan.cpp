@@ -81,6 +81,9 @@ void OldMan::setup() {
         LOG_NOTICE << "Yelling sound loaded";
         yelling.setLoop(true);
     }
+
+    rain.setup();
+    rain.setPosition(getGlobalCenter() + glm::vec3(-2.5, 4.5, 10.01)); // Put it right outside the room, not parenting because the orientation needs to stay the same for all of them
 }
 
 void OldMan::update(float deltaTime) {
@@ -100,6 +103,8 @@ void OldMan::draw() const {
     Room::draw();
 
     lightShader.end();
+
+    rain.draw();
 }
 
 void OldMan::event() {
