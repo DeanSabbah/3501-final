@@ -1,4 +1,4 @@
-# Whacky Mannor
+# Whacky Manor
 
 ### "Group" members:
 - Dean Sabbah 101199120
