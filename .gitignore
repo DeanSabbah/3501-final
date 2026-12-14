@@ -143,3 +143,10 @@ ipch/
 
 # Visual Studio Trace Files
 *.e2e
+
+# Models and stuff
+data/*
+!data/shaders
+
+# Other
+Report.pdf
