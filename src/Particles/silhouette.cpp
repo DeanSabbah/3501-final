@@ -6,7 +6,7 @@ void Silhouette::setup() {
     LOG_NOTICE << "Setting up silhouette particle system.";
     ParticleSystem::setup();
     LOG_NOTICE << "Silhouette particle system setup complete.";
-    if(!ofLoadImage(face, "textures/silhouette/face.png")) {
+    if(!ofLoadImage(face, "textures/silhouette/25013-7-creepy-picture-3112373152.png")) {
         LOG_ERROR << "Failed to load face texture";
     } else {
         LOG_NOTICE << "Face texture loaded successfully";
@@ -18,7 +18,7 @@ void Silhouette::setup() {
     }
     setScale(1.5f);
     setPosition(getPosition() + glm::vec3(0, 3 * getScale().x, 0));
-    facePlane.set(1.5f, 1.5f, 10, 10);
+    facePlane.set(1.5f * 2, 1.5f * 0.613f * 2, 10, 10);
 }
 
 void Silhouette::generateParticles() {
